@@ -212,7 +212,7 @@ export function SubjectApps() {
                       {monthly && activeSub ? `${getCategory(activeSub)?.name} 수업 사례` : "이 분류의 수업 사례"}가 아직 없습니다.
                     </p>
                   ) : (
-                    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+                    <ul className="grid grid-cols-1 gap-5 md:grid-cols-2">
                       {shownPractices.map((p) => (
                         <li key={p.id}>
                           <PracticeCard practice={p} />

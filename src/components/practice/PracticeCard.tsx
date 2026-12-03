@@ -89,22 +89,45 @@ export function CoteachBadge() {
 }
 
 /**
- * 수업실천사례 카드 — 앱 카드(AppCard)와 같은 틀.
- * 대표 사진(가리지 않음) / 뱃지 줄(대표 교과·교사 전용) / 제목(호버 시 밑줄)·요약 2줄 고정 /
- * 작성자·올린 때 / 구분선 아래 조회·좋아요·댓글·첨부 수.
+ * 수업실천사례 카드 — 자료 카드와 달리 '어느 교과·학년의 누구 수업'이 먼저 보이게(2026-12-03 나안).
+ * 맨 위 교과·대상(초록 큰 글씨)·협력수업·교사 전용 / 제목·요약 / 안쪽 여백을 둔 16:9 사진 위에
+ * 실천 선생님 이름표 / 맨 아래 올린 때·조회·좋아요·댓글·첨부 수.
  * 볼 권한 없는 교사 전용 사례는 사진 위 잠금 표시.
  */
 export function PracticeCard({ practice }: { practice: Practice }) {
   const label = mainSubjectLabel(practice)
+  const eyebrow = [label, practice.target].filter(Boolean).join(" · ")
   const teachersOnly = practice.visibility === "teachers" && !practice.locked
+  const authors = practiceAuthors(practice)
 
   return (
     <Link
       to={`/practices/${practice.id}`}
       className="group flex h-full flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-[border-color,box-shadow,translate] duration-200 hover:border-primary/50 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:hover:-translate-y-1"
     >
-      <div className="relative aspect-video overflow-hidden bg-surface">
-        <div className="h-full w-full transition-transform duration-300 motion-safe:group-hover:scale-[1.04]">
+      <div className="flex flex-col gap-1.5 px-4 pt-4 pb-3 sm:px-5">
+        <div className="flex min-w-0 items-center gap-2">
+          {eyebrow && (
+            <span className="min-w-0 truncate text-lg font-bold text-primary sm:text-xl">{eyebrow}</span>
+          )}
+          {practice.coauthors.length > 0 && <CoteachBadge />}
+          {teachersOnly && (
+            <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-foreground px-2.5 py-0.5 text-xs font-bold text-background">
+              <Lock className="size-3" aria-hidden />
+              교사 전용
+            </span>
+          )}
+        </div>
+        <h3 className="line-clamp-2 text-lg font-bold leading-snug tracking-tight decoration-2 underline-offset-4 transition-colors group-hover:underline">
+          {practice.title}
+        </h3>
+        {practice.summary && (
+          <p className="line-clamp-1 text-sm text-muted-foreground">{practice.summary}</p>
+        )}
+      </div>
+
+      <div className="relative mx-3 mt-auto aspect-video overflow-hidden rounded-lg bg-surface sm:mx-4">
+        <div className="h-full w-full transition-transform duration-300 motion-safe:group-hover:scale-[1.03]">
           <PracticeCover practice={practice} />
         </div>
         {practice.locked && (
@@ -115,35 +138,21 @@ export function PracticeCard({ practice }: { practice: Practice }) {
             </span>
           </div>
         )}
+        <span className="absolute bottom-2.5 left-2.5 flex max-w-[calc(100%-1.25rem)] items-center gap-2 rounded-full bg-card py-1 pl-1 pr-3 shadow-sm">
+          <span className="flex shrink-0 -space-x-2">
+            {authors.map((a, i) => (
+              <span key={i} className="rounded-full ring-2 ring-card">
+                <OwnerAvatar name={a.name} url={a.url} size="size-7" />
+              </span>
+            ))}
+          </span>
+          <span className="truncate text-sm font-medium">{authors.map((a) => a.name).join(" · ")}</span>
+        </span>
       </div>
 
-      <div className="flex flex-1 flex-col gap-2 px-4 pt-3 pb-3">
-        {/* 뱃지 줄 — 대표 교과 · 교사 전용. 높이 고정(카드 정렬). */}
-        <div className="flex h-6 items-center gap-1.5">
-          {label && (
-            <span className="truncate rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">
-              {label}
-            </span>
-          )}
-          {practice.coauthors.length > 0 && <CoteachBadge />}
-          {teachersOnly && (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-foreground px-2.5 py-0.5 text-xs font-bold text-background">
-              <Lock className="size-3" aria-hidden />
-              교사 전용
-            </span>
-          )}
-        </div>
-        <h3 className="line-clamp-2 min-h-[2lh] text-lg font-bold leading-snug tracking-tight decoration-2 underline-offset-4 transition-colors group-hover:text-primary group-hover:underline">
-          {practice.title}
-        </h3>
-        <p className="line-clamp-2 min-h-[2lh] text-sm leading-snug text-muted-foreground">
-          {practice.summary}
-        </p>
-        <div className="mt-auto flex items-center justify-between gap-3 pt-1 text-xs text-muted-foreground">
-          <AuthorLine practice={practice} />
-          <span className="shrink-0">{relativeTime(practice.createdAt)}</span>
-        </div>
-        <div className="flex h-8 items-center gap-3 border-t border-border pt-2.5 text-xs text-muted-foreground">
+      <div className="flex items-center justify-between gap-3 px-4 py-3 text-xs text-muted-foreground sm:px-5">
+        <span className="shrink-0 whitespace-nowrap">{relativeTime(practice.createdAt)}</span>
+        <span className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1" title="조회수">
             <Eye className="size-3.5" aria-hidden />
             {practice.viewCount}
@@ -162,7 +171,7 @@ export function PracticeCard({ practice }: { practice: Practice }) {
               {practice.fileCount}
             </span>
           )}
-        </div>
+        </span>
       </div>
     </Link>
   )
