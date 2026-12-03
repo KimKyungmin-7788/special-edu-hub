@@ -2,6 +2,21 @@ import { Fragment } from "react"
 import { NavLink, useLocation } from "react-router-dom"
 import { navItems, type NavChild, type NavItem } from "@/config/nav"
 import { cn } from "@/lib/utils"
+import { useNavNews } from "@/lib/navNews"
+
+/** 메뉴(또는 하부 섹션 중 하나)에 새 글이 있는지 */
+const itemHasNews = (item: NavItem, news: Set<string>) =>
+  news.has(item.to) || (item.children?.some((c) => news.has(c.to)) ?? false)
+
+/** 새 글 점 — 최근 7일 새 글을 아직 열어 보지 않은 메뉴 */
+export function NewsDot({ className }: { className?: string }) {
+  return (
+    <>
+      <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full bg-destructive", className)} />
+      <span className="sr-only">새 글</span>
+    </>
+  )
+}
 
 /**
  * 주 네비게이션. navItems(단일 소스)에서 메뉴를 그린다.
@@ -24,6 +39,7 @@ export function Nav({
   onNavigate?: () => void
   density?: number
 }) {
+  const news = useNavNews()
   if (variant === "list") {
     return (
       <nav aria-label="주 메뉴">
@@ -43,7 +59,10 @@ export function Nav({
                   )
                 }
               >
-                {item.label}
+                <span className="flex items-center gap-1.5">
+                  {item.label}
+                  {itemHasNews(item, news) && <NewsDot />}
+                </span>
                 {item.status === "soon" && <SoonBadge />}
               </NavLink>
             </li>
@@ -61,8 +80,8 @@ export function Nav({
             {/* 묶음 구분선(홈 | 자료 | 함께 | 안내) */}
             {item.groupStart && <li aria-hidden className={cn("my-auto h-4 w-px shrink-0 bg-border", density >= 1 ? "mx-0.5" : "mx-1.5")} />}
             <li className="group/nav relative flex">
-              <BarLink item={item} density={density} />
-              {item.children && <SubMenu label={item.label} items={item.children} />}
+              <BarLink item={item} density={density} news={itemHasNews(item, news)} />
+              {item.children && <SubMenu label={item.label} items={item.children} news={news} />}
             </li>
           </Fragment>
         ))}
@@ -71,7 +90,7 @@ export function Nav({
   )
 }
 
-function BarLink({ item, density }: { item: NavItem; density: number }) {
+function BarLink({ item, density, news }: { item: NavItem; density: number; news: boolean }) {
   // 하부 섹션 주소가 메뉴 주소 밖에 있어도(소개 → 새 소식) 그 페이지에서는 메뉴를 현재로 표시한다
   const { pathname } = useLocation()
   const inChild = item.children?.some((c) => pathname.startsWith(c.to)) ?? false
@@ -93,14 +112,17 @@ function BarLink({ item, density }: { item: NavItem; density: number }) {
         )
       }
     >
-      {item.label}
+      <span className="relative">
+        {item.label}
+        {news && <NewsDot className="absolute -right-2 -top-0.5" />}
+      </span>
       {item.status === "soon" && density < 2 && <SoonBadge />}
     </NavLink>
   )
 }
 
 /** 하부 섹션 — 메뉴 바로 아래 담백한 목록. 고른 뒤에는 포커스를 풀어 바로 닫히게 한다. */
-function SubMenu({ label, items }: { label: string; items: NavChild[] }) {
+function SubMenu({ label, items, news }: { label: string; items: NavChild[]; news: Set<string> }) {
   // 같은 주소를 ?stage= 로 나눠 쓰는 하부 섹션(바이브코딩 → 협업 프로젝트)은 주소 뒷부분까지 맞춰 표시한다
   const { search } = useLocation()
   const queryOf = (to: string) => to.split("?")[1] ?? ""
@@ -121,7 +143,7 @@ function SubMenu({ label, items }: { label: string; items: NavChild[] }) {
               onClick={(e) => e.currentTarget.blur()}
               className={({ isActive }) =>
                 cn(
-                  "block whitespace-nowrap px-4 py-2 text-sm transition-colors",
+                  "flex items-center gap-1.5 whitespace-nowrap px-4 py-2 text-sm transition-colors",
                   current(child.to, isActive)
                     ? "bg-brand-soft font-semibold text-primary"
                     : "text-foreground/80 hover:bg-accent hover:text-foreground",
@@ -129,6 +151,7 @@ function SubMenu({ label, items }: { label: string; items: NavChild[] }) {
               }
             >
               {child.label}
+              {news.has(child.to) && <NewsDot />}
             </NavLink>
           </li>
         ))}

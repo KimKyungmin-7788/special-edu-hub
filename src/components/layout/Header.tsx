@@ -5,7 +5,8 @@ import { site } from "@/config/site"
 import { SiteLogo } from "@/config/logo"
 import { CONTAINER, WIDE_CONTAINER } from "@/config/layout"
 import { training } from "@/config/training"
-import { Nav } from "@/components/layout/Nav"
+import { Nav, NewsDot } from "@/components/layout/Nav"
+import { useNavNews } from "@/lib/navNews"
 import { WriteButton } from "@/components/app/WriteButton"
 import { useAuth } from "@/lib/auth"
 import { cn } from "@/lib/utils"
@@ -24,6 +25,7 @@ import { NotificationBell } from "@/components/notification/NotificationBell"
  */
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const hasNews = useNavNews().size > 0
   const { pathname } = useLocation()
   // 넓은 작업 화면(열린연수방)에서는 헤더도 본문 폭에 맞춘다
   const container = pathname.startsWith(training.basePath)
@@ -74,9 +76,10 @@ export function Header() {
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             aria-label={menuOpen ? "메뉴 닫기" : "메뉴 열기"}
-            className="-mr-2 ml-1 flex size-10 items-center justify-center rounded-md text-foreground hover:bg-accent xl:hidden"
+            className="relative -mr-2 ml-1 flex size-10 items-center justify-center rounded-md text-foreground hover:bg-accent xl:hidden"
           >
             {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+            {hasNews && !menuOpen && <NewsDot className="absolute right-1.5 top-1.5" />}
           </button>
         </div>
       </div>
