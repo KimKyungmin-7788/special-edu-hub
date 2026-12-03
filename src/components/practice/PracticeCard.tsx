@@ -90,13 +90,13 @@ export function CoteachBadge() {
 
 /**
  * 수업실천사례 카드 — 자료 카드와 달리 '어느 교과·학년의 누구 수업'이 먼저 보이게(2026-12-03 나안).
- * 맨 위 교과·대상(초록 큰 글씨)·협력수업·교사 전용 / 제목·요약 / 안쪽 여백을 둔 16:9 사진 위에
+ * 맨 위 대상·교과(초록 굵은 글씨)·협력수업·교사 전용 / 제목 / 안쪽 여백을 둔 16:9 사진 위에
  * 실천 선생님 이름표 / 맨 아래 올린 때·조회·좋아요·댓글·첨부 수.
  * 볼 권한 없는 교사 전용 사례는 사진 위 잠금 표시.
  */
 export function PracticeCard({ practice }: { practice: Practice }) {
   const label = mainSubjectLabel(practice)
-  const eyebrow = [label, practice.target].filter(Boolean).join(" · ")
+  const eyebrow = [practice.target, label].filter(Boolean).join(" · ")
   const teachersOnly = practice.visibility === "teachers" && !practice.locked
   const authors = practiceAuthors(practice)
 
@@ -108,7 +108,7 @@ export function PracticeCard({ practice }: { practice: Practice }) {
       <div className="flex flex-col gap-1.5 px-4 pt-4 pb-3 sm:px-5">
         <div className="flex min-w-0 items-center gap-2">
           {eyebrow && (
-            <span className="min-w-0 truncate text-lg font-bold text-primary sm:text-xl">{eyebrow}</span>
+            <span className="min-w-0 truncate text-base font-bold text-primary">{eyebrow}</span>
           )}
           {practice.coauthors.length > 0 && <CoteachBadge />}
           {teachersOnly && (
@@ -121,9 +121,6 @@ export function PracticeCard({ practice }: { practice: Practice }) {
         <h3 className="line-clamp-2 text-lg font-bold leading-snug tracking-tight decoration-2 underline-offset-4 transition-colors group-hover:underline">
           {practice.title}
         </h3>
-        {practice.summary && (
-          <p className="line-clamp-1 text-sm text-muted-foreground">{practice.summary}</p>
-        )}
       </div>
 
       <div className="relative mx-3 mt-auto aspect-video overflow-hidden rounded-lg bg-surface sm:mx-4">
@@ -198,11 +195,11 @@ export function PracticeRow({ practice }: { practice: Practice }) {
           {practice.status === "hidden" && (
             <span className="rounded border border-border px-1.5 text-foreground">숨김</span>
           )}
+          {practice.target && <span>{practice.target}</span>}
           {label && <span className="font-semibold text-primary">{label}</span>}
           {practice.coauthors.length > 0 && (
             <span className="shrink-0 whitespace-nowrap font-semibold text-brand-muted-foreground">{planText.coauthors.badge}</span>
           )}
-          {practice.target && <span>{practice.target}</span>}
           {practice.visibility === "teachers" && (
             <span className="inline-flex items-center gap-0.5">
               <Lock className="size-3" aria-hidden />
