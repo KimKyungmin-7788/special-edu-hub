@@ -90,13 +90,12 @@ export function CoteachBadge() {
 
 /**
  * 수업실천사례 카드 — 자료 카드와 달리 '어느 교과·학년의 누구 수업'이 먼저 보이게(2026-12-03 나안).
- * 맨 위 대상·교과(초록 굵은 글씨)·협력수업·교사 전용 / 제목 / 안쪽 여백을 둔 16:9 사진 위에
+ * 맨 위 대상(초록 채운 꼬리표)·교과(초록 굵은 글씨)·협력수업·교사 전용 / 제목 / 안쪽 여백을 둔 16:9 사진 위에
  * 실천 선생님 이름표 / 맨 아래 올린 때·조회·좋아요·댓글·첨부 수.
  * 볼 권한 없는 교사 전용 사례는 사진 위 잠금 표시.
  */
 export function PracticeCard({ practice }: { practice: Practice }) {
   const label = mainSubjectLabel(practice)
-  const eyebrow = [practice.target, label].filter(Boolean).join(" · ")
   const teachersOnly = practice.visibility === "teachers" && !practice.locked
   const authors = practiceAuthors(practice)
 
@@ -107,9 +106,12 @@ export function PracticeCard({ practice }: { practice: Practice }) {
     >
       <div className="flex flex-col gap-1.5 px-4 pt-4 pb-3 sm:px-5">
         <div className="flex min-w-0 items-center gap-2">
-          {eyebrow && (
-            <span className="min-w-0 truncate text-base font-bold text-primary">{eyebrow}</span>
+          {practice.target && (
+            <span className="shrink-0 whitespace-nowrap rounded-md bg-primary px-2 py-0.5 text-sm font-bold text-primary-foreground">
+              {practice.target}
+            </span>
           )}
+          {label && <span className="min-w-0 truncate text-base font-bold text-primary">{label}</span>}
           {practice.coauthors.length > 0 && <CoteachBadge />}
           {teachersOnly && (
             <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-foreground px-2.5 py-0.5 text-xs font-bold text-background">
