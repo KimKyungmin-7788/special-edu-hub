@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase"
-import type { PracticeAppLink, PracticeFile, PracticeLink, PracticePlan, PracticeVisibility } from "@/lib/practices"
+import type { PracticeAppLink, PracticeCoauthor, PracticeFile, PracticeLink, PracticePlan, PracticeVisibility } from "@/lib/practices"
 
 /**
  * 작성 중인 수업 사례(73) — 사례 쓰기 화면이 자동으로 저장해 두고, 다시 들어오면 이어 쓴다.
@@ -24,6 +24,8 @@ export type WritingDraftData = {
   files: PracticeFile[]
   visibility: PracticeVisibility
   plan: PracticePlan
+  /** 협력수업 공동 작성자(89). 예전 임시 저장은 없음. */
+  coauthors?: PracticeCoauthor[]
 }
 
 export type WritingDraft = { id: string; title: string; data: WritingDraftData; updatedAt: string }

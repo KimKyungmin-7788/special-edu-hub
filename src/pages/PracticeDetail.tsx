@@ -38,7 +38,7 @@ import { ProfileTrigger } from "@/components/profile/ProfileTrigger"
 import { CommentSection } from "@/components/comment/CommentSection"
 import { formatBytes } from "@/components/practice/FileListField"
 import { PlanView } from "@/components/practice/PlanView"
-import { OwnerAvatar, PracticeCover, formatDate } from "@/components/practice/PracticeCard"
+import { CoteachBadge, OwnerAvatar, PracticeCover, formatDate } from "@/components/practice/PracticeCard"
 import { usePageTitle } from "@/lib/usePageTitle"
 
 /**
@@ -236,6 +236,11 @@ export function PracticeDetail() {
       {/* 머리 */}
       <header className="mt-6">
         <ul className="flex flex-wrap gap-1">
+          {practice.coauthors.length > 0 && (
+            <li className="flex">
+              <CoteachBadge />
+            </li>
+          )}
           {practice.visibility === "teachers" && (
             <li className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-xs">
               <Lock className="size-3" aria-hidden />
@@ -266,6 +271,16 @@ export function PracticeDetail() {
             <OwnerAvatar name={name} url={practice.ownerAvatarUrl} size="size-6" />
             {name}
           </ProfileTrigger>
+          {practice.coauthors.map((c) => (
+            <ProfileTrigger
+              key={c.id}
+              userId={c.id}
+              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+            >
+              <OwnerAvatar name={c.nickname} url={c.avatarUrl} size="size-6" />
+              {c.nickname}
+            </ProfileTrigger>
+          ))}
           <span className="tabular-nums">{formatDate(practice.createdAt)}</span>
           {practice.target && <span>대상 {practice.target}</span>}
           {practice.lessonCount != null && <span>{practice.lessonCount}차시</span>}

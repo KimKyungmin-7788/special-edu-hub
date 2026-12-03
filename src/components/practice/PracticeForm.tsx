@@ -31,12 +31,15 @@ import {
   PRACTICE_APPS_MAX,
   PLAN_LEVELS,
   PLAN_LESSONS_MAX,
+  PLAN_CUSTOM_STANDARDS_MAX,
+  PLAN_CUSTOM_STANDARD_LEN,
   emptyLesson,
   emptyPlan,
   type PlanStep,
   type PracticePlan,
   type Practice,
   type PracticeAppLink,
+  type PracticeCoauthor,
   type PracticeDraft,
   type PracticeFile,
   type PracticeLink,
@@ -76,6 +79,7 @@ import { AppLinkPicker } from "@/components/practice/AppLinkPicker"
 import { LinkListField } from "@/components/practice/LinkListField"
 import { FileListField } from "@/components/practice/FileListField"
 import { PracticePhotoField } from "@/components/practice/PracticePhotoField"
+import { CoauthorPicker } from "@/components/practice/CoauthorPicker"
 import { removePracticePhotos } from "@/lib/practicePhotos"
 import { DraftFromPlan } from "@/components/practice/DraftFromPlan"
 import { FormField, FormPanel, chipClass, fieldInput } from "@/components/form/FormParts"
@@ -118,6 +122,7 @@ function normalizePlan(p: Partial<PracticePlan> | null | undefined): PracticePla
       ? p.lessons.map((l) => ({ ...emptyLesson(), ...l }))
       : base.lessons,
     standards: p.standards ?? [],
+    customStandards: p.customStandards ?? [],
     tools: p.tools ?? [],
     photos: p.photos ?? [],
   }
@@ -130,6 +135,7 @@ function draftHasContent(d: WritingDraftData): boolean {
     d.title.trim() !== "" ||
     d.summary.trim() !== "" ||
     d.apps.length > 0 ||
+    !!d.coauthors?.length ||
     d.files.length > 0 ||
     (d.format === "free" && stripEmptySections(d.body) !== "") ||
     (d.format === "plan" &&
@@ -193,6 +199,8 @@ export function PracticeForm({
     practice?.visibility ?? "public",
   )
   const [privacyOk, setPrivacyOk] = useState(isEdit)
+  const [coauthors, setCoauthors] = useState<PracticeCoauthor[]>(practice?.coauthors ?? [])
+  const [customStd, setCustomStd] = useState("")
   const [photoOk, setPhotoOk] = useState(isEdit)
   const [fileBusy, setFileBusy] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -253,6 +261,7 @@ export function PracticeForm({
     files,
     visibility,
     plan,
+    coauthors,
   }
   const dataRef = useRef(draftData)
   dataRef.current = draftData
@@ -316,6 +325,7 @@ export function PracticeForm({
     setFiles(x.files)
     for (const f of x.files) knownPaths.current.add(f.path)
     setVisibility(x.visibility)
+    setCoauthors(x.coauthors ?? [])
     setPlan(normalizePlan(x.plan))
     for (const p of x.plan.photos ?? []) knownPhotos.current.add(p.path)
     setEditorKey((k) => k + 1)
@@ -439,6 +449,7 @@ export function PracticeForm({
         normalizePlan({
           unit: d.unit,
           standards: plan.standards,
+          customStandards: plan.customStandards,
           goals: d.goals,
           groups: d.groups,
           lessons: d.lessons.slice(0, PLAN_LESSONS_MAX).map((l) => ({
@@ -498,6 +509,7 @@ export function PracticeForm({
         files,
         visibility,
         privacyConfirmed: privacyOk,
+        coauthorIds: coauthors.map((c) => c.id),
         plan: savedPlan,
       }
 
@@ -604,6 +616,17 @@ export function PracticeForm({
       ))}
     </div>
   )
+
+  const coauthorPicker = (
+    <CoauthorPicker value={coauthors} onChange={setCoauthors} ownerId={practice?.ownerId ?? session?.user.id} disabled={busy} />
+  )
+  const customStandards = plan.customStandards ?? []
+  const addCustomStd = () => {
+    const v = customStd.trim()
+    if (!v || customStandards.includes(v)) return setCustomStd("")
+    patchPlan({ customStandards: [...customStandards, v] })
+    setCustomStd("")
+  }
 
   const coverChoice = <CoverChoice apps={linkedApps} value={cover} onChange={setCover} disabled={busy} />
 
@@ -721,6 +744,9 @@ export function PracticeForm({
           <PlanRow label={planText.target}>
             <div className="p-3">{targetPicker}</div>
           </PlanRow>
+          <PlanRow label={planText.coauthors.label}>
+            <div className="p-3">{coauthorPicker}</div>
+          </PlanRow>
           <PlanRow label={planText.unit}>
             <input
               className={cellInput}
@@ -741,6 +767,51 @@ export function PracticeForm({
                 onOpenManual={() => setManualOpen(true)}
                 disabled={busy}
               />
+              {customStandards.length > 0 && (
+                <ul className="mt-3 flex flex-col gap-1.5">
+                  {customStandards.map((v) => (
+                    <li key={v} className="flex items-center gap-2 rounded-lg border border-border bg-background py-1 pl-2.5 pr-1 text-sm leading-snug">
+                      <span className="min-w-0 flex-1 whitespace-pre-line">{v}</span>
+                      <button
+                        type="button"
+                        onClick={() => patchPlan({ customStandards: customStandards.filter((x) => x !== v) })}
+                        disabled={busy}
+                        aria-label={`${v} ${planText.customStandards.remove}`}
+                        className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-30"
+                      >
+                        <X className="size-4" aria-hidden />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {customStandards.length < PLAN_CUSTOM_STANDARDS_MAX && (
+                <div className="mt-3 flex gap-2">
+                  <input
+                    className="h-11 min-w-0 flex-1 rounded-xl border border-border bg-background px-3 text-base outline-none focus:ring-2 focus:ring-ring disabled:opacity-60"
+                    value={customStd}
+                    maxLength={PLAN_CUSTOM_STANDARD_LEN}
+                    placeholder={planText.customStandards.placeholder}
+                    aria-label={planText.customStandards.placeholder}
+                    onChange={(e) => setCustomStd(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                        e.preventDefault()
+                        addCustomStd()
+                      }
+                    }}
+                    disabled={busy}
+                  />
+                  <button
+                    type="button"
+                    onClick={addCustomStd}
+                    disabled={busy || !customStd.trim()}
+                    className="h-11 shrink-0 whitespace-nowrap rounded-xl border border-border bg-background px-4 text-base hover:bg-accent disabled:opacity-60"
+                  >
+                    {planText.customStandards.add}
+                  </button>
+                </div>
+              )}
             </div>
           </PlanRow>
           <PlanRow label={planText.goals} required>
@@ -899,6 +970,8 @@ export function PracticeForm({
                 </div>
               </Field>
             </div>
+
+            <Field label={`${planText.coauthors.label} (선택)`}>{coauthorPicker}</Field>
           </Section>
 
           {/* ── 2. 본문 ── */}

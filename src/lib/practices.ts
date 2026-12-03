@@ -19,6 +19,13 @@ export const PRACTICE_LINKS_MAX = 10
 export const PRACTICE_FILES_MAX = 5
 export const PRACTICE_APPS_MAX = 10
 export const PRACTICE_APP_NOTE_MAX = 60
+/** 협력수업 공동 작성자(89) — 작성자 빼고 4명까지. */
+export const PRACTICE_COAUTHORS_MAX = 4
+/** 목록에 없는 성취기준을 직접 쓴 것 — 개수·길이. */
+export const PLAN_CUSTOM_STANDARDS_MAX = 5
+export const PLAN_CUSTOM_STANDARD_LEN = 200
+
+export type PracticeCoauthor = { id: string; nickname: string; avatarUrl: string | null }
 export const PRACTICE_FILE_MAX_BYTES = 10 * 1024 * 1024 // 10MB (버킷 정책과 동일)
 
 export type PracticeStatus = "published" | "hidden"
@@ -39,6 +46,8 @@ export type PlanGroup = { level: PlanLevel; performance: string; content: string
 export type PracticePlan = {
   unit: string
   standards: string[]
+  /** 목록에 없어 직접 쓴 성취기준 문장. 예전 글은 없음. */
+  customStandards?: string[]
   goals: Record<PlanLevel, string>
   tools: string[]
   groups: PlanGroup[]
@@ -59,6 +68,7 @@ export function emptyPlan(): PracticePlan {
   return {
     unit: "",
     standards: [],
+    customStandards: [],
     goals: { 가: "", 나: "", 다: "" },
     tools: [],
     groups: PLAN_LEVELS.map((level) => ({ level, performance: "", content: "", highTouch: "" })),
@@ -103,6 +113,7 @@ export type Practice = {
   ownerNickname: string | null
   ownerAvatarUrl: string | null
   plan: PracticePlan | null // 잠긴 사례는 null
+  coauthors: PracticeCoauthor[] // 협력수업 공동 작성자(89)
 }
 
 type PracticeRow = {
@@ -130,6 +141,7 @@ type PracticeRow = {
   owner_nickname?: string | null
   owner_avatar_url?: string | null
   plan?: PracticePlan | null
+  coauthors?: { id: string; nickname: string | null; avatar_url: string | null }[] | null
 }
 
 function mapRow(row: PracticeRow): Practice {
@@ -159,6 +171,7 @@ function mapRow(row: PracticeRow): Practice {
     ownerNickname: row.owner_nickname ?? null,
     ownerAvatarUrl: row.owner_avatar_url ?? null,
     plan: row.plan ?? null,
+    coauthors: (row.coauthors ?? []).map((c) => ({ id: c.id, nickname: c.nickname ?? "선생님", avatarUrl: c.avatar_url })),
   }
 }
 
@@ -313,6 +326,7 @@ export type PracticeInput = {
   visibility: PracticeVisibility
   privacyConfirmed: boolean
   plan: PracticePlan | null
+  coauthorIds: string[]
 }
 
 /** 입력 검사 + DB 모양 변환. 문제가 있으면 사용자에게 보여줄 문장으로 throw. */
@@ -344,6 +358,8 @@ function toRow(input: PracticeInput) {
   for (const l of links)
     if (!/^https?:\/\//i.test(l.url))
       throw new Error("링크 주소는 http:// 또는 https:// 로 시작해야 합니다.")
+  if (input.coauthorIds.length > PRACTICE_COAUTHORS_MAX)
+    throw new Error(`함께한 선생님은 ${PRACTICE_COAUTHORS_MAX}명까지 넣을 수 있습니다.`)
   if (input.files.length > PRACTICE_FILES_MAX)
     throw new Error(`첨부파일은 ${PRACTICE_FILES_MAX}개까지 올릴 수 있습니다.`)
 
@@ -360,6 +376,7 @@ function toRow(input: PracticeInput) {
     visibility: input.visibility,
     privacy_confirmed: input.privacyConfirmed,
     plan: input.plan,
+    coauthor_ids: input.coauthorIds,
   }
 }
 

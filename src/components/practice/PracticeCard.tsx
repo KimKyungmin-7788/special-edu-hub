@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom"
 import { Eye, Heart, Lock, MessageCircle, Paperclip, NotebookPen } from "lucide-react"
 import { getCategory } from "@/config/categories"
+import { planText } from "@/config/practice"
 import type { Practice } from "@/lib/practices"
 import { avatarTone, AVATAR_PHOTO } from "@/lib/avatarTone"
 import { cn } from "@/lib/utils"
@@ -54,6 +55,39 @@ export function OwnerAvatar({ name, url, size = "size-5" }: { name: string; url:
   )
 }
 
+/** 작성자와 협력수업 공동 작성자(89) 이름·사진 — 사진은 겹쳐서, 이름은 ' · '로 잇는다. */
+export function practiceAuthors(p: Practice): { name: string; url: string | null }[] {
+  return [
+    { name: p.ownerNickname ?? "선생님", url: p.ownerAvatarUrl },
+    ...p.coauthors.map((c) => ({ name: c.nickname, url: c.avatarUrl })),
+  ]
+}
+
+function AuthorLine({ practice }: { practice: Practice }) {
+  const authors = practiceAuthors(practice)
+  return (
+    <span className="flex min-w-0 items-center gap-1.5">
+      <span className="flex shrink-0 -space-x-1.5">
+        {authors.map((a, i) => (
+          <span key={i} className="rounded-full ring-2 ring-card">
+            <OwnerAvatar name={a.name} url={a.url} />
+          </span>
+        ))}
+      </span>
+      <span className="truncate">{authors.map((a) => a.name).join(" · ")}</span>
+    </span>
+  )
+}
+
+/** '협력수업' 꼬리표 */
+export function CoteachBadge() {
+  return (
+    <span className="shrink-0 whitespace-nowrap rounded-full bg-brand-muted px-2.5 py-0.5 text-xs font-bold text-brand-muted-foreground">
+      {planText.coauthors.badge}
+    </span>
+  )
+}
+
 /**
  * 수업실천사례 카드 — 앱 카드(AppCard)와 같은 틀.
  * 대표 사진(가리지 않음) / 뱃지 줄(대표 교과·교사 전용) / 제목(호버 시 밑줄)·요약 2줄 고정 /
@@ -63,7 +97,6 @@ export function OwnerAvatar({ name, url, size = "size-5" }: { name: string; url:
 export function PracticeCard({ practice }: { practice: Practice }) {
   const label = mainSubjectLabel(practice)
   const teachersOnly = practice.visibility === "teachers" && !practice.locked
-  const name = practice.ownerNickname ?? "선생님"
 
   return (
     <Link
@@ -92,6 +125,7 @@ export function PracticeCard({ practice }: { practice: Practice }) {
               {label}
             </span>
           )}
+          {practice.coauthors.length > 0 && <CoteachBadge />}
           {teachersOnly && (
             <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-foreground px-2.5 py-0.5 text-xs font-bold text-background">
               <Lock className="size-3" aria-hidden />
@@ -106,10 +140,7 @@ export function PracticeCard({ practice }: { practice: Practice }) {
           {practice.summary}
         </p>
         <div className="mt-auto flex items-center justify-between gap-3 pt-1 text-xs text-muted-foreground">
-          <span className="flex min-w-0 items-center gap-1.5">
-            <OwnerAvatar name={name} url={practice.ownerAvatarUrl} />
-            <span className="truncate">{name}</span>
-          </span>
+          <AuthorLine practice={practice} />
           <span className="shrink-0">{relativeTime(practice.createdAt)}</span>
         </div>
         <div className="flex h-8 items-center gap-3 border-t border-border pt-2.5 text-xs text-muted-foreground">
@@ -140,7 +171,6 @@ export function PracticeCard({ practice }: { practice: Practice }) {
 /** 목록 보기 한 줄 — 작은 사진 · 교과 · 제목/요약 · 작성자 · 날짜. */
 export function PracticeRow({ practice }: { practice: Practice }) {
   const label = mainSubjectLabel(practice)
-  const name = practice.ownerNickname ?? "선생님"
   return (
     <Link
       to={`/practices/${practice.id}`}
@@ -160,6 +190,9 @@ export function PracticeRow({ practice }: { practice: Practice }) {
             <span className="rounded border border-border px-1.5 text-foreground">숨김</span>
           )}
           {label && <span className="font-semibold text-primary">{label}</span>}
+          {practice.coauthors.length > 0 && (
+            <span className="shrink-0 whitespace-nowrap font-semibold text-brand-muted-foreground">{planText.coauthors.badge}</span>
+          )}
           {practice.target && <span>{practice.target}</span>}
           {practice.visibility === "teachers" && (
             <span className="inline-flex items-center gap-0.5">
@@ -171,11 +204,8 @@ export function PracticeRow({ practice }: { practice: Practice }) {
         <p className="mt-0.5 truncate font-medium decoration-2 underline-offset-4 group-hover:text-primary group-hover:underline">{practice.title}</p>
         <p className="truncate text-sm text-muted-foreground">{practice.summary}</p>
       </div>
-      <div className="hidden shrink-0 flex-col items-end gap-1 text-xs text-muted-foreground sm:flex">
-        <span className="flex items-center gap-1.5">
-          <OwnerAvatar name={name} url={practice.ownerAvatarUrl} />
-          {name}
-        </span>
+      <div className="hidden max-w-[14rem] shrink-0 flex-col items-end gap-1 text-xs text-muted-foreground sm:flex">
+        <AuthorLine practice={practice} />
         <span className="flex items-center gap-3">
           {practice.fileCount > 0 && (
             <span className="inline-flex items-center gap-1">

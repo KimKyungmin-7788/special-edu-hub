@@ -99,6 +99,18 @@ export const planText = {
   reactionPlaceholder: "수업 뒤에 직접 써 주세요",
   reflection: "돌아보며",
   reflectionPlaceholder: "잘된 점, 다음에 바꿔 볼 점",
+  coauthors: {
+    label: "함께한 선생님",
+    badge: "협력수업",
+    placeholder: "닉네임으로 찾기",
+    remove: "빼기",
+    none: "찾는 선생님이 없어요",
+  },
+  customStandards: {
+    placeholder: "목록에 없는 성취기준 직접 쓰기",
+    add: "추가",
+    remove: "빼기",
+  },
   photos: {
     label: "활동사진",
     max: "(2장까지)",
