@@ -92,7 +92,7 @@ export function CoteachBadge() {
  * 수업실천사례 카드 — 자료 카드와 달리 '어느 교과·학년의 누구 수업'이 먼저 보이게(2026-12-03 나안).
  * 맨 위 대상(초록 채운 꼬리표)·교과(초록 굵은 글씨)·협력수업·교사 전용 / 제목 / 안쪽 여백을 둔 16:9 사진 위에
  * 실천 선생님 이름표 / 맨 아래 올린 때·조회·좋아요·댓글·첨부 수.
- * 볼 권한 없는 교사 전용 사례는 사진 위 잠금 표시.
+ * 볼 권한 없는 교사 전용 사례는 사진 오른쪽 위에 작은 잠금 표시(사진은 가리지 않음).
  */
 export function PracticeCard({ practice }: { practice: Practice }) {
   const label = mainSubjectLabel(practice)
@@ -114,7 +114,7 @@ export function PracticeCard({ practice }: { practice: Practice }) {
           {label && <span className="min-w-0 truncate text-base font-bold text-primary">{label}</span>}
           {practice.coauthors.length > 0 && <CoteachBadge />}
           {teachersOnly && (
-            <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-foreground px-2.5 py-0.5 text-xs font-bold text-background">
+            <span className="ml-auto inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs text-muted-foreground">
               <Lock className="size-3" aria-hidden />
               교사 전용
             </span>
@@ -130,12 +130,10 @@ export function PracticeCard({ practice }: { practice: Practice }) {
           <PracticeCover practice={practice} />
         </div>
         {practice.locked && (
-          <div className="absolute inset-0 flex items-center justify-center bg-background/50">
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-background/90 px-2.5 py-1 text-xs font-medium text-foreground shadow-sm">
-              <Lock className="size-3.5" aria-hidden />
-              인증교사 전용
-            </span>
-          </div>
+          <span className="absolute right-2 top-2 inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-background/85 px-2 py-0.5 text-xs text-muted-foreground">
+            <Lock className="size-3" aria-hidden />
+            인증교사 전용
+          </span>
         )}
         <span className="absolute bottom-2.5 left-2.5 flex max-w-[calc(100%-1.25rem)] items-center gap-2 rounded-full bg-card py-1 pl-1 pr-3 shadow-sm">
           <span className="flex shrink-0 -space-x-2">
