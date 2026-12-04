@@ -92,7 +92,7 @@ export function CoteachBadge() {
  * 수업실천사례 카드 — 자료 카드와 달리 '어느 교과·학년의 누구 수업'이 먼저 보이게(2026-12-03 나안).
  * 맨 위 대상(초록 채운 꼬리표)·교과(초록 굵은 글씨)·협력수업·교사 전용 / 제목 / 안쪽 여백을 둔 16:9 사진 위에
  * 실천 선생님 이름표 / 맨 아래 올린 때·조회·좋아요·댓글·첨부 수.
- * 볼 권한 없는 교사 전용 사례는 사진 오른쪽 위에 작은 잠금 표시(사진은 가리지 않음).
+ * 볼 권한 없는 교사 전용 사례는 사진 오른쪽 위에 진한 '인증교사 전용' 꼬리표(사진은 가리지 않음).
  */
 export function PracticeCard({ practice }: { practice: Practice }) {
   const label = mainSubjectLabel(practice)
@@ -130,8 +130,8 @@ export function PracticeCard({ practice }: { practice: Practice }) {
           <PracticeCover practice={practice} />
         </div>
         {practice.locked && (
-          <span className="absolute right-2 top-2 inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-background/85 px-2 py-0.5 text-xs text-muted-foreground">
-            <Lock className="size-3" aria-hidden />
+          <span className="absolute right-2 top-2 inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-foreground px-2.5 py-1 text-sm font-bold text-background shadow-sm">
+            <Lock className="size-3.5" aria-hidden />
             인증교사 전용
           </span>
         )}
@@ -185,7 +185,7 @@ export function PracticeRow({ practice }: { practice: Practice }) {
       <div className="relative aspect-video w-24 shrink-0 overflow-hidden rounded-md bg-surface sm:w-32">
         <PracticeCover practice={practice} />
         {practice.locked && (
-          <span className="absolute right-1 top-1 rounded bg-background/85 p-0.5 text-muted-foreground" title="인증교사 전용">
+          <span className="absolute right-1 top-1 rounded bg-foreground p-1 text-background" title="인증교사 전용">
             <Lock className="size-3" aria-hidden />
           </span>
         )}

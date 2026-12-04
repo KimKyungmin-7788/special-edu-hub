@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react"
-import { ClipboardList, FileDown, History, ListOrdered, NotebookPen, Users, X } from "lucide-react"
+import { ClipboardList, FileDown, History, ListOrdered, Lock, NotebookPen, Users, X } from "lucide-react"
 import { Link, useNavigate } from "react-router-dom"
 import {
   getCategory,
@@ -88,10 +88,8 @@ const inputClass = fieldInput
 
 const SUBJECTS_MAX = 2 // 대표 교과 + 관련 교과 1개(앱 글쓰기와 같은 규칙)
 
-const VISIBILITY_OPTIONS: { value: PracticeVisibility; label: string }[] = [
-  { value: "public", label: "전체 공개" },
-  { value: "teachers", label: "인증교사만" },
-]
+/** 수업실천사례는 모두 인증교사만 본다(90). DB 트리거도 'teachers'로 고정한다. */
+const VISIBILITY: PracticeVisibility = "teachers"
 
 /** 주소 비교용 — 프로토콜·www·끝 슬래시·대소문자 차이를 없앤다. */
 function normalizeUrl(url: string): string {
@@ -195,9 +193,7 @@ export function PracticeForm({
   const [apps, setApps] = useState<PracticeAppLink[]>(initialApps)
   const [links, setLinks] = useState<PracticeLink[]>(practice?.links ?? [])
   const [files, setFiles] = useState<PracticeFile[]>(practice?.files ?? [])
-  const [visibility, setVisibility] = useState<PracticeVisibility>(
-    practice?.visibility ?? "public",
-  )
+  const visibility = VISIBILITY
   const [privacyOk, setPrivacyOk] = useState(isEdit)
   const [coauthors, setCoauthors] = useState<PracticeCoauthor[]>(practice?.coauthors ?? [])
   const [customStd, setCustomStd] = useState("")
@@ -324,7 +320,6 @@ export function PracticeForm({
     setLinks(x.links)
     setFiles(x.files)
     for (const f of x.files) knownPaths.current.add(f.path)
-    setVisibility(x.visibility)
     setCoauthors(x.coauthors ?? [])
     setPlan(normalizePlan(x.plan))
     for (const p of x.plan.photos ?? []) knownPhotos.current.add(p.path)
@@ -1027,27 +1022,16 @@ export function PracticeForm({
 
       {/* ── 5. 공개 범위 · 개인정보 확인 ── */}
       <Section title="공개">
-        <fieldset className="flex flex-col gap-1.5">
-          <legend className="text-sm font-medium">공개 범위</legend>
-          <div className="mt-1.5 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-            {VISIBILITY_OPTIONS.map((opt) => (
-              <label key={opt.value} className="inline-flex items-center gap-2">
-                <input
-                  type="radio"
-                  name="visibility"
-                  value={opt.value}
-                  checked={visibility === opt.value}
-                  onChange={() => setVisibility(opt.value)}
-                  disabled={busy}
-                />
-                {opt.label}
-              </label>
-            ))}
-          </div>
-          <p className="text-xs text-muted-foreground">
-            '인증교사만'으로 하면 인증 안 한 방문자에게는 제목·요약·대표 사진만 보여요.
+        <div className="flex flex-col gap-1.5">
+          <p className="text-sm font-medium">공개 범위</p>
+          <p className="inline-flex items-center gap-1.5 text-sm">
+            <Lock className="size-3.5 shrink-0" aria-hidden />
+            인증교사만
           </p>
-        </fieldset>
+          <p className="text-xs text-muted-foreground">
+            인증 안 한 방문자에게는 제목·요약·대표 사진만 보여요.
+          </p>
+        </div>
 
         <label className="flex items-start gap-2.5 rounded-md border border-border bg-card p-3 text-sm">
           <input
