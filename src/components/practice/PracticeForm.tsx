@@ -216,7 +216,7 @@ export function PracticeForm({
   const [allApps, setAllApps] = useState<App[]>([])
 
   useEffect(() => {
-    getApps().then(setAllApps)
+    getApps(true).then(setAllApps)
   }, [])
 
   const linkedApps = useMemo(() => {
@@ -416,7 +416,7 @@ export function PracticeForm({
     setEditorKey((k) => k + 1)
 
     // 설계안 속 주소: 등록된 자료면 "쓴 학습자료"로 연결, 아니면 링크로.
-    const allApps = await getApps()
+    const allApps = await getApps(true)
     const byUrl = new Map(allApps.map((a) => [normalizeUrl(a.appUrl), a.id]))
     const nextApps = [...apps]
     const nextLinks = [...links]

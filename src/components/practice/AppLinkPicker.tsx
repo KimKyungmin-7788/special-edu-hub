@@ -14,7 +14,7 @@ const inputClass =
 /**
  * "이 수업에서 쓴 학습자료" 고르기 — 등록된 앱을 제목으로 찾아 붙인다.
  * 붙인 앱마다 "이렇게 썼어요" 한 줄(선택)·순서 바꾸기·빼기.
- * 앱 목록은 공개 앱 전체를 한 번 불러와 화면에서 거른다(수가 적음).
+ * 앱 목록은 공개 앱 전체(새싹자료 포함)를 한 번 불러와 화면에서 거른다(수가 적음).
  */
 export function AppLinkPicker({
   value,
@@ -29,7 +29,7 @@ export function AppLinkPicker({
   const [query, setQuery] = useState("")
 
   useEffect(() => {
-    getApps().then(setApps)
+    getApps(true).then(setApps)
   }, [])
 
   const byId = useMemo(() => new Map(apps.map((a) => [a.id, a])), [apps])
