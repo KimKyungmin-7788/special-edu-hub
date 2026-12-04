@@ -30,14 +30,21 @@ export function AdminSafetyQueue() {
 
   const queue = apps.filter(needsSafetyReview)
   const unchecked = apps.filter((a) => a.reviewStatus === "approved" && a.verificationStatus === "unverified" && a.appUrl.trim())
+  // 점검 대기: 등록 화면을 거치지 않아(예: DB에 일괄 입력) 점검 요청이 한 번도 안 간 자료
+  const waiting = apps.filter((a) => a.reviewStatus === "pending" && a.appUrl.trim())
+  const toCheck = [...waiting, ...unchecked]
 
-  /** 아직 점검하지 않은 공개 자료를 차례로 점검한다(공개는 유지 — 걸리면 '재검증 필요'로 이 목록에 올라온다) */
+  /**
+   * 점검 대기 자료와 점검 미확인 공개 자료를 차례로 점검한다.
+   * 대기 자료는 걸린 것이 없으면 공개되고, 걸리면 보류로 이 목록에 남는다.
+   * 공개 자료는 공개를 유지한다(걸리면 '재검증 필요'로 이 목록에 올라온다).
+   */
   async function checkAll() {
     setError(null)
-    setBulk({ done: 0, total: unchecked.length })
-    for (const [i, app] of unchecked.entries()) {
+    setBulk({ done: 0, total: toCheck.length })
+    for (const [i, app] of toCheck.entries()) {
       await requestSafetyCheck(app.id, "staff").catch((e) => setError(e instanceof Error ? e.message : "점검 실패"))
-      setBulk({ done: i + 1, total: unchecked.length })
+      setBulk({ done: i + 1, total: toCheck.length })
     }
     setBulk(null)
     load()
@@ -47,16 +54,16 @@ export function AdminSafetyQueue() {
     <>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">
-          확인할 자료 {queue.length}개 · 점검 미확인 {unchecked.length}개
+          확인할 자료 {queue.length}개 · 점검 대기 {waiting.length}개 · 점검 미확인 {unchecked.length}개
         </p>
-        {unchecked.length > 0 && (
+        {toCheck.length > 0 && (
           <button
             type="button"
             onClick={checkAll}
             disabled={bulk !== null}
             className="rounded-md border border-border px-3 py-1.5 text-sm font-medium hover:bg-accent disabled:opacity-50"
           >
-            {bulk ? `점검 중… ${bulk.done}/${bulk.total}` : "점검 미확인 자료 모두 점검"}
+            {bulk ? `점검 중… ${bulk.done}/${bulk.total}` : "점검 대기·미확인 자료 모두 점검"}
           </button>
         )}
       </div>
