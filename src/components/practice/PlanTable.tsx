@@ -276,6 +276,68 @@ export function PlanGroupsFields({
 const STEPS = ["intro", "main", "wrap"] as const
 export type ToolOption = { value: string; label: string }
 
+const CUSTOM = "__custom__"
+
+/** 단계 활용 도구: 목록에서 고르거나, 맨 아래 "직접 입력"으로 이름을 쓴다(tool:<이름>). */
+function StepToolField({
+  value,
+  onChange,
+  options,
+  label,
+  disabled,
+}: {
+  value: string
+  onChange: (v: string) => void
+  options: ToolOption[]
+  label: string
+  disabled?: boolean
+}) {
+  const inList = options.some((o) => o.value === value)
+  const [custom, setCustom] = useState(() => value.startsWith("tool:") && !inList)
+  const [picked, setPicked] = useState(false) // 방금 "직접 입력"을 고른 경우에만 입력칸으로 커서를 옮긴다
+  const typing = custom && !inList
+  return (
+    <div className="flex flex-col border-t border-border sm:border-l sm:border-t-0">
+      <select
+        className={cellInput}
+        value={typing ? CUSTOM : inList ? value : ""}
+        onChange={(e) => {
+          const v = e.target.value
+          if (v === CUSTOM) {
+            setCustom(true)
+            setPicked(true)
+            onChange(value.startsWith("tool:") && !inList ? value : "")
+          } else {
+            setCustom(false)
+            onChange(v)
+          }
+        }}
+        aria-label={label}
+        disabled={disabled}
+      >
+        <option value="">{planText.lesson.noTool}</option>
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+        <option value={CUSTOM}>{planText.lesson.customTool}</option>
+      </select>
+      {typing && (
+        <input
+          className={cn(cellInput, "border-t border-border")}
+          value={value.startsWith("tool:") ? value.slice(5) : ""}
+          onChange={(e) => onChange(e.target.value ? `tool:${e.target.value.slice(0, 40)}` : "")}
+          placeholder={planText.toolsOtherPlaceholder}
+          aria-label={`${label} ${planText.lesson.customTool}`}
+          autoFocus={picked}
+          disabled={disabled}
+        />
+      )}
+    </div>
+  )
+}
+
 function LessonHead() {
   return (
     <div className="hidden break-keep border-t border-border bg-surface text-xs font-semibold text-balance sm:grid sm:grid-cols-[6rem_3.5rem_minmax(0,1fr)_11rem]">
@@ -382,20 +444,13 @@ export function PlanLessonsFields({
                       aria-label={`${n}차시 ${planText.steps[s]} ${planText.lesson.text}`}
                       disabled={disabled}
                     />
-                    <select
-                      className={cn(cellInput, "border-t border-border sm:border-l sm:border-t-0")}
-                      value={toolOptions.some((o) => o.value === l[s].tool) ? l[s].tool : ""}
-                      onChange={(e) => setStep(i, s, { ...l[s], tool: e.target.value })}
-                      aria-label={`${n}차시 ${planText.steps[s]} ${planText.lesson.tool}`}
+                    <StepToolField
+                      value={l[s].tool}
+                      onChange={(tool) => setStep(i, s, { ...l[s], tool })}
+                      options={toolOptions}
+                      label={`${n}차시 ${planText.steps[s]} ${planText.lesson.tool}`}
                       disabled={disabled}
-                    >
-                      <option value="">{planText.lesson.noTool}</option>
-                      {toolOptions.map((o) => (
-                        <option key={o.value} value={o.value}>
-                          {o.label}
-                        </option>
-                      ))}
-                    </select>
+                    />
                   </div>
                 ))}
               </div>

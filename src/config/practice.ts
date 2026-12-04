@@ -91,6 +91,7 @@ export const planText = {
     add: "차시 추가",
     remove: "차시 삭제",
     noTool: "선택",
+    customTool: "직접 입력",
   },
   steps: { intro: "도입", main: "전개", wrap: "정리" },
   evaluation: "평가 방법",

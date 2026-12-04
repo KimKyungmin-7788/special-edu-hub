@@ -477,9 +477,14 @@ export function PracticeForm({
       return setError(format === "plan" ? "표지를 골라 주세요." : "대표 사진을 올려 주세요.")
     if (subjects.length === 0) return setError("교과를 한 개 이상 선택하세요.")
     const isPlan = format === "plan"
-    // 빠진 자료를 가리키는 단계 도구는 비운다.
+    // 빠진 자료를 가리키는 단계 도구는 비운다. 직접 쓴 도구 이름(tool:)은 그대로 둔다.
     const valid = new Set(toolOptions.map((o) => o.value))
-    const clean = (st: PlanStep): PlanStep => ({ text: st.text.trim(), tool: valid.has(st.tool) ? st.tool : "" })
+    const cleanTool = (t: string): string => {
+      if (valid.has(t)) return t
+      const name = t.startsWith("tool:") ? t.slice(5).trim() : ""
+      return name ? `tool:${name}` : ""
+    }
+    const clean = (st: PlanStep): PlanStep => ({ text: st.text.trim(), tool: cleanTool(st.tool) })
     const savedPlan: PracticePlan | null = isPlan
       ? {
           ...plan,
