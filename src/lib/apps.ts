@@ -667,6 +667,7 @@ export async function updateApp(
   if (patch.achievementCodes !== undefined) row.achievement_codes = patch.achievementCodes
   if (patch.files !== undefined) row.files = patch.files
   if (patch.previewUrl !== undefined) row.preview_url = patch.previewUrl
+  if (patch.isSeedling !== undefined) row.is_seedling = patch.isSeedling
 
   const { data, error } = await supabase
     .from("apps")

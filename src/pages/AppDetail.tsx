@@ -17,6 +17,7 @@ import {
   Sprout,
   School,
   Lightbulb,
+  FolderInput,
   type LucideIcon,
 } from "lucide-react"
 import { seedling } from "@/config/seedling"
@@ -367,6 +368,18 @@ export function AppDetail() {
           </Link>
         )}
 
+        {/* 새싹자료 → 일반 자료방 옮기기 — 작성자 본인·관리자만 */}
+        {canEdit && app.isSeedling && (
+          <Link
+            to={`/edit/${app.id}?move=general`}
+            replace
+            className="inline-flex items-center gap-2 whitespace-nowrap rounded-md border bg-card px-4 py-2 text-sm font-medium hover:bg-accent"
+          >
+            <FolderInput className="size-4" aria-hidden />
+            자료방으로 옮기기
+          </Link>
+        )}
+
         {/* 좋아요·담기 — 잠긴 자료에선 숨김 */}
         {!app.locked && (
           <>
@@ -542,7 +555,7 @@ export function AppDetail() {
           {/* 작성자(또는 관리자) 전용 — 글 하단 수정·삭제 */}
           {canEdit && (
             <div className="mt-8 border-t pt-6">
-              <div className="flex items-center justify-end gap-2">
+              <div className="flex flex-wrap items-center justify-end gap-2">
                 <Link
                   to={`/edit/${app.id}`}
                   replace
@@ -551,6 +564,17 @@ export function AppDetail() {
                   <Pencil className="size-4" aria-hidden />
                   수정
                 </Link>
+                {app.isSeedling && (
+                  <Link
+                    to={`/edit/${app.id}?move=general`}
+                    replace
+            replace
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-border bg-card px-4 py-2 text-sm font-medium hover:bg-accent"
+                  >
+                    <FolderInput className="size-4" aria-hidden />
+                    자료방으로 옮기기
+                  </Link>
+                )}
                 <button
                   type="button"
                   onClick={handleDelete}

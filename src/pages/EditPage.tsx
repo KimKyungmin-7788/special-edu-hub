@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Link, useParams } from "react-router-dom"
+import { Link, useParams, useSearchParams } from "react-router-dom"
 import { useAuth } from "@/lib/auth"
 import { getCategory } from "@/config/categories"
 import { getApp, type App } from "@/lib/apps"
@@ -21,6 +21,8 @@ type State =
 export function EditPage() {
   usePageTitle("자료 수정")
   const { appId } = useParams<{ appId: string }>()
+  // ?move=general — 새싹자료를 일반 자료방으로 옮기기(작성자 본인·운영진)
+  const moveToGeneral = useSearchParams()[0].get("move") === "general"
   const { user, isAdmin, loading: authLoading } = useAuth()
   const [state, setState] = useState<State>({ kind: "loading" })
 
@@ -55,7 +57,7 @@ export function EditPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="mb-2 text-3xl font-bold tracking-tight">{state.kind === "ready" && state.app.isSeedling ? "새싹자료 수정" : "자료 수정"}</h1>
+      <h1 className="mb-2 text-3xl font-bold tracking-tight">{state.kind === "ready" && state.app.isSeedling ? (moveToGeneral ? "자료방으로 옮기기" : "새싹자료 수정") : "자료 수정"}</h1>
       <p className="mb-8 text-base text-muted-foreground">
         등록한 자료의 내용을 수정합니다. 저장하면 바로 반영됩니다.
       </p>
@@ -94,7 +96,7 @@ export function EditPage() {
       )}
 
       {state.kind === "ready" && (
-        <WriteForm categoryId={state.categoryId} app={state.app} />
+        <WriteForm categoryId={state.categoryId} app={state.app} moveToGeneral={moveToGeneral} />
       )}
     </div>
   )

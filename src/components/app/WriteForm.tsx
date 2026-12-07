@@ -97,16 +97,20 @@ export function WriteForm({
   defaultAuthorName = "",
   isSeedling: seedlingMode = false,
   app,
+  moveToGeneral = false,
 }: {
   categoryId: string
   defaultAuthorName?: string
   isSeedling?: boolean
   /** 주어지면 수정 모드. */
   app?: App
+  /** 새싹자료를 일반 자료방으로 옮기기: 일반 자료 칸으로 보여 주고, 저장하면 새싹 구분을 푼다. */
+  moveToGeneral?: boolean
 }) {
   const navigate = useNavigate()
   const isEdit = app != null
-  const isSeedling = app?.isSeedling ?? seedlingMode
+  const moving = moveToGeneral && !!app?.isSeedling
+  const isSeedling = moving ? false : (app?.isSeedling ?? seedlingMode)
 
   // ── 카테고리 ──
   const [primaryId, setPrimaryId] = useState(categoryId)
@@ -348,7 +352,7 @@ export function WriteForm({
         ...(previewChanged ? { previewUrl: nextPreview } : {}),
       }
       const saved = app
-        ? await updateApp(app.id, payload) // 작성자 이름은 그대로 둔다
+        ? await updateApp(app.id, moving ? { ...payload, isSeedling: false } : payload) // 작성자 이름은 그대로 둔다
         : await createApp({ ...payload, isSeedling, authorName: defaultAuthorName, achievementStandards: "" })
       // 뺀 이전 파일은 저장소에서 정리(실패해도 무시)
       if (nextFiles)
@@ -745,7 +749,7 @@ export function WriteForm({
           disabled={submitting}
           className="rounded-xl bg-primary px-8 py-3 text-base font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
         >
-          {submitting ? (isEdit ? "저장 중…" : "등록 중…") : isEdit ? "수정 저장" : isSeedling ? "시작의 기록 남기기" : "등록하기"}
+          {submitting ? (isEdit ? "저장 중…" : "등록 중…") : moving ? "자료방으로 옮기기" : isEdit ? "수정 저장" : isSeedling ? "시작의 기록 남기기" : "등록하기"}
         </button>
       </div>
 
