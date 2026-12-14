@@ -64,6 +64,8 @@ export function TrainingShareList() {
   const activeFixed = fixed.filter(({ page: p }) => p.status === "active")
   const upcoming = fixed.filter(({ page: p }) => p.status === "soon")
   const pages = Math.max(1, Math.ceil((result?.count ?? 0) / BOARD_PAGE_SIZE))
+  // 카드 보기 첫 쪽에서 거르기·검색이 없으면 단계별 줄로 커리큘럼 순서를 보여 준다(2026-12-14 시안 A)
+  const grouped = !listView && page === 1 && !kind && !search.trim()
   const writeTo = `${training.share.path}/write${isTrainingStage(stage) ? `?stage=${stage}` : ""}`
   return <div>
     <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
@@ -118,12 +120,13 @@ export function TrainingShareList() {
         {error ? <div role="alert" className="rounded-lg border p-6 text-center"><p className="text-sm text-destructive">{error}</p><button type="button" onClick={() => setRetry((v) => v + 1)} className="mt-3 text-sm text-primary underline">다시 시도</button></div>
           : !result ? <p role="status" className="py-10 text-center text-sm text-muted-foreground">연수를 불러오는 중…</p>
           : <div aria-live="polite">
-            {result.posts.length === 0 ? (activeFixed.length > 0 && page === 1 ? (listView ? null : <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{activeFixed.map(({ course: c, page: p }) => <FixedCard key={`${c.slug}/${p.slug}`} course={c} page={p} />)}</ul>) : <div className="rounded-xl border px-4 py-10 text-center"><BookOpen className="mx-auto size-7 text-muted-foreground" aria-hidden /><p className="mt-3 font-medium">{search || kind ? "조건에 맞는 연수가 없습니다" : page > 1 ? "이 페이지에 연수가 없습니다" : training.share.emptyTitle}</p>{(search || kind || page > 1) && <p className="mt-2 text-sm text-muted-foreground">{search || kind ? "다른 제목이나 자료 형식으로 찾아보세요." : "이전 페이지로 이동해 주세요."}</p>}</div>)
+            {grouped ? <StageRows courses={training.courses.filter((c) => stage === "all" || c.slug === stage)} posts={result.posts} />
+              : result.posts.length === 0 ? (activeFixed.length > 0 && page === 1 ? (listView ? null : <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{activeFixed.map(({ course: c, page: p }) => <FixedCard key={`${c.slug}/${p.slug}`} course={c} page={p} />)}</ul>) : <div className="rounded-xl border px-4 py-10 text-center"><BookOpen className="mx-auto size-7 text-muted-foreground" aria-hidden /><p className="mt-3 font-medium">{search || kind ? "조건에 맞는 연수가 없습니다" : page > 1 ? "이 페이지에 연수가 없습니다" : training.share.emptyTitle}</p>{(search || kind || page > 1) && <p className="mt-2 text-sm text-muted-foreground">{search || kind ? "다른 제목이나 자료 형식으로 찾아보세요." : "이전 페이지로 이동해 주세요."}</p>}</div>)
               : listView ? <ul className="divide-y border-y">{result.posts.map((post) => <ListRow key={post.id} post={post} />)}</ul>
               : <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{page === 1 && activeFixed.map(({ course: c, page: p }) => <FixedCard key={`${c.slug}/${p.slug}`} course={c} page={p} />)}{result.posts.map((post) => <Card key={post.id} post={post} />)}</ul>}
             {(pages > 1 || page > 1) && <nav aria-label="연수 페이지" className="mt-6 flex items-center justify-center gap-4"><button disabled={page <= 1} onClick={() => change({ page: String(page - 1) })} className="rounded-md border px-4 py-2 text-sm disabled:opacity-40">이전</button><span className="text-sm">{page} / {pages}</span><button disabled={page >= pages} onClick={() => change({ page: String(page + 1) })} className="rounded-md border px-4 py-2 text-sm disabled:opacity-40">다음</button></nav>}
           </div>}
-        {upcoming.length > 0 && <details key={`${stage}:${kind}:${search}`} className="mt-7 border-t pt-4 text-sm text-muted-foreground">
+        {!grouped && upcoming.length > 0 && <details key={`${stage}:${kind}:${search}`} className="mt-7 border-t pt-4 text-sm text-muted-foreground">
           <summary className="w-fit cursor-pointer py-2">공개예정 연수 <span className="ml-1">{upcoming.length}개</span></summary>
           <ul className="mt-3 flex flex-wrap gap-2">{upcoming.map(({ course: c, page: p }) => <li key={`${c.slug}/${p.slug}`} className="rounded-md border bg-card px-3 py-2 text-xs"><span className="font-medium text-foreground">{p.label}</span><span className="ml-2">{soonLabel(p.release)}</span></li>)}</ul>
         </details>}
@@ -133,13 +136,44 @@ export function TrainingShareList() {
   </div>
 }
 
-function FixedCard({ course, page }: { course: TrainingCourse; page: TrainingPage }) {
+/** 단계마다 한 줄: 왼쪽에 단계 번호·이름, 오른쪽에 그 단계 연수를 순서대로(열린 연수 → 올린 연수 → 공개예정) */
+function StageRows({ courses, posts }: { courses: TrainingCourse[]; posts: BoardPost[] }) {
+  return <div className="divide-y border-t">
+    {courses.map((c) => {
+      const mine = posts.filter((p) => p.training_stage === c.slug)
+      const open = c.pages.filter((p) => p.status === "active")
+      // 같은 이름의 연수가 이미 올라와 있으면(예: 환경구축) 공개예정 칸은 겹치므로 뺀다
+      const soon = c.pages.filter((p) => p.status === "soon" && !mine.some((m) => m.title.includes(p.label)))
+      const n = training.courses.indexOf(c) + 1
+      let order = 0
+      const step = (p?: TrainingPage) => p?.branch ? `갈래 ${p.branch}` : `${++order}번째`
+      return <section key={c.slug} aria-label={c.title} className="grid gap-5 py-7 lg:grid-cols-[13rem_1fr] lg:gap-7">
+        <div>
+          <span className="text-4xl leading-none font-bold tracking-tighter text-primary">{String(n).padStart(2, "0")}</span>
+          <h2 className="mt-2 text-lg font-bold break-keep">{c.title}</h2>
+          <p className="mt-1 text-sm break-keep text-muted-foreground">{c.description}</p>
+        </div>
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {open.map((p) => <FixedCard key={p.slug} course={c} page={p} step={step(p)} />)}
+          {mine.map((post) => <Card key={post.id} post={post} step={step()} />)}
+          {soon.map((p) => <li key={p.slug} className="flex min-h-28 flex-col justify-center gap-1.5 rounded-xl border border-dashed p-4">
+            <span className="text-xs font-semibold text-primary">{step(p)}</span>
+            <span className="font-semibold leading-snug break-keep text-foreground/80">{p.short ?? p.label}</span>
+            <span className="w-fit whitespace-nowrap rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground">{soonLabel(p.release)}</span>
+          </li>)}
+        </ul>
+      </section>
+    })}
+  </div>
+}
+
+function FixedCard({ course, page, step }: { course: TrainingCourse; page: TrainingPage; step?: string }) {
   const open = page.status === "active"
   return <li className="flex flex-col overflow-hidden rounded-xl border bg-card">
     {page.cover
       ? <div className="flex aspect-video flex-col justify-between gap-3 bg-brand-soft p-5"><span className="text-xs text-primary">{page.cover.flow}</span><span className="max-w-[15em] text-xl leading-snug font-bold break-keep text-foreground sm:text-2xl">{page.label}</span><span className="grid grid-cols-3 gap-2">{page.cover.shots.map((s) => <img key={s} src={s} alt="" loading="lazy" className="aspect-[16/10] w-full rounded-md border bg-card object-cover object-top" />)}</span></div>
       : <div className="flex aspect-video flex-col justify-between bg-brand-soft p-5 text-brand-muted-foreground"><span className="text-xs">{course.eyebrow}</span><span className="text-xl leading-snug font-bold break-keep">{page.label}</span><Presentation className="ml-auto size-6" aria-hidden /></div>}
-    <div className="flex flex-1 flex-col p-4"><div className="mb-2 flex flex-wrap gap-1.5">{page.fresh && <span className="whitespace-nowrap rounded bg-cta px-2 py-1 text-xs font-bold text-cta-foreground">새 연수</span>}<span className="rounded bg-brand-soft px-2 py-1 text-xs text-primary">기본 연수</span><span className="rounded bg-muted px-2 py-1 text-xs text-muted-foreground">{page.slug === "survey" ? "설문" : "HTML 슬라이드"}</span></div><h3 className="mb-4 font-semibold leading-snug break-keep">{page.label}</h3><p className="mb-4 text-xs text-muted-foreground">{training.title} · 무료</p>
+    <div className="flex flex-1 flex-col p-4">{step && <span className="mb-2 text-xs font-semibold text-primary">{step}</span>}<div className="mb-2 flex flex-wrap gap-1.5">{page.fresh && <span className="whitespace-nowrap rounded bg-cta px-2 py-1 text-xs font-bold text-cta-foreground">새 연수</span>}<span className="rounded bg-brand-soft px-2 py-1 text-xs text-primary">기본 연수</span><span className="rounded bg-muted px-2 py-1 text-xs text-muted-foreground">{page.slug === "survey" ? "설문" : "HTML 슬라이드"}</span></div><h3 className="mb-4 font-semibold leading-snug break-keep">{page.label}</h3><p className="mb-4 text-xs text-muted-foreground">{training.title} · 무료</p>
       {open ? <Link to={trainingPath(course.slug, page.slug)} className="mt-auto flex items-center justify-between rounded-md border px-3 py-2 text-sm font-semibold text-primary hover:bg-brand-soft">연수 보기<ArrowRight className="size-4" aria-hidden /></Link> : <p className="mt-auto rounded-md bg-muted px-3 py-2 text-center text-sm text-muted-foreground">{soonLabel(page.release)}</p>}
     </div>
   </li>
@@ -176,13 +210,14 @@ function Kinds({ post }: { post: BoardPost }) {
   </span>
 }
 
-function Card({ post }: { post: BoardPost }) {
+function Card({ post, step }: { post: BoardPost; step?: string }) {
   const to = boardPostPath("training", post.id)
   const info = materialInfo(post)
   const author = post.author?.nickname || "사용자"
   return <li className="flex flex-col overflow-hidden rounded-xl border bg-card transition-colors hover:border-brand-line">
     <Link to={to} tabIndex={-1} aria-hidden><Cover post={post} /></Link>
     <div className="flex flex-1 flex-col p-4">
+      {step && <span className="mb-2 text-xs font-semibold text-primary">{step}</span>}
       <div className="flex flex-wrap items-center gap-1.5">{post.pinned && <Pin className="size-3.5 text-primary" aria-label="고정" />}<Kinds post={post} />{info && <span className="rounded bg-brand-soft px-2 py-1 text-xs text-primary">{info.badge}</span>}</div>
       <Link to={to} className="mt-2 block font-bold leading-snug break-keep hover:text-primary">{post.title}</Link>
       {info && <p className="mt-2 text-xs text-muted-foreground">{info.summary}</p>}

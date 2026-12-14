@@ -88,6 +88,7 @@ export function Cover({ total, resume, onStart, onReset }: { total: number; resu
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold text-hero-accent">{c.tag}</span>
                 <span className="block font-bold leading-snug break-keep">{c.title}</span>
+                {c.credit && <span className="block text-xs text-muted-foreground">만든 분: {c.credit}</span>}
               </span>
               <a
                 href={c.demo}
@@ -159,8 +160,14 @@ export function CompareSlide({ step, ...nav }: { step: FsStep } & NavProps) {
   const cmp = step.compare!
   return (
     <Shell nav={nav} title={step.title}>
-      <div className="grid flex-1 content-center gap-5 md:grid-cols-2">
-        {cmp.columns.map((col) => (
+      <div className={cn("grid flex-1 content-center items-stretch gap-5", cmp.via ? "md:grid-cols-[1fr_auto_1fr]" : "md:grid-cols-2")}>
+        {cmp.columns.map((col, ci) => [
+          ci === 1 && cmp.via && (
+            <div key="via" className="flex flex-col items-center justify-center gap-2 text-primary">
+              <span className="whitespace-nowrap rounded-full bg-cta px-4 py-1.5 text-sm font-bold text-cta-foreground">{cmp.via}</span>
+              <ArrowRight aria-hidden className="size-8 rotate-90 md:rotate-0" />
+            </div>
+          ),
           <div
             key={col.title}
             className={cn("rounded-2xl p-6 lg:p-8", col.good ? "bg-brand-soft ring-2 ring-brand-line" : "bg-surface ring-1 ring-border")}
@@ -175,14 +182,14 @@ export function CompareSlide({ step, ...nav }: { step: FsStep } & NavProps) {
                       col.good ? "bg-primary text-primary-foreground" : "bg-accent text-muted-foreground",
                     )}
                   >
-                    {col.good ? <Check aria-hidden className="size-4" strokeWidth={3} /> : <X aria-hidden className="size-4" strokeWidth={3} />}
+                    {col.good || cmp.via ? <Check aria-hidden className="size-4" strokeWidth={3} /> : <X aria-hidden className="size-4" strokeWidth={3} />}
                   </span>
-                  <span className={col.good ? "font-semibold" : "text-foreground/75"}>{item}</span>
+                  <span className={cn("break-keep", col.good || cmp.via ? "font-semibold" : "text-foreground/75")}>{item}</span>
                 </li>
               ))}
             </ul>
-          </div>
-        ))}
+          </div>,
+        ])}
       </div>
       {cmp.note && <p className="mt-4 text-[15px] text-muted-foreground">{cmp.note}</p>}
     </Shell>
@@ -212,6 +219,7 @@ export function CourseSlide({ step, course, onPick, ...nav }: { step: FsStep; co
                   <span className="text-lg font-bold leading-snug break-keep">{c.title}</span>
                   <span className="text-sm leading-relaxed text-muted-foreground">{c.desc}</span>
                   {c.pending && <span className="text-xs text-gold-text">{c.pending}</span>}
+                  {c.credit && <span className="text-xs text-muted-foreground">만든 분: {c.credit}</span>}
                 </span>
               </button>
               {on && (

@@ -20,6 +20,8 @@ export const PARTS: Chapter[] = [
 /** 두 칸 비교 화면(폴더 vs 채팅 등) */
 export interface Compare {
   columns: { title: string; good: boolean; items: string[] }[]
+  /** 있으면 두 칸 사이에 화살표와 이 이름을 넣어 '앞 칸 → 뒤 칸' 흐름으로 보여 줘요 */
+  via?: string
   note?: string
 }
 
@@ -60,18 +62,22 @@ export interface CourseInfo {
   demo: string
   firstRequest: string
   pending?: string
+  /** 다른 선생님이 만든 앱이면 만든 분(허락받아 새 탭 링크로만 보여 줘요) */
+  credit?: string
 }
 
 export const COURSES: CourseInfo[] = [
   {
     id: "A",
     tag: "수업용 게임",
-    title: "편의점 진열 게임",
-    desc: "물건을 끌어 음료·과자·생활용품 칸에 넣으면 칭찬이 떠요.",
-    image: "/captures/first-step/course-a.jpg",
-    demo: "/examples/first-step/a/index.html",
+    title: "과일 모으기·가르기",
+    desc: "그릇의 과일을 세고 숫자를 끌어다 놓으며 모으기와 가르기를 익혀요.",
+    image: "/captures/first-step/course-a-fruit.jpg",
+    // 2026-12-14 은티 선생님께 허락받은 앱. 누리집에 복사하지 않고 새 탭 링크로만 연다
+    demo: "https://fruit-basic-math.netlify.app/",
+    credit: "은티 선생님",
     firstRequest:
-      "특수학급 학생들이 쓸 편의점 진열 게임을 만들고 싶어. 화면 아래에 음료·과자·생활용품 물건 그림이 있고, 학생이 물건을 끌어 알맞은 칸에 넣으면 칭찬이 떠. 첨부한 그림처럼 큼직하게 만들고 싶어. 만들기 전에 나에게 필요한 것을 하나씩 물어봐 줘.",
+      "특수학급 학생들이 쓸 수학 게임을 만들고 싶어. 두 그릇에 과일이 있고, 학생이 각 그릇의 과일 개수를 세어 숫자를 끌어다 놓거나, 과일을 끌어 한 그릇으로 모으며 모으기와 가르기를 익혀. 맞히면 바로 칭찬과 별을 줘. 첨부한 그림처럼 큼직하게 만들고 싶어. 만들기 전에 나에게 필요한 것을 하나씩 물어봐 줘.",
   },
   {
     id: "B",
@@ -296,21 +302,23 @@ export const STEPS: FsStep[] = [
     id: "why-folder",
     part: "p2",
     kind: "compare",
-    short: "채팅 말고 폴더에서",
-    title: "채팅이 아니라 폴더에서 만들어요",
+    short: "채팅과 Claude Code",
+    title: "채팅에서 정하고, Claude Code에서 만들어요",
     compare: {
+      via: "인계 문서",
       columns: [
         {
-          title: "채팅에서 만들면",
+          title: "Claude 채팅",
           good: false,
-          items: ["대화가 길어지면 앞 내용을 놓쳐요", "결과물이 대화 안에만 있어요", "다음에 이어서 고치기 어려워요"],
+          items: ["만들 것을 이야기하며 아이디어를 구체화해요", "필요한 내용을 조사해요", "정한 내용을 개발 인계 문서로 정리해요"],
         },
         {
-          title: "폴더에서 만들면",
+          title: "Claude Code",
           good: true,
-          items: ["만든 파일이 내 컴퓨터에 남아요", "다음에 같은 폴더를 열어 이어서 고쳐요", "나중에 링크로 학생에게 나눠 줄 수 있어요"],
+          items: ["인계 문서를 받아 내 폴더에서 개발해요", "만든 파일이 내 컴퓨터에 남아요", "다음에 같은 폴더를 열어 이어서 고쳐요"],
         },
       ],
+      note: "그래서 다음 단계부터 채팅에서 먼저 정하고, 인계 문서를 받아 Code 탭으로 옮겨요.",
     },
   },
   {
@@ -353,9 +361,15 @@ export const STEPS: FsStep[] = [
     title: "Claude 앱에서 새 채팅을 열어요",
     logo: "claude",
     body: {
-      lead: ["무엇을 만들지는 Code 탭이 아니라 채팅에서 먼저 Claude와 정해요."],
+      lead: ["만들 것을 구체화하고 조사하는 일은 채팅에서 해요. Code 탭이 아니라 채팅 화면에서 시작해요."],
       links: [],
-      flow: [{ text: "Claude 앱 왼쪽 위에서 [새 채팅]을 눌러요", note: "Code 탭에 들어가 있다면 채팅 화면으로 돌아와요." }],
+      guide: {
+        ...CODE_TAB,
+        alt: "Claude 앱의 왼쪽 위. </> 왼쪽의 말풍선 버튼이 채팅이에요.",
+        highlight: { x: 217, y: 17, w: 34, h: 32 },
+        label: "채팅",
+        caption: "왼쪽 위 말풍선 누르고 [새 채팅]",
+      },
       checks: [{ id: "chat.1", label: "새 채팅을 열었어요" }],
       help: [
         {
