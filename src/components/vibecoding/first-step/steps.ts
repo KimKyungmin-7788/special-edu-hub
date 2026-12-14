@@ -4,6 +4,8 @@
  * 캡처 그림은 public/captures/first-step/ 에 file 이름으로 넣으면 자리 표시 대신 그림이 뜬다(파일이 없으면 자리 표시).
  */
 
+import type { StepGuide } from "../setup/steps"
+
 export type Course = "A" | "B" | "C"
 
 export type PartId = "start" | "p1" | "p2" | "p3" | "end"
@@ -50,6 +52,8 @@ export interface Capture {
   file: string
   /** 무슨 화면이 들어갈지 */
   desc: string
+  /** 실제 그림과 강조(주황 점선). 환경구축 연수의 안내 그림과 같은 형식 — 그림은 public/vibecoding/guides/ */
+  guide?: StepGuide
 }
 
 export interface StepContent {
@@ -137,6 +141,17 @@ export const COURSES: CourseInfo[] = [
 /** 코스 C 지도서 내려받기 자리. file 을 채우면(public/materials/) 버튼이 열린다 */
 export const GUIDEBOOK: { file?: string; label: string } = { label: "과학 지도서 한 차시 내려받기" }
 
+/** 클로드 앱 왼쪽 위의 Code 탭(</> 모양) */
+const CODE_TAB: StepGuide = {
+  src: "guides/claude-code-tab.png",
+  alt: "Claude 앱의 왼쪽 위. </> 모양 버튼이 Code 탭이에요.",
+  width: 305,
+  height: 283,
+  highlight: { x: 256, y: 17, w: 34, h: 32 },
+  label: "Code 탭",
+  markScale: 0.55,
+}
+
 export const STEPS: Step[] = [
   {
     id: "intro",
@@ -170,7 +185,18 @@ export const STEPS: Step[] = [
     title: "클로드 데스크톱 앱을 받아요",
     lead: ["윈도우용 설치 파일을 내려받아요."],
     todo: [{ text: "다운로드 쪽에서 Windows용을 눌러요", link: { label: "다운로드 쪽 열기", href: "https://claude.ai/download" } }],
-    capture: { file: "step-1-2-download.png", desc: "다운로드 페이지" },
+    capture: {
+      file: "step-1-2-download.png",
+      desc: "다운로드 페이지",
+      guide: {
+        src: "guides/claude-download-windows.png",
+        alt: "Claude 다운로드 페이지. 가운데 Windows용 다운로드 버튼을 누르면 돼요.",
+        width: 1000,
+        height: 560,
+        highlight: { x: 308, y: 404, w: 225, h: 40 },
+        label: "이것 누르기",
+      },
+    },
   },
   {
     id: "1-3",
@@ -194,7 +220,19 @@ export const STEPS: Step[] = [
       { text: "맨 위 Click here to download를 눌러요" },
       { text: "받은 파일을 열고 기본값 그대로 Next만 계속 누른 뒤 Install" },
     ],
-    capture: { file: "step-1-4-git.png", desc: "Git 다운로드 페이지와 설치 화면" },
+    capture: {
+      file: "step-1-4-git.png",
+      desc: "Git 다운로드 페이지",
+      guide: {
+        src: "guides/git-windows-download.png",
+        alt: "Git 다운로드 페이지. 맨 위 Click here to download 링크 하나만 누르면 돼요.",
+        width: 980,
+        height: 560,
+        highlight: { x: 299, y: 238, w: 169, h: 16 },
+        label: "이것만 누르기",
+        dim: { x: 282, y: 292, w: 654, h: 268, text: "아래 링크들은 누르지 않아도 돼요" },
+      },
+    },
   },
   {
     id: "1-5",
@@ -220,8 +258,8 @@ export const STEPS: Step[] = [
     short: "준비 끝 확인",
     title: "Code 탭에서 폴더 고르기 화면이 뜨는지 봐요",
     lead: ["폴더 고르기 화면이 오류 없이 뜨면 준비가 끝났어요."],
-    todo: [{ text: "클로드 앱 위쪽의 Code 탭을 눌러요" }, { text: "폴더 고르기 화면이 뜨는지 확인해요" }],
-    capture: { file: "step-1-6-code-tab.png", desc: "Code 탭 폴더 선택 화면" },
+    todo: [{ text: "클로드 앱 왼쪽 위 </> 모양 Code 탭을 눌러요" }, { text: "폴더 고르기 화면이 뜨는지 확인해요" }],
+    capture: { file: "step-1-6-code-tab.png", desc: "Code 탭 폴더 선택 화면", guide: CODE_TAB },
     help: ["\"Git is required\" 오류가 뜨면 1-5처럼 앱을 완전히 껐다 켜요. 그래도 안 되면 Git을 다시 설치해요."],
     doneLabel: "오류 없이 떴어요",
   },
@@ -307,7 +345,7 @@ export const STEPS: Step[] = [
     short: "Code 탭 들어가기",
     title: "Code 탭으로 들어가요",
     lead: ["이제부터는 채팅이 아니라 내 폴더에서 만들어요."],
-    capture: { file: "step-2-5-code-tab.png", desc: "Code 탭 위치" },
+    capture: { file: "step-2-5-code-tab.png", desc: "Code 탭 위치", guide: CODE_TAB },
   },
   {
     id: "2-6",
@@ -315,8 +353,20 @@ export const STEPS: Step[] = [
     no: "2-6",
     short: "새 세션 만들기",
     title: "새 프로젝트·새 세션을 만들어요",
-    lead: ["새 세션 버튼을 눌러 시작해요."],
-    capture: { file: "step-2-6-new-session.png", desc: "새 세션 버튼" },
+    lead: ["왼쪽 위 [새로 생성]을 눌러 시작해요."],
+    capture: {
+      file: "step-2-6-new-session.png",
+      desc: "새 세션 버튼",
+      guide: {
+        src: "guides/claude-new-session.png",
+        alt: "Claude 앱 왼쪽 위. 새로 생성 버튼을 누르면 새 세션이 열려요.",
+        width: 307,
+        height: 237,
+        highlight: { x: 8, y: 95, w: 275, h: 27 },
+        label: "새로 생성",
+        markScale: 0.55,
+      },
+    },
   },
   {
     id: "2-7",
@@ -324,8 +374,21 @@ export const STEPS: Step[] = [
     no: "2-7",
     short: "폴더 연결",
     title: "새 폴더를 만들어 프로젝트 폴더로 연결해요",
-    lead: ["내 컴퓨터에 새 폴더를 하나 만들고, 그 폴더를 골라요."],
-    capture: { file: "step-2-7-folder.png", desc: "폴더 선택 화면" },
+    lead: ["내 컴퓨터에 새 폴더를 하나 만들고, 입력창 위 [폴더 없음] → [폴더 열기…]로 그 폴더를 골라요."],
+    capture: {
+      file: "step-2-7-folder.png",
+      desc: "폴더 선택 화면",
+      guide: {
+        src: "guides/claude-open-folder.png",
+        alt: "입력창 위 폴더 없음 버튼을 누르면 폴더 열기 메뉴가 나와요.",
+        width: 450,
+        height: 187,
+        highlight: { x: 138, y: 36, w: 168, h: 26 },
+        label: "폴더 열기",
+        markScale: 0.55,
+        labelSide: "right",
+      },
+    },
   },
   {
     id: "2-8",

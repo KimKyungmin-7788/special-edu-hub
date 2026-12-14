@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Check, ChevronDown, Copy, Download, ExternalLink } from "lucide-react"
 import { Modal } from "@/components/ui/Modal"
+import { GuideImage } from "../setup/components/GuideImage"
 import { cn } from "@/lib/utils"
 import {
   CORE_MESSAGE,
@@ -240,6 +241,26 @@ function CaptureBox({ capture, className }: { capture: Capture; className?: stri
   const [missing, setMissing] = useState(false)
   const [open, setOpen] = useState(false)
   const src = CAPTURE_DIR + capture.file
+  if (capture.guide) {
+    const guide = capture.guide
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label={`${capture.desc} 크게 보기`}
+          className="flex cursor-zoom-in items-start justify-center self-start rounded-xl"
+        >
+          <GuideImage guide={guide} />
+        </button>
+        <Modal open={open} onClose={() => setOpen(false)} className="w-[min(96vw,1200px)] max-w-none">
+          <div className="flex max-h-[85svh]">
+            <GuideImage guide={guide} />
+          </div>
+        </Modal>
+      </>
+    )
+  }
   if (missing)
     return (
       <div
