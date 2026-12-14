@@ -17,6 +17,10 @@ export type TrainingPage = {
   short?: string
   /** 공개 예정일(예: "11월 8일") — 공개예정 쪽에 '11월 8일 공개예정'으로 보인다. 없으면 '공개예정'만 */
   release?: string
+  /** 연수 목록 카드 표지: 흐름 한 줄과 표지 아래에 늘어놓을 그림(public 기준 경로) */
+  cover?: { flow: string; shots: string[] }
+  /** 연수 목록 카드에 '새 연수' 꼬리표 */
+  fresh?: boolean
 }
 
 export type TrainingStage = "vibecoding" | "agent" | "field"
@@ -44,7 +48,7 @@ export const training = {
       // 2026-11-03 사용자 요청: 열린연수방이란? 말고 모두 공개예정으로 잠금(운영진 포함). basics 는 11월 8일 공개 예정. why는 63에서 비공개 회원 연수로 이전
       pages: [
         // 2026-12-14 연수 「AI를 나의 수업과 나의 업무로 연결하는 첫걸음」 — 게시판 링크로 여니 누구나 본다
-        { slug: "first-step", label: "AI를 나의 수업과 나의 업무로 연결하는 첫걸음", short: "AI 첫걸음", status: "active", everyone: true },
+        { slug: "first-step", label: "AI를 나의 수업과 나의 업무로 연결하는 첫걸음", short: "AI 첫걸음", status: "active", everyone: true, fresh: true, cover: { flow: "준비하기 → 첫 결과물 → 계속 키워 가기", shots: ["/captures/first-step/course-a.jpg", "/captures/first-step/course-b.jpg", "/captures/first-step/course-c.jpg"] } },
         { slug: "basics", label: "기초 익히기", status: "soon", release: "11월 8일" },
         { slug: "methods", label: "다양한 방법 익히기", status: "soon" },
         { slug: "subjects", label: "교과별 활용", status: "soon" },
