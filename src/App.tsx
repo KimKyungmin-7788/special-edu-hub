@@ -36,6 +36,7 @@ const ProjectDetail = lazyPage(() => import("@/components/projects/ProjectDetail
 const TrainingGuide = lazyPage(() => import("@/components/training/TrainingGuide").then((m) => ({ default: m.TrainingGuide })))
 const VibeSetup = lazyPage(() => import("@/components/vibecoding/setup/VibeSetup").then((m) => ({ default: m.VibeSetup })))
 const VibeWhy = lazyPage(() => import("@/components/vibecoding/why/VibeWhy").then((m) => ({ default: m.VibeWhy })))
+const FirstStep = lazyPage(() => import("@/components/vibecoding/first-step/FirstStep").then((m) => ({ default: m.FirstStep })))
 const VibeSurvey = lazyPage(() => import("@/components/vibecoding/survey/VibeSurvey").then((m) => ({ default: m.VibeSurvey })))
 
 const BoardLayout = lazyPage(() => import("@/pages/BoardLayout").then((m) => ({ default: m.BoardLayout })))
@@ -81,6 +82,7 @@ function App() {
               <Route path="vibecoding">
                 <Route index element={<Navigate to="why" replace />} />
                 <Route path="why" element={<VibeWhy />} />
+                <Route path="first-step" element={<FirstStep />} />
               </Route>
               {/* 2. 에이전트 코딩의 환경구축 */}
               <Route path="agent">
