@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react"
-import { ArrowRight, Check, Copy, ExternalLink, ListChecks, Monitor, RotateCcw, Sparkles, X } from "lucide-react"
+import { ArrowRight, Check, Copy, Download, ExternalLink, ListChecks, Monitor, RotateCcw, Sparkles, X } from "lucide-react"
 import { Modal } from "@/components/ui/Modal"
 import { StepNav } from "../setup/components/StepView"
 import { cn } from "@/lib/utils"
@@ -355,30 +355,75 @@ export function ImageExamples() {
 }
 
 /** 복사해서 보내는 긴 프롬프트를 왼쪽 칸에 그대로 보여 줘요 */
-export function PromptBox({ text }: { text: string }) {
+export function PromptBox({ text, image }: { text: string; image?: { src: string; alt: string } }) {
   const [copied, setCopied] = useState(false)
   return (
-    <div className="rounded-xl bg-brand-soft p-4 ring-1 ring-brand-line">
-      <div className="mb-2 flex items-center justify-between gap-3">
-        <span className="text-sm font-bold text-brand-muted-foreground">보낼 프롬프트</span>
-        <button
-          type="button"
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(text)
-              setCopied(true)
-              setTimeout(() => setCopied(false), 1600)
-            } catch {
-              setCopied(false)
-            }
-          }}
-          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90"
-        >
-          {copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
-          <span aria-live="polite">{copied ? "복사했어요" : "프롬프트 복사"}</span>
-        </button>
+    <div className="flex flex-col gap-3 rounded-xl bg-brand-soft p-4 ring-1 ring-brand-line">
+      {image && <ImageCopy {...image} />}
+      <div>
+        <div className="mb-2 flex items-center justify-between gap-3">
+          <span className="whitespace-nowrap text-sm font-bold text-brand-muted-foreground">{image ? "② 보낼 프롬프트" : "보낼 프롬프트"}</span>
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(text)
+                setCopied(true)
+                setTimeout(() => setCopied(false), 1600)
+              } catch {
+                setCopied(false)
+              }
+            }}
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90"
+          >
+            {copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
+            <span aria-live="polite">{copied ? "복사했어요" : "프롬프트 복사"}</span>
+          </button>
+        </div>
+        <p className="whitespace-pre-line rounded-lg bg-card px-4 py-3 text-[15px] leading-relaxed break-keep ring-1 ring-border">{text}</p>
       </div>
-      <p className="whitespace-pre-line rounded-lg bg-card px-4 py-3 text-[15px] leading-relaxed break-keep ring-1 ring-border">{text}</p>
+    </div>
+  )
+}
+
+/** 프롬프트와 함께 붙여 넣는 레퍼런스 그림: 클립보드로 복사하거나 내려받기 */
+function ImageCopy({ src, alt }: { src: string; alt: string }) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle")
+  const file = src.split("/").pop()
+  return (
+    <div>
+      <span className="text-sm font-bold text-brand-muted-foreground">① 레퍼런스 그림</span>
+      <div className="mt-2 flex items-center gap-4 rounded-lg bg-card p-2.5 ring-1 ring-border">
+        <img src={src} alt={alt} className="h-16 w-26 shrink-0 rounded-md bg-card object-contain ring-1 ring-border" />
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                const blob = await (await fetch(src)).blob()
+                await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })])
+                setState("copied")
+                setTimeout(() => setState("idle"), 1600)
+              } catch {
+                setState("failed")
+              }
+            }}
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90"
+          >
+            {state === "copied" ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
+            <span aria-live="polite">{state === "copied" ? "복사했어요" : "그림 복사"}</span>
+          </button>
+          <a
+            href={src}
+            download={file}
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border bg-card px-3 py-2 text-sm font-semibold hover:bg-accent"
+          >
+            <Download aria-hidden className="size-4" />
+            내려받기
+          </a>
+          {state === "failed" && <span role="status" className="text-sm text-muted-foreground">복사가 안 되면 내려받아서 넣어요.</span>}
+        </div>
+      </div>
     </div>
   )
 }

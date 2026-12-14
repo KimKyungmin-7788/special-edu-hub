@@ -6,149 +6,154 @@
 <title>10 만들기</title>
 <style>
   :root {
-    --bg: #f6f3ea;
-    --ink: #2f3a45;
-    --frame: #ffffff;
-    --line: #8a9aa8;
-    --red: #e0605a;
-    --red-dark: #b9433e;
-    --blue: #4a86c8;
-    --blue-dark: #2f679f;
-    --green: #4f9a6e;
-    --gold: #f2c14e;
+    --bg: #fdf6ea;
+    --ink: #13234f;
+    --red: #e02424;
+    --blue: #1f6fe5;
+    --green: #2ea836;
+    --line: #13234f;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
   body {
     background: var(--bg);
     color: var(--ink);
-    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
     display: flex; flex-direction: column; align-items: center;
+    padding: 20px 16px 28px;
     user-select: none; -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
-  .screen { display: none; flex-direction: column; align-items: center; width: 100%; padding: 2vh 2vw 3vh; }
-  .screen.show { display: flex; }
+  header { display: flex; align-items: center; gap: 28px; margin: 4px 0 20px; }
+  h1 { font-size: clamp(28px, 5vw, 44px); font-weight: 900; margin: 0; letter-spacing: -1px; }
+  .dots { display: flex; gap: 10px; }
+  .dot { width: 16px; height: 16px; border-radius: 50%; background: #b9bccb; }
+  .dot.now { background: var(--ink); transform: scale(1.15); }
+  .dot.done { background: var(--green); }
 
   #soundBtn {
-    position: fixed; top: 14px; right: 14px; z-index: 10;
-    display: flex; align-items: center; gap: 8px;
-    font: inherit; font-size: 24px; font-weight: 700;
-    padding: 10px 18px; border-radius: 16px;
-    border: 3px solid var(--line); background: #fff; color: var(--ink); cursor: pointer;
+    position: fixed; top: 16px; right: 16px;
+    width: 64px; height: 64px; border-radius: 16px; border: none;
+    background: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.12);
+    display: grid; place-items: center; cursor: pointer;
   }
-  #soundBtn svg { width: 32px; height: 32px; }
-  #soundBtn .wave { display: inline; }
-  #soundBtn .cross { display: none; }
-  #soundBtn.off .wave { display: none; }
-  #soundBtn.off .cross { display: inline; }
+  #soundBtn svg { width: 34px; height: 34px; }
 
-  .progress { font-size: clamp(26px, 4vw, 40px); font-weight: 700; margin: 6px 0 2vh; }
-  .dots { display: inline-flex; gap: 10px; margin-left: 14px; vertical-align: middle; }
-  .dots span { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--line); background: #fff; }
-  .dots span.done { background: var(--green); border-color: var(--green); }
-  .dots span.now { border-color: var(--ink); }
-
-  #frame {
-    display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(2, 1fr);
-    width: min(92vw, 112vh); aspect-ratio: 5 / 2;
-    background: var(--frame);
-    border: 8px solid var(--ink); border-radius: 18px;
-    overflow: hidden;
+  .frame {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    width: min(92vw, 820px);
+    border: 8px solid var(--line); border-radius: 22px;
+    background: var(--line); gap: 4px; overflow: hidden;
+    transition: box-shadow .3s;
   }
   .cell {
-    border-right: 4px solid var(--line); border-bottom: 4px solid var(--line);
-    display: flex; align-items: center; justify-content: center;
+    aspect-ratio: 1 / 1; background: #fff; border: none; padding: 0;
+    display: grid; place-items: center; cursor: pointer;
   }
-  .cell:nth-child(5n) { border-right: none; }
-  .cell:nth-child(n+6) { border-bottom: none; }
-  .cell.empty { cursor: pointer; }
-  .cell.empty:hover { background: #eef4fb; }
-  .ball { width: 74%; aspect-ratio: 1; border-radius: 50%; }
-  .ball.red { background: radial-gradient(circle at 35% 30%, #f3a29d, var(--red) 55%, var(--red-dark)); }
-  .ball.blue { background: radial-gradient(circle at 35% 30%, #9cc3ec, var(--blue) 55%, var(--blue-dark)); animation: pop .22s ease-out; }
-  @keyframes pop { from { transform: scale(.3); } 70% { transform: scale(1.08); } to { transform: scale(1); } }
+  .cell.red { cursor: default; }
+  .empty-ring {
+    width: 64%; height: 64%; border-radius: 50%;
+    border: 3px dashed #a4a8b8;
+  }
+  .ball {
+    width: 70%; height: 70%; border-radius: 50%;
+    box-shadow: inset -6px -8px 14px rgba(0,0,0,.22), 0 3px 4px rgba(0,0,0,.12);
+    position: relative;
+  }
+  .ball::after {
+    content: ""; position: absolute; left: 20%; top: 12%;
+    width: 34%; height: 20%; border-radius: 50%;
+    background: rgba(255,255,255,.7); transform: rotate(-25deg);
+  }
+  .ball.r { background: radial-gradient(circle at 35% 30%, #ff6b6b, var(--red) 55%, #a90f0f); }
+  .ball.b { background: radial-gradient(circle at 35% 30%, #6aa8ff, var(--blue) 55%, #0c47a8); }
+  .ball.pop { animation: pop .22s ease-out; }
+  @keyframes pop { 0% { transform: scale(.3); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
 
-  #frame.shine { animation: shine 1.2s ease-in-out 2; }
+  .frame.shine { animation: shine 0.5s ease-in-out 4 alternate; }
   @keyframes shine {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(242,193,78,0); border-color: var(--ink); }
-    50% { box-shadow: 0 0 0 14px rgba(242,193,78,.75), 0 0 40px 18px rgba(242,193,78,.6); border-color: var(--gold); }
+    from { box-shadow: 0 0 0 0 rgba(255, 200, 40, 0); }
+    to { box-shadow: 0 0 0 10px rgba(255, 200, 40, .9), 0 0 40px 16px rgba(255, 210, 60, .7); }
   }
 
   .equation {
-    margin-top: 3vh; font-size: clamp(34px, 5.6vw, 64px); font-weight: 800;
-    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .3em;
+    display: flex; align-items: center; gap: clamp(14px, 3vw, 34px);
+    font-size: clamp(56px, 11vw, 112px); font-weight: 900; margin: 22px 0 6px;
+    line-height: 1;
   }
-  .eq-red { color: var(--red-dark); }
-  .eq-blue { color: var(--blue-dark); }
-  .box {
-    display: inline-block; min-width: 1.4em; text-align: center;
-    border: 5px solid var(--blue-dark); border-radius: 14px; padding: 0 .15em; background: #fff;
+  .eq-red { color: var(--red); }
+  .eq-blue {
+    color: var(--blue); border: 6px solid var(--blue); border-radius: 18px;
+    min-width: 1.35em; text-align: center; padding: 6px 10px; background: #fff;
   }
+  .eq-blue.bump { animation: bump .2s ease-out; }
+  @keyframes bump { 50% { transform: scale(1.15); } }
 
-  .message { min-height: 1.4em; margin-top: 2vh; font-size: clamp(36px, 6vw, 68px); font-weight: 800; color: var(--green); }
-  .big-btn {
-    font: inherit; font-size: clamp(32px, 5vw, 54px); font-weight: 800;
-    padding: .35em 1.2em; border-radius: 24px; border: none; cursor: pointer;
-    background: var(--green); color: #fff; box-shadow: 0 8px 0 #377150;
-    margin-top: 1vh;
+  .msg {
+    font-size: clamp(28px, 5vw, 44px); font-weight: 900; color: var(--green);
+    min-height: 1.4em; margin: 6px 0;
   }
-  .big-btn:active { transform: translateY(6px); box-shadow: 0 2px 0 #377150; }
+  .btn {
+    border: none; border-radius: 999px; background: var(--green); color: #fff;
+    font: inherit; font-size: clamp(26px, 4.5vw, 38px); font-weight: 900;
+    padding: 16px 64px; cursor: pointer;
+    box-shadow: 0 5px 0 #1f7a25;
+  }
+  .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #1f7a25; }
   .hidden { visibility: hidden; }
 
-  #end h1 { font-size: clamp(44px, 7vw, 80px); margin: 6vh 0 3vh; }
-  #stamps { display: flex; flex-wrap: wrap; justify-content: center; gap: 3vw; margin-bottom: 5vh; min-height: 180px; }
-  .stamp { width: clamp(120px, 15vw, 190px); animation: stampIn .35s ease-out both; }
-  @keyframes stampIn { from { transform: scale(1.8) rotate(-20deg); opacity: 0; } to { transform: scale(1) rotate(-8deg); opacity: 1; } }
+  /* 끝 화면 */
+  #endScreen { display: none; flex-direction: column; align-items: center; margin-top: 30px; }
+  #endScreen h2 { font-size: clamp(34px, 6vw, 56px); margin: 0 0 30px; }
+  .stamps { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin-bottom: 40px; }
+  .stamp {
+    width: clamp(110px, 16vw, 150px); height: clamp(110px, 16vw, 150px);
+    opacity: 0; transform: scale(2.2) rotate(-25deg);
+  }
+  .stamp.on { animation: stampIn .35s ease-out forwards; }
+  @keyframes stampIn { to { opacity: 1; transform: scale(1) rotate(-12deg); } }
 </style>
 </head>
 <body>
 
-<button id="soundBtn" type="button" aria-label="소리 끄기">
-  <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M4 12h6l8-6v20l-8-6H4z" fill="currentColor"/>
-    <g class="wave"><path d="M22 11a7 7 0 0 1 0 10"/><path d="M25.5 7.5a12 12 0 0 1 0 17"/></g>
-    <g class="cross"><path d="M22 12l8 8M30 12l-8 8"/></g>
-  </svg>
-  <span id="soundLabel">소리 켬</span>
-</button>
+<button id="soundBtn" aria-label="소리 끄기"></button>
 
-<section id="game" class="screen show">
-  <div class="progress"><span id="qNum">1</span>번째 문제 <span class="dots" id="dots"></span></div>
-  <div id="frame"></div>
+<div id="gameScreen" style="display:flex; flex-direction:column; align-items:center;">
+  <header>
+    <h1>10 만들기</h1>
+    <div class="dots" id="dots"></div>
+  </header>
+  <div class="frame" id="frame"></div>
   <div class="equation">
-    <span class="eq-red">빨간 공 <span id="redN">3</span>개</span>
+    <span class="eq-red" id="redNum">4</span>
     <span>+</span>
-    <span class="eq-blue">파란 공 <span class="box" id="blueN">?</span>개</span>
-    <span>= 10</span>
+    <span class="eq-blue" id="blueNum">0</span>
+    <span>=</span>
+    <span>10</span>
   </div>
-  <div class="message hidden" id="msg">10이 되었어요!</div>
-  <button class="big-btn hidden" id="nextBtn" type="button">다음 문제</button>
-</section>
+  <div class="msg" id="msg"></div>
+  <button class="btn hidden" id="nextBtn">다음 문제</button>
+</div>
 
-<section id="end" class="screen">
-  <h1>모두 잘했어요!</h1>
-  <div id="stamps"></div>
-  <button class="big-btn" id="againBtn" type="button">다시 하기</button>
-</section>
+<div id="endScreen">
+  <h2>모두 잘했어요!</h2>
+  <div class="stamps" id="stamps"></div>
+  <button class="btn" id="againBtn">다시 하기</button>
+</div>
 
 <script>
 const TOTAL = 5;
-let problems = [], idx = 0, red = 0, blue = [], done = false, solved = 0;
-let soundOn = true, ctx = null;
+let problems = [], round = 0, solved = 0, red = 0, cells = [], done = false;
+let muted = false, ac = null;
 
-const $ = id => document.getElementById(id);
-
-/* ---------- 소리 ---------- */
+/* ---------- 소리 (Web Audio) ---------- */
 function audio() {
-  if (!soundOn) return null;
-  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-  if (ctx.state === 'suspended') ctx.resume();
-  return ctx;
+  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+  if (ac.state === "suspended") ac.resume();
+  return ac;
 }
-function tone(freq, start, dur, type = 'sine', vol = 0.3, endFreq) {
-  const a = audio(); if (!a) return;
-  const t = a.currentTime + start;
+function tone(freq, start, dur, type, vol, endFreq) {
+  const a = audio(), t = a.currentTime + start;
   const o = a.createOscillator(), g = a.createGain();
   o.type = type;
   o.frequency.setValueAtTime(freq, t);
@@ -159,98 +164,137 @@ function tone(freq, start, dur, type = 'sine', vol = 0.3, endFreq) {
   o.connect(g).connect(a.destination);
   o.start(t); o.stop(t + dur + 0.05);
 }
-const sndIn  = () => tone(900, 0, 0.09, 'sine', 0.35, 500);
-const sndOut = () => tone(420, 0, 0.1, 'sine', 0.25, 260);
-function sndDing() {   // 딩-동-댕
-  tone(659, 0,    0.55, 'triangle', 0.35);
-  tone(523, 0.32, 0.55, 'triangle', 0.35);
-  tone(784, 0.64, 0.9,  'triangle', 0.35);
+function playTok()   { if (!muted) tone(900, 0, 0.09, "sine", 0.5, 380); }
+function playUntok() { if (!muted) tone(420, 0, 0.09, "sine", 0.4, 200); }
+function playDingDongDaeng() {
+  if (muted) return;
+  [[784, 0], [659, 0.32], [1047, 0.64]].forEach(([f, s], i) => {
+    tone(f, s, i === 2 ? 1.0 : 0.45, "triangle", 0.45);
+    tone(f * 2, s, i === 2 ? 0.7 : 0.3, "sine", 0.08);
+  });
 }
-const sndStamp = () => { tone(160, 0, 0.18, 'sine', 0.5, 60); tone(1200, 0, 0.04, 'square', 0.05); };
 
-$('soundBtn').onclick = () => {
-  soundOn = !soundOn;
-  $('soundBtn').classList.toggle('off', !soundOn);
-  $('soundLabel').textContent = soundOn ? '소리 켬' : '소리 끔';
-  $('soundBtn').setAttribute('aria-label', soundOn ? '소리 끄기' : '소리 켜기');
-};
+/* ---------- 소리 끄기 버튼 ---------- */
+const soundBtn = document.getElementById("soundBtn");
+const SPEAKER = '<path d="M4 9h4l5-4v14l-5-4H4z" fill="#13234f"/>';
+function drawSoundBtn() {
+  const waves = muted
+    ? '<path d="M16 9l6 6M22 9l-6 6" stroke="#e02424" stroke-width="2.4" stroke-linecap="round"/>'
+    : '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#13234f" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+  soundBtn.innerHTML = '<svg viewBox="0 0 24 24">' + SPEAKER + waves + '</svg>';
+  soundBtn.setAttribute("aria-label", muted ? "소리 켜기" : "소리 끄기");
+}
+soundBtn.onclick = () => { muted = !muted; drawSoundBtn(); };
+drawSoundBtn();
 
-/* ---------- 문제 ---------- */
-function makeProblems() {
-  const nums = [1,2,3,4,5,6,7,8,9];
-  for (let i = nums.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1)); [nums[i], nums[j]] = [nums[j], nums[i]];
+/* ---------- 게임 ---------- */
+const frame = document.getElementById("frame");
+const blueNum = document.getElementById("blueNum");
+const msg = document.getElementById("msg");
+const nextBtn = document.getElementById("nextBtn");
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
   }
-  return nums.slice(0, TOTAL);
+  return arr;
 }
 
 function startGame() {
-  problems = makeProblems(); idx = 0; solved = 0;
-  $('end').classList.remove('show'); $('game').classList.add('show');
-  loadProblem();
+  problems = shuffle([1,2,3,4,5,6,7,8,9]).slice(0, TOTAL);
+  round = 0; solved = 0;
+  document.getElementById("endScreen").style.display = "none";
+  document.getElementById("gameScreen").style.display = "flex";
+  startRound();
 }
 
-function loadProblem() {
-  red = problems[idx]; blue = new Array(10).fill(false); done = false;
-  $('qNum').textContent = idx + 1;
-  $('redN').textContent = red;
-  $('dots').innerHTML = Array.from({length: TOTAL}, (_, i) =>
-    `<span class="${i < idx ? 'done' : i === idx ? 'now' : ''}"></span>`).join('');
-  $('msg').classList.add('hidden'); $('nextBtn').classList.add('hidden');
-  $('frame').classList.remove('shine');
-  const f = $('frame'); f.innerHTML = '';
-  for (let i = 0; i < 10; i++) {
-    const c = document.createElement('div');
-    c.className = 'cell';
-    if (i < red) c.innerHTML = '<div class="ball red"></div>';
-    else { c.classList.add('empty'); c.onclick = () => toggle(i, c); }
-    f.appendChild(c);
+function startRound() {
+  red = problems[round];
+  cells = Array.from({ length: 10 }, (_, i) => (i < red ? "r" : ""));
+  done = false;
+  document.getElementById("redNum").textContent = red;
+  msg.textContent = "";
+  nextBtn.classList.add("hidden");
+  frame.classList.remove("shine");
+  drawDots();
+  drawFrame();
+}
+
+function drawDots() {
+  document.getElementById("dots").innerHTML = Array.from({ length: TOTAL }, (_, i) =>
+    '<div class="dot ' + (i < round ? "done" : i === round ? "now" : "") + '"></div>').join("");
+}
+
+function drawFrame(popIndex) {
+  frame.innerHTML = "";
+  cells.forEach((c, i) => {
+    const cell = document.createElement("button");
+    cell.className = "cell" + (c === "r" ? " red" : "");
+    if (c) {
+      const ball = document.createElement("div");
+      ball.className = "ball " + c + (i === popIndex ? " pop" : "");
+      cell.appendChild(ball);
+    } else {
+      const ring = document.createElement("div");
+      ring.className = "empty-ring";
+      cell.appendChild(ring);
+    }
+    cell.onclick = () => tapCell(i);
+    frame.appendChild(cell);
+  });
+  const blue = cells.filter(c => c === "b").length;
+  if (blueNum.textContent !== String(blue)) {
+    blueNum.textContent = blue;
+    blueNum.classList.remove("bump"); void blueNum.offsetWidth; blueNum.classList.add("bump");
   }
-  updateEq();
 }
 
-function toggle(i, cell) {
-  if (done) return;
-  blue[i] = !blue[i];
-  if (blue[i]) { cell.innerHTML = '<div class="ball blue"></div>'; sndIn(); }
-  else { cell.innerHTML = ''; sndOut(); }
-  updateEq();
-  if (red + count() === 10) finish();
+function tapCell(i) {
+  if (done || cells[i] === "r") return;
+  if (cells[i] === "b") { cells[i] = ""; playUntok(); drawFrame(); return; }
+  cells[i] = "b"; playTok(); drawFrame(i);
+  if (cells.every(c => c)) finishRound();
 }
-const count = () => blue.filter(Boolean).length;
-function updateEq() { const n = count(); $('blueN').textContent = n === 0 ? '?' : n; }
 
-function finish() {
+function finishRound() {
   done = true; solved++;
-  document.querySelectorAll('.cell.empty').forEach(c => c.classList.remove('empty'));
-  const f = $('frame'); void f.offsetWidth; f.classList.add('shine');
-  setTimeout(sndDing, 150);
-  $('msg').classList.remove('hidden');
-  $('nextBtn').textContent = idx + 1 < TOTAL ? '다음 문제' : '끝내기';
-  $('nextBtn').classList.remove('hidden');
+  setTimeout(() => {
+    frame.classList.add("shine");
+    msg.textContent = "10이 되었어요!";
+    playDingDongDaeng();
+    nextBtn.classList.remove("hidden");
+  }, 200);
 }
 
-$('nextBtn').onclick = () => {
-  idx++;
-  if (idx < TOTAL) loadProblem(); else showEnd();
+nextBtn.onclick = () => {
+  audio();
+  round++;
+  if (round >= TOTAL) showEnd(); else startRound();
 };
 
-/* ---------- 끝 화면 ---------- */
-const STAMP = `<svg class="stamp" viewBox="0 0 120 120">
-  <circle cx="60" cy="60" r="54" fill="none" stroke="#c8453f" stroke-width="7"/>
-  <circle cx="60" cy="60" r="44" fill="none" stroke="#c8453f" stroke-width="3"/>
-  <text x="60" y="54" text-anchor="middle" font-size="22" font-weight="800" fill="#c8453f">참</text>
-  <text x="60" y="82" text-anchor="middle" font-size="22" font-weight="800" fill="#c8453f">잘했어요</text>
-</svg>`;
+/* ---------- 도장 ---------- */
+function stampSVG() {
+  return '<svg class="stamp" viewBox="0 0 120 120">' +
+    '<circle cx="60" cy="60" r="54" fill="none" stroke="#d8262b" stroke-width="7"/>' +
+    '<circle cx="60" cy="60" r="44" fill="none" stroke="#d8262b" stroke-width="2.5"/>' +
+    '<text x="60" y="54" text-anchor="middle" font-size="22" font-weight="900" fill="#d8262b">참</text>' +
+    '<text x="60" y="80" text-anchor="middle" font-size="20" font-weight="900" fill="#d8262b">잘했어요</text>' +
+    '</svg>';
+}
 
 function showEnd() {
-  $('game').classList.remove('show'); $('end').classList.add('show');
-  const box = $('stamps'); box.innerHTML = '';
-  for (let i = 0; i < solved; i++) {
-    setTimeout(() => { box.insertAdjacentHTML('beforeend', STAMP); sndStamp(); }, 400 + i * 550);
-  }
+  document.getElementById("gameScreen").style.display = "none";
+  document.getElementById("endScreen").style.display = "flex";
+  const box = document.getElementById("stamps");
+  box.innerHTML = stampSVG().repeat(solved);
+  [...box.children].forEach((s, i) => setTimeout(() => {
+    s.classList.add("on");
+    if (!muted) tone(160, 0, 0.12, "square", 0.25, 80);
+  }, 400 + i * 550));
 }
-$('againBtn').onclick = startGame;
+
+document.getElementById("againBtn").onclick = startGame;
 
 startGame();
 </script>

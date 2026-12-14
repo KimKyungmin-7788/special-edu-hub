@@ -150,7 +150,7 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
           onNext={nav.onNext}
           extra={
             step.imageExamples ? <ImageExamples />
-            : step.prompt ? <PromptBox text={step.prompt} />
+            : step.prompt ? <PromptBox text={step.prompt} image={step.promptImage} />
             : step.result ? <ResultShot {...step.result} />
             : undefined
           }
