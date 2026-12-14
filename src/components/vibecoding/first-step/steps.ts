@@ -134,6 +134,17 @@ const PRAISE_PROMPT = `특수학급 수업에서 쓸 '오늘의 칭찬 카드' �
 - 인터넷 없이 열리도록 다른 파일이나 외부 주소는 쓰지 마.
 다 만들면 파일이 어느 폴더에 생겼는지 알려 줘.`
 
+/** 앱 창 전체에서 Code 탭 위치(대화·세션 목록은 흐리게 가림) */
+const CODE_TAB_WIDE: StepGuide = {
+  src: "guides/claude-app-code-tab.png",
+  alt: "Claude 앱 창의 왼쪽 위 모서리. 말풍선 버튼 오른쪽의 </> 모양 버튼이 Code 탭이에요.",
+  width: 873,
+  height: 560,
+  highlight: { x: 238, y: 6, w: 36, h: 32 },
+  label: "Code 탭",
+  labelSide: "right",
+}
+
 const WEB = "Claude 웹 채팅(claude.ai)"
 
 export const STEPS: FsStep[] = [
@@ -278,9 +289,9 @@ export const STEPS: FsStep[] = [
     logo: "claude",
     helpWhere: "Claude 앱 채팅",
     body: {
-      lead: ["왼쪽 위 </> 모양이 Code 탭이에요. 눌렀을 때 오류 없이 화면이 뜨면 준비가 끝났어요."],
+      lead: ["Claude 앱 창 맨 왼쪽 위, 말풍선 옆의 </> 모양이 Code 탭이에요. 눌렀을 때 오류 없이 화면이 뜨면 준비가 끝났어요."],
       links: [],
-      guide: CODE_TAB,
+      guide: CODE_TAB_WIDE,
       checks: [
         { id: "ready.1", label: "Code 탭을 눌렀어요" },
         { id: "ready.2", label: "오류 없이 화면이 떴어요" },
