@@ -1,18 +1,22 @@
 import { useCallback, useEffect, useState } from "react"
 import type { Course } from "./steps"
 
-/** 진행 상황·고른 코스·나의 다음 한 걸음은 이 브라우저에만 저장해요. 서버로 보내지 않아요. */
-const KEY = "first-step:v1"
+/** 진행 상황·고른 코스·다음에 만들 것은 이 브라우저에만 저장해요. 서버로 보내지 않아요.
+ *  v2: 단계 체크가 할 일 단위로 바뀌어서 저장 이름을 새로 했어요. */
+const KEY = "first-step:v2"
 
 interface Progress {
+  /** 할 일 체크(id: "단계.번호")와 읽기 단계를 지나갔는지(id: 단계) */
   checks: Record<string, boolean>
   course: Course | null
-  /** 마지막으로 보던 단계 — 다시 열면 여기서 이어서 */
+  /** 유료 요금제를 쓰는지에 대한 답 */
+  plan: "yes" | "no" | null
+  /** 마지막으로 보던 화면 — 다시 열면 여기서 이어서 */
   last: string | null
   next: string
 }
 
-const empty = (): Progress => ({ checks: {}, course: null, last: null, next: "" })
+const empty = (): Progress => ({ checks: {}, course: null, plan: null, last: null, next: "" })
 
 function load(): Progress {
   try {
@@ -38,12 +42,14 @@ export function useFirstStepProgress() {
   const toggle = useCallback((id: string) => {
     setProgress((p) => ({ ...p, checks: { ...p.checks, [id]: !p.checks[id] } }))
   }, [])
-  const pickCourse = useCallback((course: Course) => {
-    setProgress((p) => ({ ...p, course, checks: { ...p.checks, course: true } }))
+  const mark = useCallback((id: string) => {
+    setProgress((p) => (p.checks[id] ? p : { ...p, checks: { ...p.checks, [id]: true } }))
   }, [])
+  const pickCourse = useCallback((course: Course) => setProgress((p) => ({ ...p, course })), [])
+  const setPlan = useCallback((plan: "yes" | "no") => setProgress((p) => ({ ...p, plan })), [])
   const setLast = useCallback((last: string) => setProgress((p) => (p.last === last ? p : { ...p, last })), [])
   const setNext = useCallback((next: string) => setProgress((p) => ({ ...p, next })), [])
   const reset = useCallback(() => setProgress(empty()), [])
 
-  return { ...progress, toggle, pickCourse, setLast, setNext, reset }
+  return { ...progress, toggle, mark, pickCourse, setPlan, setLast, setNext, reset }
 }

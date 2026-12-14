@@ -1,0 +1,329 @@
+import { useState, type ReactNode } from "react"
+import { ArrowRight, Check, Copy, ExternalLink, ListChecks, Monitor, RotateCcw, Sparkles, X } from "lucide-react"
+import { Modal } from "@/components/ui/Modal"
+import { StepNav } from "../setup/components/StepView"
+import { cn } from "@/lib/utils"
+import { COURSES, GROW_TIPS, IMAGE_EXAMPLES, NEXT_NOTICE, PLAN_LINK, TITLE, type Course, type FsStep } from "./steps"
+
+interface NavProps {
+  /** 단계 번호(1부터) */
+  no: number
+  prevLabel: string
+  nextLabel: string
+  onPrev: () => void
+  onNext: () => void
+}
+
+/** 따라 하기가 아닌 화면의 틀: 왼쪽 위 단계 표시·제목, 가운데 내용, 오른쪽 아래 이전·다음 */
+function Shell({ nav, title, allDone = false, children }: { nav: NavProps; title: string; allDone?: boolean; children: ReactNode }) {
+  return (
+    <div className="flex w-full flex-col p-4 sm:p-6 lg:h-full lg:py-4">
+      <section className="flex min-h-0 flex-1 flex-col rounded-2xl border-2 border-primary bg-card p-6 shadow-sm lg:px-8 lg:py-6">
+        <span className="self-start rounded-full bg-brand-muted px-2.5 py-0.5 text-xs font-semibold text-brand-muted-foreground ring-1 ring-brand-line">
+          {nav.no}단계
+        </span>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight lg:text-3xl">{title}</h1>
+        <div className="mt-5 flex min-h-0 flex-1 flex-col">{children}</div>
+        <div className="mt-2 w-full self-end lg:max-w-xl">
+          <StepNav allDone={allDone} prevLabel={nav.prevLabel} nextLabel={nav.nextLabel} onPrev={nav.onPrev} onNext={nav.onNext} />
+        </div>
+      </section>
+    </div>
+  )
+}
+
+/** 맨 앞 표지 */
+export function Cover({ total, resume, onStart, onReset }: { total: number; resume: boolean; onStart: () => void; onReset: () => void }) {
+  return (
+    <div className="flex h-full flex-col bg-hero lg:flex-row">
+      <div className="flex flex-1 flex-col justify-center px-6 py-10 lg:pl-20 lg:pr-10">
+        <h1 className="max-w-[12em] text-4xl font-bold leading-tight tracking-tight break-keep text-hero-foreground lg:text-6xl">{TITLE}</h1>
+        <p className="mt-6 text-xl font-semibold text-hero-accent lg:text-2xl">Claude 앱으로 내 수업 자료를 직접 만들어 봐요</p>
+
+        <ul className="mt-8 flex flex-wrap gap-2.5 text-sm font-semibold text-brand-muted-foreground">
+          <li className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-card px-4 py-2 shadow-sm">
+            <Monitor aria-hidden className="size-4 text-primary" />
+            Windows 기준
+          </li>
+          <li className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-card px-4 py-2 shadow-sm">
+            <Sparkles aria-hidden className="size-4 text-primary" />
+            Claude 유료 요금제
+          </li>
+          <li className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-card px-4 py-2 shadow-sm">
+            <ListChecks aria-hidden className="size-4 text-primary" />
+            3부 {total}단계
+          </li>
+        </ul>
+
+        <div className="mt-10 flex flex-wrap items-center gap-4">
+          <button
+            type="button"
+            onClick={onStart}
+            className="inline-flex h-14 items-center gap-2 whitespace-nowrap rounded-2xl bg-cta px-8 text-lg font-semibold text-cta-foreground shadow-sm transition-all duration-200 hover:shadow-md active:scale-95"
+          >
+            {resume ? "이어서 하기" : "시작하기"}
+            <ArrowRight aria-hidden className="size-5" />
+          </button>
+          {resume && (
+            <button
+              type="button"
+              onClick={onReset}
+              className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm text-hero-muted underline-offset-4 hover:underline"
+            >
+              <RotateCcw aria-hidden className="size-4" />
+              처음부터 다시 하기
+            </button>
+          )}
+        </div>
+      </div>
+
+      <section aria-labelledby="cover-goal" className="flex flex-col justify-center px-6 pb-10 lg:w-[540px] lg:shrink-0 lg:pb-0 lg:pl-0 lg:pr-16">
+        <h2 id="cover-goal" className="text-xl font-bold leading-snug text-hero-foreground">
+          연수가 끝나면 이런 앱이 <span className="text-primary">하나</span> 생겨요
+        </h2>
+        <ul className="mt-5 flex flex-col gap-3">
+          {COURSES.map((c) => (
+            <li key={c.id} className="flex items-center gap-4 rounded-2xl bg-card p-3 shadow-sm">
+              <img src={c.image} alt="" className="hidden aspect-[16/10] w-36 shrink-0 rounded-lg sm:block object-cover object-top ring-1 ring-border" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold text-hero-accent">{c.tag}</span>
+                <span className="block font-bold leading-snug break-keep">{c.title}</span>
+              </span>
+              <a
+                href={c.demo}
+                target="_blank"
+                rel="noopener"
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 py-1.5 text-sm font-semibold text-primary hover:bg-brand-soft"
+              >
+                열어 보기
+                <ExternalLink aria-hidden className="size-3.5" />
+                <span className="sr-only">(새 탭)</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  )
+}
+
+/** 시작: 유료 요금제를 쓰는지 묻기 */
+export function StartSlide({ plan, onYes, onNo }: { plan: "yes" | "no" | null; onYes: () => void; onNo: () => void }) {
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-8 bg-hero px-6 py-12 text-center">
+      <h1 className="text-3xl font-bold leading-snug break-keep text-hero-foreground lg:text-5xl">Claude 유료 요금제(Pro 이상)를 쓰고 있나요?</h1>
+      <div className="flex flex-wrap justify-center gap-3">
+        <button
+          type="button"
+          onClick={onYes}
+          className="inline-flex h-14 items-center gap-2 whitespace-nowrap rounded-2xl bg-cta px-8 text-lg font-semibold text-cta-foreground shadow-sm hover:shadow-md"
+        >
+          네, 쓰고 있어요
+          <ArrowRight aria-hidden className="size-5" />
+        </button>
+        <button
+          type="button"
+          onClick={onNo}
+          aria-pressed={plan === "no"}
+          className={cn(
+            "inline-flex h-14 items-center whitespace-nowrap rounded-2xl border-2 bg-card px-8 text-lg font-semibold hover:bg-accent",
+            plan === "no" ? "border-foreground" : "border-brand-line",
+          )}
+        >
+          아니요
+        </button>
+      </div>
+      {plan === "no" && (
+        <div role="status" className="flex max-w-xl flex-col items-center gap-3 rounded-2xl bg-card px-6 py-5 shadow-sm">
+          <p className="text-lg leading-relaxed break-keep">
+            이 연수에서 쓰는 Code 탭은 유료 요금제에서만 열려요. 요금제를 바꾼 뒤 [네]를 눌러 이어서 해요.
+          </p>
+          <a
+            href={PLAN_LINK.href}
+            target="_blank"
+            rel="noopener"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90"
+          >
+            {PLAN_LINK.label}
+            <ExternalLink aria-hidden className="size-4" />
+            <span className="sr-only">(새 탭)</span>
+          </a>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** 두 칸 비교 */
+export function CompareSlide({ step, ...nav }: { step: FsStep } & NavProps) {
+  const cmp = step.compare!
+  return (
+    <Shell nav={nav} title={step.title}>
+      <div className="grid flex-1 content-center gap-5 md:grid-cols-2">
+        {cmp.columns.map((col) => (
+          <div
+            key={col.title}
+            className={cn("rounded-2xl p-6 lg:p-8", col.good ? "bg-brand-soft ring-2 ring-brand-line" : "bg-surface ring-1 ring-border")}
+          >
+            <h2 className={cn("text-xl font-bold lg:text-2xl", col.good ? "text-brand-muted-foreground" : "text-muted-foreground")}>{col.title}</h2>
+            <ul className="mt-5 flex flex-col gap-4">
+              {col.items.map((item) => (
+                <li key={item} className="flex items-start gap-3 text-base leading-snug sm:text-lg lg:text-xl">
+                  <span
+                    className={cn(
+                      "mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full",
+                      col.good ? "bg-primary text-primary-foreground" : "bg-accent text-muted-foreground",
+                    )}
+                  >
+                    {col.good ? <Check aria-hidden className="size-4" strokeWidth={3} /> : <X aria-hidden className="size-4" strokeWidth={3} />}
+                  </span>
+                  <span className={col.good ? "font-semibold" : "text-foreground/75"}>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      {cmp.note && <p className="mt-4 text-[15px] text-muted-foreground">{cmp.note}</p>}
+    </Shell>
+  )
+}
+
+/** 코스 고르기: 완성 앱 3개 */
+export function CourseSlide({ step, course, onPick, ...nav }: { step: FsStep; course: Course | null; onPick: (c: Course) => void } & NavProps) {
+  return (
+    <Shell nav={nav} title={step.title} allDone={!!course}>
+      <p className="-mt-3 text-[15px] text-muted-foreground">고른 코스에 맞춰 다음 단계의 첫 요청문이 바뀌어요. 나중에 바꿔도 돼요.</p>
+      <div className="mt-4 grid flex-1 content-start gap-4 md:grid-cols-3">
+        {COURSES.map((c) => {
+          const on = c.id === course
+          return (
+            <div
+              key={c.id}
+              className={cn(
+                "relative flex flex-col overflow-hidden rounded-xl border-2 transition-colors",
+                on ? "border-primary ring-4 ring-brand-muted" : "border-border hover:border-primary/60",
+              )}
+            >
+              <button type="button" onClick={() => onPick(c.id)} aria-pressed={on} className="flex flex-1 flex-col text-left">
+                <img src={c.image} alt={`${c.title} 완성 화면`} className="aspect-[16/9] w-full border-b object-cover object-top" />
+                <span className="flex flex-1 flex-col gap-1 px-4 pt-3">
+                  <span className="text-sm font-semibold text-primary">{c.tag}</span>
+                  <span className="text-lg font-bold leading-snug break-keep">{c.title}</span>
+                  <span className="text-sm leading-relaxed text-muted-foreground">{c.desc}</span>
+                  {c.pending && <span className="text-xs text-gold-text">{c.pending}</span>}
+                </span>
+              </button>
+              {on && (
+                <span className="absolute right-3 top-3 inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-primary-foreground shadow-sm">
+                  <Check aria-hidden className="size-3.5" strokeWidth={3} />
+                  골랐어요
+                </span>
+              )}
+              <a
+                href={c.demo}
+                target="_blank"
+                rel="noopener"
+                className="mx-4 mb-3 mt-2 inline-flex items-center gap-1 self-start whitespace-nowrap text-sm font-semibold text-primary hover:underline"
+              >
+                완성 앱 열어 보기
+                <ExternalLink aria-hidden className="size-3.5" />
+                <span className="sr-only">(새 탭)</span>
+              </a>
+            </div>
+          )
+        })}
+      </div>
+    </Shell>
+  )
+}
+
+/** 다음에 이어서 고칠 때 */
+export function GrowSlide({ step, ...nav }: { step: FsStep } & NavProps) {
+  return (
+    <Shell nav={nav} title={step.title}>
+      <ol className="grid flex-1 content-center gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {GROW_TIPS.map((t, i) => (
+          <li key={t.title} className="flex gap-3 rounded-xl border bg-surface p-5">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{i + 1}</span>
+            <div className="min-w-0 flex-1">
+              <p className="text-lg font-bold leading-snug">{t.title}</p>
+              <p className="mt-1 text-[15px] leading-relaxed text-foreground/80">{t.text}</p>
+              {t.copy && <CopyLine text={t.copy} />}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </Shell>
+  )
+}
+
+/** 마지막: 다음에 만들 것 적기 */
+export function FinishSlide({ step, value, onChange, ...nav }: { step: FsStep; value: string; onChange: (v: string) => void } & NavProps) {
+  return (
+    <Shell nav={nav} title={step.title} allDone={value.trim().length > 0}>
+      <div className="flex max-w-3xl flex-1 flex-col justify-center gap-3">
+        <label htmlFor="first-step-next" className="text-lg font-semibold">
+          내 수업이나 업무에서 다음에 무엇을 만들어 볼까요?
+        </label>
+        <input
+          id="first-step-next"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          maxLength={200}
+          placeholder="예: 우리 반 아침 활동 체크 앱"
+          className="rounded-xl border-2 bg-background px-5 py-4 text-lg outline-none focus-visible:border-primary"
+        />
+        <p className="text-sm text-muted-foreground">적은 내용은 이 브라우저에만 저장돼요.</p>
+        <p className="mt-6 rounded-xl bg-brand-soft px-5 py-4 text-[15px] font-semibold text-brand-muted-foreground ring-1 ring-brand-line">{NEXT_NOTICE}</p>
+      </div>
+    </Shell>
+  )
+}
+
+/** 요청 보내기 단계의 그림 예시 세 장. 누르면 크게 */
+export function ImageExamples() {
+  const [open, setOpen] = useState<string | null>(null)
+  return (
+    <>
+      <ul className="grid grid-cols-3 gap-3">
+        {IMAGE_EXAMPLES.map((x) => (
+          <li key={x.src}>
+            <button type="button" onClick={() => setOpen(x.src)} className="block w-full cursor-zoom-in text-left" aria-label={`${x.title} 크게 보기`}>
+              <img src={x.src} alt="" className="aspect-[4/3] w-full rounded-lg border object-cover object-top" />
+              <span className="mt-1.5 block text-xs font-semibold sm:text-sm">{x.title}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <Modal open={open !== null} onClose={() => setOpen(null)} className="max-w-[min(96vw,1200px)]">
+        {open && <img src={open} alt="" className="max-h-[85svh] w-full object-contain" />}
+      </Modal>
+    </>
+  )
+}
+
+function CopyLine({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false)
+  return (
+    <div className="mt-2 flex items-center gap-2 rounded-lg bg-background px-3 py-1.5 ring-1 ring-border">
+      <p className="min-w-0 flex-1 text-sm font-semibold">“{text}”</p>
+      <button
+        type="button"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(text)
+            setCopied(true)
+            setTimeout(() => setCopied(false), 1600)
+          } catch {
+            setCopied(false)
+          }
+        }}
+        className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md bg-primary px-2.5 py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90"
+      >
+        {copied ? <Check aria-hidden className="size-3.5" /> : <Copy aria-hidden className="size-3.5" />}
+        <span aria-live="polite">{copied ? "복사했어요" : "문장 복사"}</span>
+      </button>
+    </div>
+  )
+}

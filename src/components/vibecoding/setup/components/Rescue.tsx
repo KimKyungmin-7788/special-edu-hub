@@ -106,7 +106,7 @@ export function RescueButton({ where }: { where: string }) {
           setFailed(false)
           setOpen(true)
         }}
-        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border bg-background px-2.5 py-1.5 text-xs font-semibold text-foreground/80 transition-all duration-200 hover:border-primary hover:text-primary active:scale-95"
+        className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border bg-background px-2.5 py-1.5 text-xs font-semibold text-foreground/80 transition-all duration-200 hover:border-primary hover:text-primary active:scale-95"
       >
         <LifeBuoy aria-hidden className="size-3.5 text-primary" />
         만능 프롬프트

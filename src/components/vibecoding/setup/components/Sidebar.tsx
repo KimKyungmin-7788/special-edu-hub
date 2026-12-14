@@ -48,6 +48,8 @@ interface Props {
   /** 접힌 목차: 글자는 빼고 장 번호와 단계 번호만 보여요 */
   collapsed: boolean
   onToggle: () => void
+  /** 묶음 단위 이름(기본 "장", AI 첫걸음 연수는 "부") */
+  unit?: string
 }
 
 /** 전자책 목차처럼 보이는 왼쪽 사이드바. 접으면 번호만 남는 좁은 띠가 돼요. */
@@ -63,6 +65,7 @@ export function Sidebar({
   onGo,
   collapsed,
   onToggle,
+  unit = "장",
 }: Props) {
   const item = (active: boolean) =>
     "group flex w-full items-center rounded-xl text-left text-[15px] transition-colors " +
@@ -246,7 +249,7 @@ export function Sidebar({
               type="button"
               onClick={() => onGo(pageIndex)}
               aria-current={current === pageIndex ? "page" : undefined}
-              title={collapsed ? `${number}장. ${chapter.short}` : undefined}
+              title={collapsed ? `${number}${unit}. ${chapter.short}` : undefined}
               className={
                 "w-full rounded-xl text-sm font-bold transition-colors " +
                 (collapsed
@@ -257,7 +260,8 @@ export function Sidebar({
                   : "text-foreground/70 hover:bg-accent")
               }
             >
-              {number}장
+              {number}
+              {unit}
               {collapsed ? (
                 <span className="sr-only">. {chapter.short}</span>
               ) : (

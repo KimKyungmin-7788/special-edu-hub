@@ -8,7 +8,7 @@ import {
   MessageSquareText,
   PartyPopper,
 } from "lucide-react"
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import type { Step, StepBody, StepFlowItem, StepLink } from "../steps"
 import { GuideImage } from "./GuideImage"
 import { LinkDialog } from "./LinkDialog"
@@ -37,6 +37,8 @@ interface Props {
   onNext: () => void
   /** 화면에 다 안 들어가면 true — 할 일이 5개 미만이어도 촘촘하게 보여 줘요(허브 전용) */
   forceDense?: boolean
+  /** 그림 대신 왼쪽 칸에 넣을 내용(AI 첫걸음 연수의 그림 예시 등) */
+  extra?: ReactNode
 }
 
 export function StepView({
@@ -53,6 +55,7 @@ export function StepView({
   onPrev,
   onNext,
   forceDense = false,
+  extra,
 }: Props) {
   const total = body?.checks.length ?? 0
   const doneCount = body ? body.checks.filter((c) => checks[c.id]).length : 0
@@ -62,15 +65,15 @@ export function StepView({
     <div className="grid w-full grid-cols-1 gap-6 p-4 sm:p-6 lg:h-full lg:gap-5 lg:py-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
       {/* 왼쪽: 읽고, 그림 보고, 링크 열기 */}
       <section className="flex min-h-0 flex-col rounded-2xl border-2 border-primary bg-card p-6 shadow-sm lg:p-5">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {logo && (
             <img
               src={`${vibecoding.assetBase}logos/${logo}.png`}
               alt=""
-              className="size-11 shrink-0 rounded-xl bg-background object-contain ring-1 ring-border"
+              className="hidden size-11 shrink-0 rounded-xl bg-background object-contain ring-1 ring-border sm:block"
             />
           )}
-          <div>
+          <div className="min-w-[13rem] flex-1">
             <span className="rounded-full bg-brand-muted px-2.5 py-0.5 text-xs font-semibold text-brand-muted-foreground ring-1 ring-brand-line">
               {index + 1}단계
             </span>
@@ -110,7 +113,9 @@ export function StepView({
               <FlowList items={body.flow} forceDense={forceDense} />
             )}
 
-            {body.guide ? (
+            {extra ? (
+              <div className="mt-4 flex min-h-0 flex-1 flex-col">{extra}</div>
+            ) : body.guide ? (
               <div className="mt-4 flex min-h-0 flex-1 gap-3">
                 {(Array.isArray(body.guide) ? body.guide : [body.guide]).map(
                   (g) => (
@@ -294,7 +299,7 @@ function LinkRow({ link, compact }: { link: StepLink; compact: boolean }) {
     <div className="flex items-center gap-3 rounded-xl border bg-surface p-3.5">
       <span
         className={
-          (compact ? "hidden " : "flex ") +
+          (compact ? "hidden " : "hidden sm:flex ") +
           "size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft ring-1 ring-brand-line"
         }
       >
@@ -339,7 +344,7 @@ function LinkRow({ link, compact }: { link: StepLink; compact: boolean }) {
   )
 }
 
-function StepNav({
+export function StepNav({
   allDone,
   prevLabel,
   nextLabel,
@@ -373,8 +378,9 @@ function StepNav({
             : "border-2 border-cta bg-background text-cta-foreground hover:bg-cta/30")
         }
       >
-        {allDone ? "다 했어요, 다음 단계로" : "다음 단계로"}
-        <span className="font-normal opacity-80">· {nextLabel}</span>
+        <span className="whitespace-nowrap">{allDone ? "다 했어요, 다음 단계로" : "다음 단계로"}</span>
+        {/* 좁은 화면에서는 다음 단계 이름을 빼서 버튼 글자가 쪼개지지 않게 해요 */}
+        <span className="hidden truncate font-normal opacity-80 sm:inline">· {nextLabel}</span>
         <ArrowRight aria-hidden className="size-5" />
       </button>
     </nav>
