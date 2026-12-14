@@ -111,7 +111,7 @@ export const COURSES: CourseInfo[] = [
     title: "편의점 진열 게임",
     desc: "물건을 끌어 음료·과자·생활용품 칸에 넣으면 칭찬이 떠요.",
     shows: ["끌어 놓기", "바로 칭찬"],
-    image: "course-a.png",
+    image: "course-a.jpg",
     firstRequest:
       "특수학급 학생들이 쓸 편의점 진열 게임을 만들고 싶어. 화면 아래에 음료·과자·생활용품 물건 그림이 있고, 학생이 물건을 끌어 알맞은 칸에 넣으면 칭찬이 떠. 첨부한 그림처럼 큼직하게 만들고 싶어. 만들기 전에 나에게 필요한 것을 하나씩 물어봐 줘.",
   },
@@ -121,7 +121,7 @@ export const COURSES: CourseInfo[] = [
     title: "원터치 관찰 기록",
     desc: "학생 이름과 행동 버튼을 누르면 시간과 함께 저장되고, 하루 끝에 엑셀 파일로 받아요.",
     shows: ["이 기기에 저장", "파일 내려받기"],
-    image: "course-b.png",
+    image: "course-b.jpg",
     firstRequest:
       "수업 중에 학생 행동을 빠르게 기록하는 앱을 만들고 싶어. 학생 이름과 행동 버튼을 누르면 시간과 함께 저장되고, 하루가 끝나면 엑셀 파일로 내려받을 수 있으면 좋겠어. 기록은 이 기기 안에만 저장해 줘. 첨부한 그림을 참고하고, 만들기 전에 나에게 필요한 것을 하나씩 물어봐 줘.",
   },
@@ -131,11 +131,18 @@ export const COURSES: CourseInfo[] = [
     title: "과학 지도서 한 차시를 슬라이드로",
     desc: "교사용 지도서 한 차시를 올려 학생용 인터랙티브 슬라이드로 바꿔요.",
     shows: ["실제 수업 자료 바꾸기"],
-    image: "course-c.png",
+    image: "course-c.jpg",
     firstRequest:
       "첨부한 과학 교사용 지도서 한 차시로 학생용 인터랙티브 슬라이드를 만들고 싶어. 학생이 눌러 보며 따라올 수 있게 한 장에 하나씩 보여 주면 좋겠어. 만들기 전에 나에게 필요한 것을 하나씩 물어봐 줘.",
     pending: "지도서 파일 준비 중",
   },
+]
+
+/** 2-2 그림 예시 — 같은 앱(코스 A 편의점 진열 놀이)을 세 가지 방식으로. 그림은 public/captures/first-step/ */
+export const IMAGE_EXAMPLES: { file: string; title: string; desc: string }[] = [
+  { file: "example-sketch.jpg", title: "손그림 사진", desc: "종이에 쓱 그린 화면을 폰으로 찍었어요" },
+  { file: "course-a.jpg", title: "비슷한 화면 캡처", desc: "비슷한 앱이나 웹사이트 화면을 캡처했어요" },
+  { file: "example-wireframe.jpg", title: "뼈대 그림", desc: "네모 칸으로 버튼·글자 자리만 잡았어요" },
 ]
 
 /** 코스 C 지도서 내려받기 자리. file 을 채우면(public/materials/) 버튼이 열린다 */
@@ -176,6 +183,7 @@ export const STEPS: Step[] = [
       { text: "요금제가 Pro 이상인지 확인해요" },
     ],
     capture: { file: "step-1-1-plan.png", desc: "계정 요금제 확인 화면" },
+    help: ["요금제가 무료(Free)로 보이면 Pro 이상으로 올려야 이 연수를 따라 할 수 있어요.", "계정이 여러 개라면 결제한 계정으로 로그인했는지 확인해요."],
   },
   {
     id: "1-2",
@@ -197,6 +205,7 @@ export const STEPS: Step[] = [
         label: "이것 누르기",
       },
     },
+    help: ["다운로드가 막히면 인터넷 창 위나 아래의 막힘 표시에서 [유지]나 [허용]을 눌러요.", "학교 PC에서 내려받기가 막히면 정보 담당 선생님께 부탁해요."],
   },
   {
     id: "1-3",
@@ -207,6 +216,7 @@ export const STEPS: Step[] = [
     lead: ["받은 파일을 열어 설치한 뒤, 같은 계정으로 로그인해요."],
     todo: [{ text: "받은 설치 파일을 열어요" }, { text: "로그인하고 첫 화면이 뜨는지 확인해요" }],
     capture: { file: "step-1-3-home.png", desc: "데스크톱 앱 첫 화면" },
+    help: ["설치 파일을 눌러도 반응이 없으면 다운로드 폴더에서 파일을 두 번 눌러요.", "로그인 창이 인터넷 창으로 열리면 거기서 로그인한 뒤 클로드 앱으로 돌아와요.", "학교 PC에서 설치가 막히면 정보 담당 선생님께 설치 권한을 부탁해요."],
   },
   {
     id: "1-4",
@@ -233,6 +243,7 @@ export const STEPS: Step[] = [
         dim: { x: 282, y: 292, w: 654, h: 268, text: "아래 링크들은 누르지 않아도 돼요" },
       },
     },
+    help: ["설치 창이 안 뜨면 다운로드 폴더의 Git 설치 파일을 두 번 눌러요.", "\"이 앱이 PC를 변경하도록 허용할까요?\"가 뜨면 [예]를 눌러요."],
   },
   {
     id: "1-5",
@@ -305,6 +316,7 @@ export const STEPS: Step[] = [
     title: "클로드 앱에서 채팅창을 열어요",
     lead: ["먼저 채팅으로 무엇을 만들지 클로드와 함께 정해요."],
     capture: { file: "step-2-1-chat.png", desc: "채팅창 화면" },
+    help: ["Code 탭이 아니라 채팅(대화) 쪽에서 새 대화를 열어요."],
   },
   {
     id: "2-2",
@@ -315,6 +327,7 @@ export const STEPS: Step[] = [
     lead: ["그림은 잘 그릴 필요가 없어요. 손그림 사진, 비슷한 화면 캡처, 네모 칸 뼈대 그림 중 아무거나 올리면 돼요."],
     todo: [{ text: "첫 요청문을 복사해 채팅창에 붙여 넣어요", courseRequest: true }, { text: "완성 화면 그림을 함께 올리고 보내요" }],
     capture: { file: "step-2-2-attach.png", desc: "이미지 첨부하는 화면" },
+    help: ["그림 올리기 버튼을 못 찾겠으면 그림 파일을 입력창으로 끌어다 놓아요.", "손그림 사진을 PC로 옮기기 어렵다면 폰에서 나에게 보내기(카카오톡 등)로 옮겨요."],
   },
   {
     id: "2-3",
@@ -324,6 +337,7 @@ export const STEPS: Step[] = [
     title: "클로드의 질문에 답하며 아이디어를 구체화해요",
     lead: ["클로드가 묻는 것에 하나씩 답하면 만들 것이 또렷해져요."],
     capture: { file: "step-2-3-talk.png", desc: "대화 예시" },
+    help: ["질문이 너무 많으면 \"중요한 것만 3개 물어봐 줘\"라고 말해요.", "답을 모르겠는 질문은 \"네가 알아서 정해 줘\"라고 해도 돼요."],
   },
   {
     id: "2-4",
@@ -337,6 +351,7 @@ export const STEPS: Step[] = [
       { text: "인계 문서는 내려받고, 첫 프롬프트는 복사해 둬요" },
     ],
     capture: { file: "step-2-4-handoff.png", desc: "다운로드 버튼 화면" },
+    help: ["내려받기 버튼이 안 보이면 \"인계 문서를 파일로 만들어 줘\"라고 한 번 더 말해요."],
   },
   {
     id: "2-5",
@@ -346,6 +361,7 @@ export const STEPS: Step[] = [
     title: "Code 탭으로 들어가요",
     lead: ["이제부터는 채팅이 아니라 내 폴더에서 만들어요."],
     capture: { file: "step-2-5-code-tab.png", desc: "Code 탭 위치", guide: CODE_TAB },
+    help: ["Code 탭이 안 보이면 클로드 앱을 최신으로 업데이트하고 다시 켜요.", "\"Git is required\" 오류가 뜨면 1-5로 돌아가 앱을 완전히 껐다 켜요."],
   },
   {
     id: "2-6",
@@ -367,6 +383,7 @@ export const STEPS: Step[] = [
         markScale: 0.55,
       },
     },
+    help: ["채팅 쪽이 아니라 Code 탭 안에서 [새로 생성]을 눌러야 해요."],
   },
   {
     id: "2-7",
@@ -389,6 +406,7 @@ export const STEPS: Step[] = [
         labelSide: "right",
       },
     },
+    help: ["폴더 이름은 영어로 지어요(예: store-game). 한글 이름은 가끔 문제가 생겨요.", "폴더 열기 메뉴가 안 보이면 입력창 위 [폴더 없음]을 다시 눌러요."],
   },
   {
     id: "2-8",
@@ -398,6 +416,7 @@ export const STEPS: Step[] = [
     title: "그 폴더 안에 인계 문서를 넣어요",
     lead: ["2-4에서 내려받은 인계 문서를 방금 만든 폴더로 옮겨요."],
     capture: { file: "step-2-8-explorer.png", desc: "파일 탐색기 화면" },
+    help: ["인계 문서가 어디 있는지 모르겠으면 다운로드 폴더를 먼저 봐요.", "파일 탐색기에서 인계 문서를 새 폴더로 끌어다 놓으면 돼요."],
     byCourse: {
       C: { lead: ["2-4에서 내려받은 인계 문서와 과학 지도서 파일을 방금 만든 폴더로 함께 옮겨요."] },
     },
@@ -410,6 +429,7 @@ export const STEPS: Step[] = [
     title: "복사해 둔 첫 프롬프트를 붙여 넣고 보내요",
     lead: ["2-4에서 복사해 둔 첫 프롬프트를 입력창에 붙여 넣어요."],
     capture: { file: "step-2-9-prompt.png", desc: "입력창 화면" },
+    help: ["클로드가 \"이렇게 해도 될까요?\"라고 물으면 읽어 보고 허락해요. 무슨 뜻인지 모르겠으면 \"쉬운 말로 설명해 줘\"라고 해요.", "오래 걸려도 괜찮아요. 다 끝나면 클로드가 알려 줘요."],
   },
   {
     id: "2-10",
@@ -419,6 +439,7 @@ export const STEPS: Step[] = [
     title: "결과 화면을 미리보기로 직접 열어 봐요",
     lead: ["직접 눌러 보며 잘 움직이는지 확인해요. 첫 성공이에요."],
     capture: { file: "step-2-10-preview.png", desc: "미리보기 화면" },
+    help: ["미리보기가 안 열리면 \"미리보기로 열어 줘\"라고 말해요.", "화면이 하얗게 비어 있으면 \"화면이 하얗게 나와, 고쳐 줘\"라고 말해요."],
     doneLabel: "직접 열어 봤어요",
   },
   {
@@ -430,6 +451,7 @@ export const STEPS: Step[] = [
     lead: ["예를 들어 이렇게 말해요."],
     todo: [{ text: "고칠 곳을 하나만 골라 말해요", copy: "버튼을 더 크게 해 줘" }],
     capture: { file: "step-2-11-fix.png", desc: "수정 요청 화면" },
+    help: ["한 번에 여러 곳을 고쳐 달라고 하면 엉뚱해지기 쉬워요. 하나만 말하고 확인한 뒤 다음을 말해요."],
   },
 
   // 3부 계속 키워 가기

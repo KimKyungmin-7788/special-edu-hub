@@ -8,6 +8,7 @@ import {
   CORE_SUB,
   COURSES,
   GUIDEBOOK,
+  IMAGE_EXAMPLES,
   NEXT_NOTICE,
   PRO_NOTICE,
   SHOWCASE,
@@ -39,6 +40,9 @@ interface Props {
 export function StepCard({ step, content, part, checked, onToggle, course, onPickCourse, partDone, next, onNext, allDone }: Props) {
   const kind = step.kind ?? "step"
   const courseInfo = COURSES.find((c) => c.id === course)
+  // 아직 그림이 없는 캡처 자리는 개발 화면에서만 보인다(배포 화면에선 숨김)
+  const capture = content.capture?.guide || import.meta.env.DEV ? content.capture : undefined
+  const showcase = SHOWCASE.filter((x) => x.id)
   return (
     <section className="flex flex-col gap-5 rounded-xl border bg-card p-5 sm:p-7" aria-labelledby="first-step-title">
       <header>
@@ -67,22 +71,20 @@ export function StepCard({ step, content, part, checked, onToggle, course, onPic
             {CORE_MESSAGE}
           </p>
           <p className="text-lg font-semibold">{CORE_SUB}</p>
-          <div>
-            <h3 className="text-sm font-semibold text-muted-foreground">선생님이 직접 만들어 수업에서 계속 고쳐 쓰는 자료</h3>
-            <ul className="mt-2 grid gap-3 sm:grid-cols-3">
-              {SHOWCASE.map((s, i) => (
-                <li key={s.id ?? i} className="flex h-32 items-center justify-center rounded-lg border border-dashed bg-surface text-sm text-muted-foreground">
-                  {s.id ? (
-                    <a href={`/app/${s.id}`} className="font-semibold text-primary hover:underline">
+          {showcase.length > 0 && (
+            <div>
+              <h3 className="text-sm font-semibold text-muted-foreground">선생님이 직접 만들어 수업에서 계속 고쳐 쓰는 자료</h3>
+              <ul className="mt-2 grid gap-3 sm:grid-cols-3">
+                {showcase.map((x) => (
+                  <li key={x.id} className="flex h-32 items-center justify-center rounded-lg border bg-surface text-sm">
+                    <a href={`/app/${x.id}`} className="font-semibold text-primary hover:underline">
                       자료 열어 보기
                     </a>
-                  ) : (
-                    "준비 중"
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       )}
 
@@ -101,7 +103,7 @@ export function StepCard({ step, content, part, checked, onToggle, course, onPic
                   on && "border-2 border-primary ring-4 ring-brand-muted",
                 )}
               >
-                <CaptureBox capture={{ file: c.image, desc: "완성 화면 예시 그림" }} className="h-40 rounded-none border-0 border-b" />
+                <CaptureBox cover capture={{ file: c.image, desc: "완성 화면 예시 그림" }} className="aspect-[16/10] rounded-none border-0 border-b" />
                 <span className="flex flex-1 flex-col gap-2 p-4">
                   <span className="self-start whitespace-nowrap rounded-full bg-brand-muted px-2.5 py-0.5 text-xs font-bold text-brand-muted-foreground">
                     {c.tag}
@@ -128,8 +130,8 @@ export function StepCard({ step, content, part, checked, onToggle, course, onPic
       )}
 
       {kind === "step" && (
-        <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr]">
-          {content.capture ? <CaptureBox capture={content.capture} className="min-h-64" /> : <div className="hidden lg:block" />}
+        <div className={cn("grid gap-6", capture && "lg:grid-cols-[1.25fr_1fr]")}>
+          {capture && <CaptureBox capture={capture} className="min-h-64" />}
           <div className="flex flex-col gap-3">
             {content.todo && (
               <>
@@ -180,6 +182,23 @@ export function StepCard({ step, content, part, checked, onToggle, course, onPic
             )}
             {content.help && <Help items={content.help} />}
           </div>
+        </div>
+      )}
+
+      {step.id === "2-2" && (
+        <div>
+          <h3 className="text-sm font-semibold text-muted-foreground">그림 예시</h3>
+          <ul className="mt-2 grid gap-4 sm:grid-cols-3">
+            {IMAGE_EXAMPLES.map((x) => (
+              <li key={x.file} className="flex flex-col overflow-hidden rounded-xl border">
+                <CaptureBox cover capture={{ file: x.file, desc: x.title }} className="aspect-[16/10] rounded-none border-0 border-b" />
+                <span className="flex flex-col gap-0.5 p-3">
+                  <span className="font-semibold">{x.title}</span>
+                  <span className="text-sm text-muted-foreground">{x.desc}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
@@ -237,7 +256,7 @@ export function StepCard({ step, content, part, checked, onToggle, course, onPic
 }
 
 /** 캡처 그림. 파일이 아직 없으면 무슨 화면이 들어갈지 적힌 자리 표시. 누르면 크게 보기 */
-function CaptureBox({ capture, className }: { capture: Capture; className?: string }) {
+function CaptureBox({ capture, className, cover }: { capture: Capture; className?: string; cover?: boolean }) {
   const [missing, setMissing] = useState(false)
   const [open, setOpen] = useState(false)
   const src = CAPTURE_DIR + capture.file
@@ -285,7 +304,7 @@ function CaptureBox({ capture, className }: { capture: Capture; className?: stri
         onKeyDown={(e) => e.key === "Enter" && setOpen(true)}
         className={cn("block cursor-zoom-in overflow-hidden rounded-xl border bg-surface", className)}
       >
-        <img src={src} alt={capture.desc} onError={() => setMissing(true)} className="h-full w-full object-contain" />
+        <img src={src} alt={capture.desc} onError={() => setMissing(true)} className={cn("h-full w-full", cover ? "object-cover object-top" : "object-contain")} />
       </span>
       <Modal open={open} onClose={() => setOpen(false)} className="max-w-[min(96vw,1400px)]">
         <img src={src} alt={capture.desc} className="max-h-[85svh] w-full object-contain" />
