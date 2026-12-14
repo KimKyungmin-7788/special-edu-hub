@@ -101,6 +101,8 @@ export interface CourseInfo {
   /** 채팅창에 넣을 첫 요청문 */
   firstRequest: string
   /** 아직 준비가 안 된 것(예: 지도서 파일) */
+  /** 실제로 만든 완성 앱(public/examples/first-step/) */
+  demo: string
   pending?: string
 }
 
@@ -112,6 +114,7 @@ export const COURSES: CourseInfo[] = [
     desc: "물건을 끌어 음료·과자·생활용품 칸에 넣으면 칭찬이 떠요.",
     shows: ["끌어 놓기", "바로 칭찬"],
     image: "course-a.jpg",
+    demo: "/examples/first-step/a/index.html",
     firstRequest:
       "특수학급 학생들이 쓸 편의점 진열 게임을 만들고 싶어. 화면 아래에 음료·과자·생활용품 물건 그림이 있고, 학생이 물건을 끌어 알맞은 칸에 넣으면 칭찬이 떠. 첨부한 그림처럼 큼직하게 만들고 싶어. 만들기 전에 나에게 필요한 것을 하나씩 물어봐 줘.",
   },
@@ -122,6 +125,7 @@ export const COURSES: CourseInfo[] = [
     desc: "학생 이름과 행동 버튼을 누르면 시간과 함께 저장되고, 하루 끝에 엑셀 파일로 받아요.",
     shows: ["이 기기에 저장", "파일 내려받기"],
     image: "course-b.jpg",
+    demo: "/examples/first-step/b/index.html",
     firstRequest:
       "수업 중에 학생 행동을 빠르게 기록하는 앱을 만들고 싶어. 학생 이름과 행동 버튼을 누르면 시간과 함께 저장되고, 하루가 끝나면 엑셀 파일로 내려받을 수 있으면 좋겠어. 기록은 이 기기 안에만 저장해 줘. 첨부한 그림을 참고하고, 만들기 전에 나에게 필요한 것을 하나씩 물어봐 줘.",
   },
@@ -132,6 +136,7 @@ export const COURSES: CourseInfo[] = [
     desc: "교사용 지도서 한 차시를 올려 학생용 인터랙티브 슬라이드로 바꿔요.",
     shows: ["실제 수업 자료 바꾸기"],
     image: "course-c.jpg",
+    demo: "/examples/first-step/c/index.html",
     firstRequest:
       "첨부한 과학 교사용 지도서 한 차시로 학생용 인터랙티브 슬라이드를 만들고 싶어. 학생이 눌러 보며 따라올 수 있게 한 장에 하나씩 보여 주면 좋겠어. 만들기 전에 나에게 필요한 것을 하나씩 물어봐 줘.",
     pending: "지도서 파일 준비 중",

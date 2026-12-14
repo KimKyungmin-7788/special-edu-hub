@@ -93,16 +93,14 @@ export function StepCard({ step, content, part, checked, onToggle, course, onPic
           {COURSES.map((c) => {
             const on = c.id === course
             return (
-              <button
+              <div
                 key={c.id}
-                type="button"
-                onClick={() => onPickCourse(c.id)}
-                aria-pressed={on}
                 className={cn(
-                  "flex flex-col overflow-hidden rounded-xl border text-left transition-colors hover:border-primary",
+                  "flex flex-col overflow-hidden rounded-xl border transition-colors hover:border-primary",
                   on && "border-2 border-primary ring-4 ring-brand-muted",
                 )}
               >
+                <button type="button" onClick={() => onPickCourse(c.id)} aria-pressed={on} className="flex flex-1 flex-col text-left">
                 <CaptureBox cover capture={{ file: c.image, desc: "완성 화면 예시 그림" }} className="aspect-[16/10] rounded-none border-0 border-b" />
                 <span className="flex flex-1 flex-col gap-2 p-4">
                   <span className="self-start whitespace-nowrap rounded-full bg-brand-muted px-2.5 py-0.5 text-xs font-bold text-brand-muted-foreground">
@@ -123,7 +121,17 @@ export function StepCard({ step, content, part, checked, onToggle, course, onPic
                     )}
                   </span>
                 </span>
-              </button>
+                </button>
+                <a
+                  href={c.demo}
+                  target="_blank"
+                  rel="noopener"
+                  className="mx-4 mb-4 inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-2 text-sm font-semibold text-primary hover:bg-brand-soft"
+                >
+                  완성 앱 열어 보기
+                  <ExternalLink className="size-4 shrink-0" aria-hidden />
+                </a>
+              </div>
             )
           })}
         </div>
