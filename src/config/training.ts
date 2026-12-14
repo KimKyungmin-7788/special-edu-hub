@@ -49,7 +49,8 @@ export const training = {
       pages: [
         // 2026-12-14 01 단계를 연수 4개로 다시 짬(기초 익히기·다양한 방법 익히기·교과별 활용은 빼고 새 2~4번째로). 1·2번째는 게시판 링크로 여니 누구나 본다
         { slug: "first-step", label: "AI를 나의 수업과 나의 업무로 연결하는 첫걸음", short: "AI 첫걸음", status: "active", everyone: true, fresh: true, cover: { flow: "준비하기 → 첫 앱 만들기", shots: ["/captures/first-step/praise.jpg"] } },
-        { slug: "handoff", label: "채팅으로 기획하고 인계 문서로 만들기", short: "기획과 인계 문서", status: "active", everyone: true, fresh: true, cover: { flow: "채팅에서 기획 → 인계 문서 → Claude Code", shots: ["/captures/first-step/course-a-fruit.jpg", "/captures/first-step/course-b.jpg", "/captures/first-step/course-c.jpg"] } },
+        // 2026-12-14 사용자가 다시 만들기로 함 — 화면(/training/vibecoding/handoff)은 남겨 두고 목록에서는 공개예정
+        { slug: "handoff", label: "채팅으로 기획하고 인계 문서로 만들기", status: "soon" },
         // 3번째는 목록에는 보이고, 공개하면 교사인증 회원만 본다(everyone 없음)
         { slug: "grill-me", label: "special-grill-me 스킬 설치하기", status: "soon" },
         { slug: "my-idea", label: "내 아이디어로 만들어 보기", status: "soon" },

@@ -601,6 +601,73 @@ export const STEPS: FsStep[] = [
     },
   },
 
+  // 1번째 연수: 폴더 만들기와 열기를 나눠서
+  {
+    id: "folder-make",
+    short: "새 폴더 만들기",
+    title: "내 컴퓨터에 새 폴더를 만들어요",
+    body: {
+      lead: ["이 앱만 담을 빈 폴더를 하나 만들어요. Claude가 만든 파일이 모두 여기에 들어가요."],
+      links: [],
+      flow: [
+        { text: "키보드에서 [Windows 로고 키]와 [E]를 함께 눌러 파일 탐색기를 열어요" },
+        { text: "왼쪽에서 [내 PC] → [로컬 디스크 (C:)]를 눌러요" },
+        { text: "빈 곳을 오른쪽 클릭 → [새로 만들기] → [폴더]를 눌러요" },
+        { text: "이름을 praise-card 로 바꾸고 Enter를 눌러요", note: "이름은 영어와 숫자, - 만 써요. 한글이나 띄어쓰기는 오류가 나기 쉬워요." },
+      ],
+      checks: [
+        { id: "folder-make.1", label: "C: 에 새 폴더를 만들었어요" },
+        { id: "folder-make.2", label: "이름을 praise-card 로 바꿨어요" },
+      ],
+      help: [
+        {
+          situation: "폴더 이름을 한글로 했어요",
+          prompt: "Windows에서 폴더 이름을 한글에서 영어로 바꾸는 방법을 쉽게 알려 주세요.",
+        },
+        {
+          situation: "C: 에 폴더가 안 만들어져요",
+          prompt: "Windows에서 로컬 디스크 C: 에 새 폴더를 만들 수 없다고 나와요. 대신 문서 폴더 안에 만드는 방법을 알려 주세요.",
+        },
+      ],
+    },
+  },
+  {
+    id: "folder-open",
+    short: "Code 탭에서 폴더 열기",
+    title: "Code 탭에서 그 폴더를 열어요",
+    logo: "claude",
+    body: {
+      lead: ["Code 탭 입력창 바로 위의 폴더 버튼으로, 방금 만든 폴더를 골라요."],
+      links: [],
+      flow: [
+        { text: "입력창 위 [폴더 없음]을 눌러요" },
+        { text: "메뉴 맨 아래 [폴더 열기…]를 눌러요" },
+        { text: "창이 열리면 [로컬 디스크 (C:)] → praise-card 를 고르고 [폴더 선택]을 눌러요" },
+        { text: "[폴더 없음] 자리에 praise-card 가 보이면 연결 끝이에요" },
+      ],
+      guide: {
+        src: "guides/claude-open-folder.png",
+        alt: "입력창 위 폴더 없음 버튼을 누르면 위로 메뉴가 열리고, 맨 아래에 폴더 열기가 있어요.",
+        width: 450,
+        height: 187,
+        highlight: { x: 138, y: 36, w: 168, h: 26 },
+        label: "폴더 열기",
+        markScale: 0.55,
+        labelSide: "right",
+      },
+      checks: [
+        { id: "folder-open.1", label: "[폴더 열기…]로 praise-card 를 골랐어요" },
+        { id: "folder-open.2", label: "입력창 위에 praise-card 가 보여요" },
+      ],
+      help: [
+        {
+          situation: "[폴더 없음]이 안 보여요",
+          prompt: "Claude 데스크톱 앱 Code 탭에서 작업할 폴더를 여는 버튼이 어디 있는지 알려 주세요.",
+        },
+      ],
+    },
+  },
+
   // 1번째 연수: 프롬프트 하나로 첫 앱
   {
     id: "make",
@@ -639,7 +706,7 @@ export const STEPS: FsStep[] = [
       ],
       links: [],
       flow: [
-        { text: "파일 탐색기 → [내 PC] → [로컬 디스크 (C:)] → 내가 만든 폴더" },
+        { text: "파일 탐색기 → [내 PC] → [로컬 디스크 (C:)] → praise-card" },
         { text: "index.html 을 두 번 눌러 열어요", note: "다음에 고칠 때도 같은 폴더를 Code 탭에서 열면 이어서 고쳐요." },
       ],
       checks: [
@@ -721,9 +788,8 @@ export const TRACKS: Record<"first" | "handoff", Track> = {
     showcase: [PRAISE_APP],
     parts: [
       part("p1", "준비하기", ["download", "install", "git", "restart", "ready"]),
-      part("p2", "첫 앱 만들기", ["session", "folder", "make", "files"]),
+      part("p2", "첫 앱 만들기", ["session", "folder-make", "folder-open", "make", "files"]),
     ],
-    next: { label: "2번째 연수", path: "/training/vibecoding/handoff" },
   },
   handoff: {
     slug: "handoff",
