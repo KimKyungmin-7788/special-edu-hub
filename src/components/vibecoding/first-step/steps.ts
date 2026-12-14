@@ -124,12 +124,14 @@ const CODE_TAB: StepGuide = {
   markScale: 0.55,
 }
 
-/** 1번째 연수에서 복사해 보내는 첫 프롬프트. 한 파일로 끝나서 폴더에서 바로 확인할 수 있다 */
-const PRAISE_PROMPT = `특수학급 수업에서 쓸 '오늘의 칭찬 카드' 웹페이지를 index.html 파일 하나로 만들어 줘.
-- 화면 위에 학생 이름 버튼 5개(학생1~학생5)를 놓아 줘.
-- 이름을 누르면 가운데에 큰 칭찬 카드가 떠: "○○, 오늘 정말 잘했어요!"와 칭찬 문장 하나.
-- 칭찬 문장은 "끝까지 해냈어요", "친구를 도와줬어요" 같은 것 8개 중에서 무작위로 골라 줘.
-- [다른 칭찬] 버튼을 누르면 문장이 바뀌어.
+/** 1번째 연수에서 복사해 보내는 첫 프롬프트. 한 파일로 끝나서 폴더에서 바로 확인할 수 있다. 2026-12-14 빈 폴더에서 claude -p 로 이 문장 그대로 만들어 본 결과가 public/examples/first-step/make-ten */
+const TEN_PROMPT = `특수학급 수학 시간에 쓸 '10 만들기' 놀이를 index.html 파일 하나로 만들어 줘.
+- 화면 가운데에 10칸 틀(위 5칸, 아래 5칸)을 크게 그려 줘. 문제마다 1~9개 칸에 빨간 공이 먼저 들어 있어.
+- 학생이 빈칸을 누르면 파란 공이 '톡' 소리와 함께 들어가고, 다시 누르면 빠져.
+- 틀 아래에 "빨간 공 3개 + 파란 공 ?개 = 10" 식을 크게 보여 주고, ? 는 넣은 파란 공 수로 바로 바뀌게 해 줘.
+- 10칸이 다 차면 틀이 반짝이고 '딩동댕' 소리와 함께 "10이 되었어요!"가 떠. [다음 문제] 버튼이 나와.
+- 5문제를 풀면 끝 화면에 푼 문제 수만큼 도장을 찍어 주고 [다시 하기] 버튼을 보여 줘.
+- 소리는 Web Audio로 만들고, 화면 구석에 소리 끄기 버튼을 둬.
 - 글씨와 버튼은 아주 크게, 색은 밝고 차분하게. 이모지는 쓰지 마.
 - 인터넷 없이 열리도록 다른 파일이나 외부 주소는 쓰지 마.
 다 만들면 파일이 어느 폴더에 생겼는지 알려 줘.`
@@ -624,11 +626,11 @@ export const STEPS: FsStep[] = [
         { text: "키보드에서 [Windows 로고 키]와 [E]를 함께 눌러 파일 탐색기를 열어요" },
         { text: "왼쪽에서 [내 PC] → [로컬 디스크 (C:)]를 눌러요" },
         { text: "빈 곳을 오른쪽 클릭 → [새로 만들기] → [폴더]를 눌러요" },
-        { text: "이름을 praise-card 로 바꾸고 Enter를 눌러요", note: "이름은 영어와 숫자, - 만 써요. 한글이나 띄어쓰기는 오류가 나기 쉬워요." },
+        { text: "이름을 make-ten 로 바꾸고 Enter를 눌러요", note: "이름은 영어와 숫자, - 만 써요. 한글이나 띄어쓰기는 오류가 나기 쉬워요." },
       ],
       checks: [
         { id: "folder-make.1", label: "C: 에 새 폴더를 만들었어요" },
-        { id: "folder-make.2", label: "이름을 praise-card 로 바꿨어요" },
+        { id: "folder-make.2", label: "이름을 make-ten 로 바꿨어요" },
       ],
       help: [
         {
@@ -653,8 +655,8 @@ export const STEPS: FsStep[] = [
       flow: [
         { text: "입력창 아래 [폴더를 선택하세요]를 눌러요" },
         { text: "펼쳐진 메뉴 맨 아래 [폴더 열기…]를 눌러요" },
-        { text: "창이 열리면 [로컬 디스크 (C:)] → praise-card 를 고르고 [폴더 선택]을 눌러요" },
-        { text: "버튼 글자가 praise-card 로 바뀌면 연결 끝이에요" },
+        { text: "창이 열리면 [로컬 디스크 (C:)] → make-ten 를 고르고 [폴더 선택]을 눌러요" },
+        { text: "버튼 글자가 make-ten 로 바뀌면 연결 끝이에요" },
       ],
       guide: {
         src: "guides/claude-folder-menu.png",
@@ -667,8 +669,8 @@ export const STEPS: FsStep[] = [
         caption: "아래 [폴더를 선택하세요] → 맨 아래 [폴더 열기…]",
       },
       checks: [
-        { id: "folder-open.1", label: "[폴더 열기…]로 praise-card 를 골랐어요" },
-        { id: "folder-open.2", label: "버튼 글자가 praise-card 로 바뀌었어요" },
+        { id: "folder-open.1", label: "[폴더 열기…]로 make-ten 를 골랐어요" },
+        { id: "folder-open.2", label: "버튼 글자가 make-ten 로 바뀌었어요" },
       ],
       help: [
         {
@@ -685,10 +687,10 @@ export const STEPS: FsStep[] = [
     short: "프롬프트로 만들기",
     title: "프롬프트를 복사해 붙여 넣고 보내요",
     logo: "claude",
-    prompt: PRAISE_PROMPT,
+    prompt: TEN_PROMPT,
     body: {
       lead: [
-        "아래 프롬프트를 복사해 Code 탭 입력창에 붙여 넣고 보내요. 학생 이름은 나중에 바꿔도 돼요.",
+        "아래 프롬프트를 복사해 Code 탭 입력창에 붙여 넣고 보내요. 공 색이나 문제 수는 나중에 말로 바꿔 달라고 하면 돼요.",
         "Claude가 파일을 만들어도 되는지 물으면 [허용]을 눌러요. 다 만들면 Claude가 알려 줘요.",
       ],
       links: [],
@@ -709,20 +711,20 @@ export const STEPS: FsStep[] = [
     id: "files",
     short: "폴더에서 확인",
     title: "폴더에서 만든 파일을 열어 봐요",
-    result: { src: "/captures/first-step/praise.jpg", caption: "이렇게 열리면 성공이에요. 모양은 조금 달라도 괜찮아요." },
+    result: { src: "/captures/first-step/make-ten.jpg", caption: "빈칸을 눌러 공이 들어가면 성공이에요. 모양은 조금 달라도 괜찮아요." },
     body: {
       lead: [
         "앞에서 만든 폴더를 파일 탐색기로 열면 index.html 파일이 생겨 있어요. 이 파일이 방금 만든 앱이에요.",
-        "두 번 누르면 인터넷 창으로 열려요. 이름을 눌러 칭찬 카드가 뜨는지 확인해요.",
+        "두 번 누르면 인터넷 창으로 열려요. 빈칸을 눌러 공을 채우고, 10이 되면 소리가 나는지 확인해요.",
       ],
       links: [],
       flow: [
-        { text: "파일 탐색기 → [내 PC] → [로컬 디스크 (C:)] → praise-card" },
+        { text: "파일 탐색기 → [내 PC] → [로컬 디스크 (C:)] → make-ten" },
         { text: "index.html 을 두 번 눌러 열어요", note: "다음에 고칠 때도 같은 폴더를 Code 탭에서 열면 이어서 고쳐요." },
       ],
       checks: [
         { id: "files.1", label: "폴더에서 index.html 을 찾았어요" },
-        { id: "files.2", label: "두 번 눌러 열고 이름을 눌러 봤어요" },
+        { id: "files.2", label: "두 번 눌러 열고 한 문제를 풀어 봤어요" },
       ],
       help: [
         { situation: "파일이 안 보여요", prompt: "방금 만든 파일이 어느 폴더에 있는지 전체 경로로 알려 줘." },
@@ -763,6 +765,13 @@ export interface ShowcaseApp {
   credit?: string
 }
 
+export interface TrackGoal {
+  headline: string
+  lead: string
+  goals: string[]
+  terms: { word: string; meaning: string }[]
+}
+
 /** 한 연수: 표지·부(목차 묶음)·저장 이름. 부의 steps 는 STEPS 의 id 를 순서대로 */
 export interface Track {
   slug: string
@@ -774,6 +783,8 @@ export interface Track {
   /** 표지 다음에 유료 요금제를 묻는지 */
   askPlan: boolean
   showcase: ShowcaseApp[]
+  /** 표지 다음에 보여 주는 학습 목표와 오늘 처음 만나는 말 */
+  goal?: TrackGoal
   parts: Chapter[]
   /** 마지막 화면의 [다음] — 없으면 연수 목록 */
   next?: { label: string; path: string }
@@ -781,11 +792,11 @@ export interface Track {
 
 const part = (id: string, title: string, steps: string[]): Chapter => ({ id, short: title, title, lead: "", steps })
 
-export const PRAISE_APP: ShowcaseApp = {
+export const TEN_APP: ShowcaseApp = {
   tag: "첫 앱",
-  title: "오늘의 칭찬 카드",
-  image: "/captures/first-step/praise.jpg",
-  demo: "/examples/first-step/praise/index.html",
+  title: "10 만들기 수학 놀이",
+  image: "/captures/first-step/make-ten.jpg",
+  demo: "/examples/first-step/make-ten/index.html",
 }
 
 export const TRACKS: Record<"first" | "handoff", Track> = {
@@ -796,7 +807,22 @@ export const TRACKS: Record<"first" | "handoff", Track> = {
     subtitle: "Claude 앱을 설치하고, 프롬프트 하나로 첫 앱을 만들어 봐요",
     storageKey: "first-step:v2",
     askPlan: true,
-    showcase: [PRAISE_APP],
+    showcase: [TEN_APP],
+    goal: {
+      headline: "Claude Code로 내 컴퓨터 폴더에 첫 코드를 만들어요",
+      lead: "채팅에서는 AI가 코드를 보여 주기만 해요. Claude Code는 내 컴퓨터 폴더 안에 파일을 직접 만들고 고쳐요. 오늘은 그 첫 파일을 만들어요.",
+      goals: [
+        "Claude 앱을 설치하고 Code 탭이 열리게 준비해요.",
+        "내 컴퓨터에 폴더를 만들어 Code 탭에 연결해요.",
+        "프롬프트 하나로 '10 만들기' 수학 놀이를 만들고, 폴더에서 열어 직접 해 봐요.",
+      ],
+      terms: [
+        { word: "바이브코딩", meaning: "코드를 한 줄씩 쓰는 대신, 만들고 싶은 것을 말로 설명하면 AI가 코드를 짜는 방식이에요. 나는 무엇을 만들지 정하고, 결과를 눌러 보며 고칠 곳을 말해요." },
+        { word: "Claude Code", meaning: "내 컴퓨터 폴더 안에서 파일을 만들고 고치는 AI예요. Claude 앱의 Code 탭에서 써요." },
+        { word: "프롬프트", meaning: "AI에게 보내는 요청 글이에요. 무엇을, 어떤 모양으로, 어떻게 움직이게 할지 적을수록 원하는 결과가 나와요." },
+        { word: "작업 폴더", meaning: "Claude Code가 파일을 만드는 내 컴퓨터의 폴더예요. 만든 앱이 여기에 남아서 인터넷 없이 열고, 다음에 이어서 고쳐요." },
+      ],
+    },
     parts: [
       part("p1", "준비하기", ["download", "install", "git", "restart", "ready"]),
       part("p2", "첫 앱 만들기", ["session", "folder-make", "folder-open", "make", "files"]),

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 만들기</title>
+<style>
+  :root {
+    --bg: #f6f3ea;
+    --ink: #2f3a45;
+    --frame: #ffffff;
+    --line: #8a9aa8;
+    --red: #e0605a;
+    --red-dark: #b9433e;
+    --blue: #4a86c8;
+    --blue-dark: #2f679f;
+    --green: #4f9a6e;
+    --gold: #f2c14e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    user-select: none; -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .screen { display: none; flex-direction: column; align-items: center; width: 100%; padding: 2vh 2vw 3vh; }
+  .screen.show { display: flex; }
+
+  #soundBtn {
+    position: fixed; top: 14px; right: 14px; z-index: 10;
+    display: flex; align-items: center; gap: 8px;
+    font: inherit; font-size: 24px; font-weight: 700;
+    padding: 10px 18px; border-radius: 16px;
+    border: 3px solid var(--line); background: #fff; color: var(--ink); cursor: pointer;
+  }
+  #soundBtn svg { width: 32px; height: 32px; }
+  #soundBtn .wave { display: inline; }
+  #soundBtn .cross { display: none; }
+  #soundBtn.off .wave { display: none; }
+  #soundBtn.off .cross { display: inline; }
+
+  .progress { font-size: clamp(26px, 4vw, 40px); font-weight: 700; margin: 6px 0 2vh; }
+  .dots { display: inline-flex; gap: 10px; margin-left: 14px; vertical-align: middle; }
+  .dots span { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--line); background: #fff; }
+  .dots span.done { background: var(--green); border-color: var(--green); }
+  .dots span.now { border-color: var(--ink); }
+
+  #frame {
+    display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(2, 1fr);
+    width: min(92vw, 112vh); aspect-ratio: 5 / 2;
+    background: var(--frame);
+    border: 8px solid var(--ink); border-radius: 18px;
+    overflow: hidden;
+  }
+  .cell {
+    border-right: 4px solid var(--line); border-bottom: 4px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cell:nth-child(5n) { border-right: none; }
+  .cell:nth-child(n+6) { border-bottom: none; }
+  .cell.empty { cursor: pointer; }
+  .cell.empty:hover { background: #eef4fb; }
+  .ball { width: 74%; aspect-ratio: 1; border-radius: 50%; }
+  .ball.red { background: radial-gradient(circle at 35% 30%, #f3a29d, var(--red) 55%, var(--red-dark)); }
+  .ball.blue { background: radial-gradient(circle at 35% 30%, #9cc3ec, var(--blue) 55%, var(--blue-dark)); animation: pop .22s ease-out; }
+  @keyframes pop { from { transform: scale(.3); } 70% { transform: scale(1.08); } to { transform: scale(1); } }
+
+  #frame.shine { animation: shine 1.2s ease-in-out 2; }
+  @keyframes shine {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(242,193,78,0); border-color: var(--ink); }
+    50% { box-shadow: 0 0 0 14px rgba(242,193,78,.75), 0 0 40px 18px rgba(242,193,78,.6); border-color: var(--gold); }
+  }
+
+  .equation {
+    margin-top: 3vh; font-size: clamp(34px, 5.6vw, 64px); font-weight: 800;
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .3em;
+  }
+  .eq-red { color: var(--red-dark); }
+  .eq-blue { color: var(--blue-dark); }
+  .box {
+    display: inline-block; min-width: 1.4em; text-align: center;
+    border: 5px solid var(--blue-dark); border-radius: 14px; padding: 0 .15em; background: #fff;
+  }
+
+  .message { min-height: 1.4em; margin-top: 2vh; font-size: clamp(36px, 6vw, 68px); font-weight: 800; color: var(--green); }
+  .big-btn {
+    font: inherit; font-size: clamp(32px, 5vw, 54px); font-weight: 800;
+    padding: .35em 1.2em; border-radius: 24px; border: none; cursor: pointer;
+    background: var(--green); color: #fff; box-shadow: 0 8px 0 #377150;
+    margin-top: 1vh;
+  }
+  .big-btn:active { transform: translateY(6px); box-shadow: 0 2px 0 #377150; }
+  .hidden { visibility: hidden; }
+
+  #end h1 { font-size: clamp(44px, 7vw, 80px); margin: 6vh 0 3vh; }
+  #stamps { display: flex; flex-wrap: wrap; justify-content: center; gap: 3vw; margin-bottom: 5vh; min-height: 180px; }
+  .stamp { width: clamp(120px, 15vw, 190px); animation: stampIn .35s ease-out both; }
+  @keyframes stampIn { from { transform: scale(1.8) rotate(-20deg); opacity: 0; } to { transform: scale(1) rotate(-8deg); opacity: 1; } }
+</style>
+</head>
+<body>
+
+<button id="soundBtn" type="button" aria-label="소리 끄기">
+  <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 12h6l8-6v20l-8-6H4z" fill="currentColor"/>
+    <g class="wave"><path d="M22 11a7 7 0 0 1 0 10"/><path d="M25.5 7.5a12 12 0 0 1 0 17"/></g>
+    <g class="cross"><path d="M22 12l8 8M30 12l-8 8"/></g>
+  </svg>
+  <span id="soundLabel">소리 켬</span>
+</button>
+
+<section id="game" class="screen show">
+  <div class="progress"><span id="qNum">1</span>번째 문제 <span class="dots" id="dots"></span></div>
+  <div id="frame"></div>
+  <div class="equation">
+    <span class="eq-red">빨간 공 <span id="redN">3</span>개</span>
+    <span>+</span>
+    <span class="eq-blue">파란 공 <span class="box" id="blueN">?</span>개</span>
+    <span>= 10</span>
+  </div>
+  <div class="message hidden" id="msg">10이 되었어요!</div>
+  <button class="big-btn hidden" id="nextBtn" type="button">다음 문제</button>
+</section>
+
+<section id="end" class="screen">
+  <h1>모두 잘했어요!</h1>
+  <div id="stamps"></div>
+  <button class="big-btn" id="againBtn" type="button">다시 하기</button>
+</section>
+
+<script>
+const TOTAL = 5;
+let problems = [], idx = 0, red = 0, blue = [], done = false, solved = 0;
+let soundOn = true, ctx = null;
+
+const $ = id => document.getElementById(id);
+
+/* ---------- 소리 ---------- */
+function audio() {
+  if (!soundOn) return null;
+  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+function tone(freq, start, dur, type = 'sine', vol = 0.3, endFreq) {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime + start;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t);
+  if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(a.destination);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+const sndIn  = () => tone(900, 0, 0.09, 'sine', 0.35, 500);
+const sndOut = () => tone(420, 0, 0.1, 'sine', 0.25, 260);
+function sndDing() {   // 딩-동-댕
+  tone(659, 0,    0.55, 'triangle', 0.35);
+  tone(523, 0.32, 0.55, 'triangle', 0.35);
+  tone(784, 0.64, 0.9,  'triangle', 0.35);
+}
+const sndStamp = () => { tone(160, 0, 0.18, 'sine', 0.5, 60); tone(1200, 0, 0.04, 'square', 0.05); };
+
+$('soundBtn').onclick = () => {
+  soundOn = !soundOn;
+  $('soundBtn').classList.toggle('off', !soundOn);
+  $('soundLabel').textContent = soundOn ? '소리 켬' : '소리 끔';
+  $('soundBtn').setAttribute('aria-label', soundOn ? '소리 끄기' : '소리 켜기');
+};
+
+/* ---------- 문제 ---------- */
+function makeProblems() {
+  const nums = [1,2,3,4,5,6,7,8,9];
+  for (let i = nums.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1)); [nums[i], nums[j]] = [nums[j], nums[i]];
+  }
+  return nums.slice(0, TOTAL);
+}
+
+function startGame() {
+  problems = makeProblems(); idx = 0; solved = 0;
+  $('end').classList.remove('show'); $('game').classList.add('show');
+  loadProblem();
+}
+
+function loadProblem() {
+  red = problems[idx]; blue = new Array(10).fill(false); done = false;
+  $('qNum').textContent = idx + 1;
+  $('redN').textContent = red;
+  $('dots').innerHTML = Array.from({length: TOTAL}, (_, i) =>
+    `<span class="${i < idx ? 'done' : i === idx ? 'now' : ''}"></span>`).join('');
+  $('msg').classList.add('hidden'); $('nextBtn').classList.add('hidden');
+  $('frame').classList.remove('shine');
+  const f = $('frame'); f.innerHTML = '';
+  for (let i = 0; i < 10; i++) {
+    const c = document.createElement('div');
+    c.className = 'cell';
+    if (i < red) c.innerHTML = '<div class="ball red"></div>';
+    else { c.classList.add('empty'); c.onclick = () => toggle(i, c); }
+    f.appendChild(c);
+  }
+  updateEq();
+}
+
+function toggle(i, cell) {
+  if (done) return;
+  blue[i] = !blue[i];
+  if (blue[i]) { cell.innerHTML = '<div class="ball blue"></div>'; sndIn(); }
+  else { cell.innerHTML = ''; sndOut(); }
+  updateEq();
+  if (red + count() === 10) finish();
+}
+const count = () => blue.filter(Boolean).length;
+function updateEq() { const n = count(); $('blueN').textContent = n === 0 ? '?' : n; }
+
+function finish() {
+  done = true; solved++;
+  document.querySelectorAll('.cell.empty').forEach(c => c.classList.remove('empty'));
+  const f = $('frame'); void f.offsetWidth; f.classList.add('shine');
+  setTimeout(sndDing, 150);
+  $('msg').classList.remove('hidden');
+  $('nextBtn').textContent = idx + 1 < TOTAL ? '다음 문제' : '끝내기';
+  $('nextBtn').classList.remove('hidden');
+}
+
+$('nextBtn').onclick = () => {
+  idx++;
+  if (idx < TOTAL) loadProblem(); else showEnd();
+};
+
+/* ---------- 끝 화면 ---------- */
+const STAMP = `<svg class="stamp" viewBox="0 0 120 120">
+  <circle cx="60" cy="60" r="54" fill="none" stroke="#c8453f" stroke-width="7"/>
+  <circle cx="60" cy="60" r="44" fill="none" stroke="#c8453f" stroke-width="3"/>
+  <text x="60" y="54" text-anchor="middle" font-size="22" font-weight="800" fill="#c8453f">참</text>
+  <text x="60" y="82" text-anchor="middle" font-size="22" font-weight="800" fill="#c8453f">잘했어요</text>
+</svg>`;
+
+function showEnd() {
+  $('game').classList.remove('show'); $('end').classList.add('show');
+  const box = $('stamps'); box.innerHTML = '';
+  for (let i = 0; i < solved; i++) {
+    setTimeout(() => { box.insertAdjacentHTML('beforeend', STAMP); sndStamp(); }, 400 + i * 550);
+  }
+}
+$('againBtn').onclick = startGame;
+
+startGame();
+</script>
+</body>
+</html>

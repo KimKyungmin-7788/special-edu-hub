@@ -3,7 +3,7 @@ import { ArrowRight, Check, Copy, ExternalLink, ListChecks, Monitor, RotateCcw, 
 import { Modal } from "@/components/ui/Modal"
 import { StepNav } from "../setup/components/StepView"
 import { cn } from "@/lib/utils"
-import { COURSES, GROW_TIPS, IMAGE_EXAMPLES, NEXT_NOTICE, PLAN_LINK, type Course, type FsStep, type Track } from "./steps"
+import { COURSES, GROW_TIPS, IMAGE_EXAMPLES, NEXT_NOTICE, PLAN_LINK, type Course, type FsStep, type Track, type TrackGoal } from "./steps"
 
 interface NavProps {
   /** 단계 번호(1부터) */
@@ -103,6 +103,49 @@ export function Cover({ track, total, resume, onStart, onReset }: { track: Track
             </li>
           ))}
         </ul>
+      </section>
+    </div>
+  )
+}
+
+/** 표지 다음: 학습 목표와 오늘 처음 만나는 말 */
+export function GoalSlide({ goal, onNext }: { goal: TrackGoal; onNext: () => void }) {
+  return (
+    <div className="flex h-full flex-col gap-8 bg-hero px-6 py-10 lg:flex-row lg:items-center lg:gap-12 lg:px-16">
+      <section aria-labelledby="goal-title" className="flex flex-1 flex-col">
+        <span className="self-start whitespace-nowrap rounded-full bg-card px-3 py-1 text-sm font-semibold text-primary shadow-sm">이 연수의 목표</span>
+        <h1 id="goal-title" className="mt-4 text-3xl font-bold leading-tight tracking-tight break-keep text-hero-foreground lg:text-4xl">
+          {goal.headline}
+        </h1>
+        <p className="mt-4 text-lg leading-relaxed break-keep text-hero-muted">{goal.lead}</p>
+        <ol className="mt-6 flex flex-col gap-2.5">
+          {goal.goals.map((g, i) => (
+            <li key={g} className="flex items-start gap-3 rounded-xl bg-card px-4 py-3 shadow-sm">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{i + 1}</span>
+              <span className="pt-0.5 text-lg font-semibold leading-snug break-keep">{g}</span>
+            </li>
+          ))}
+        </ol>
+        <button
+          type="button"
+          onClick={onNext}
+          className="mt-8 inline-flex h-14 items-center gap-2 self-start whitespace-nowrap rounded-2xl bg-cta px-8 text-lg font-semibold text-cta-foreground shadow-sm transition-all duration-200 hover:shadow-md active:scale-95"
+        >
+          시작하기
+          <ArrowRight aria-hidden className="size-5" />
+        </button>
+      </section>
+
+      <section aria-labelledby="goal-terms" className="flex flex-col lg:w-[480px] lg:shrink-0">
+        <h2 id="goal-terms" className="text-xl font-bold text-hero-foreground">오늘 처음 만나는 말</h2>
+        <dl className="mt-4 flex flex-col gap-2.5">
+          {goal.terms.map((t) => (
+            <div key={t.word} className="rounded-xl bg-card px-4 py-3 shadow-sm">
+              <dt className="font-bold text-primary">{t.word}</dt>
+              <dd className="mt-1 leading-relaxed break-keep text-foreground">{t.meaning}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
     </div>
   )
