@@ -4,9 +4,9 @@ import { ArrowLeft, ArrowRight } from "lucide-react"
 import { Sidebar } from "../setup/components/Sidebar"
 import { SlideFrame } from "../setup/components/SlideFrame"
 import { StepView } from "../setup/components/StepView"
-import { COURSES, PARTS, STEPS, bodyFor, isStepDone } from "./steps"
+import { COURSES, TRACKS, bodyFor, isStepDone, trackSteps } from "./steps"
 import { useFirstStepProgress } from "./useFirstStepProgress"
-import { CompareSlide, CourseSlide, Cover, FinishSlide, GrowSlide, ImageExamples, StartSlide } from "./Slides"
+import { CompareSlide, CourseSlide, Cover, FinishSlide, GrowSlide, ImageExamples, PromptBox, ResultShot, StartSlide } from "./Slides"
 
 /** 화면 순서: 표지 → 시작(유료 요금제 확인) → 1~3부 단계 */
 type Page =
@@ -14,12 +14,6 @@ type Page =
   | { kind: "start"; id: string; label: string }
   | { kind: "step"; id: string; label: string; step: number }
 
-const PAGES: Page[] = [
-  { kind: "cover", id: null, label: "표지" },
-  { kind: "start", id: "start", label: "시작" },
-  ...STEPS.map((s, step): Page => ({ kind: "step", id: s.id, label: s.short, step })),
-]
-const START = 1
 
 /** 노트북 이상 크기에서만 슬라이드·목차로 보여요. 좁은 화면은 위아래로 읽어요. */
 function useWide() {
@@ -35,14 +29,24 @@ function useWide() {
 }
 
 /**
- * 연수 「AI를 나의 수업과 나의 업무로 연결하는 첫걸음」(/training/vibecoding/first-step).
+ * 01 단계 연수 1번째(/training/vibecoding/first-step)·2번째(/training/vibecoding/handoff). track 이 내용을 정한다.
  * '바이브코딩 최소한의 환경구축'(VibeSetup)과 같은 짜임: 왼쪽 목차 + 16:9 한 장. 스크롤 없이 한 화면에 보인다.
  * 지금 화면은 ?step= 으로, 체크·코스·요금제 답·다음에 만들 것은 이 브라우저(localStorage)에 저장한다.
  */
-export function FirstStep() {
+export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
+  const track = TRACKS[trackId]
+  const STEPS = trackSteps(track)
+  const PAGES: Page[] = [
+    { kind: "cover", id: null, label: "표지" },
+    ...(track.askPlan ? [{ kind: "start", id: "start", label: "시작" } as Page] : []),
+    ...STEPS.map((s, step): Page => ({ kind: "step", id: s.id, label: s.short, step })),
+  ]
+  // 표지 다음 첫 화면(요금제 질문이 있으면 그 화면)
+  const START = 1
+  const firstStep = track.askPlan ? 2 : 1
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
-  const p = useFirstStepProgress()
+  const p = useFirstStepProgress(track.storageKey)
   const wide = useWide()
   const [tocOpen, setTocOpen] = useState(() => window.innerWidth >= 1920)
 
@@ -81,12 +85,13 @@ export function FirstStep() {
 
   const prevLabel = page > 0 ? PAGES[page - 1].label : ""
   const isLast = page === PAGES.length - 1
-  const nextLabel = isLast ? "연수 목록" : PAGES[page + 1].label
+  const nextLabel = isLast ? (track.next?.label ?? "연수 목록") : PAGES[page + 1].label
 
   let content
   if (current.kind === "cover") {
     content = (
       <Cover
+        track={track}
         total={STEPS.length}
         resume={fromSaved > START}
         onReset={() => {
@@ -104,7 +109,7 @@ export function FirstStep() {
         plan={p.plan}
         onYes={() => {
           p.setPlan("yes")
-          go(START + 1)
+          go(firstStep)
         }}
         onNo={() => p.setPlan("no")}
       />
@@ -119,7 +124,7 @@ export function FirstStep() {
       onPrev: () => go(page - 1),
       onNext: () => {
         p.mark(step.id)
-        if (isLast) navigate("/training")
+        if (isLast) navigate(track.next?.path ?? "/training")
         else go(page + 1)
       },
     }
@@ -139,7 +144,12 @@ export function FirstStep() {
           nextLabel={nextLabel}
           onPrev={nav.onPrev}
           onNext={nav.onNext}
-          extra={step.imageExamples ? <ImageExamples /> : undefined}
+          extra={
+            step.imageExamples ? <ImageExamples />
+            : step.prompt ? <PromptBox text={step.prompt} />
+            : step.result ? <ResultShot {...step.result} />
+            : undefined
+          }
         />
       )
     } else if (kind === "compare") {
@@ -173,14 +183,14 @@ export function FirstStep() {
     <div className="flex h-[calc(100svh-5.5rem)] min-h-[36rem] overflow-hidden rounded-xl border bg-surface shadow-sm">
       <Sidebar
         unit="부"
-        chapters={PARTS.map((c, ci) => ({
+        chapters={track.parts.map((c, ci) => ({
           chapter: c,
           number: ci + 1,
           // 부 제목을 누르면 그 부의 첫 단계로 가요.
           pageIndex: PAGES.findIndex((x) => x.id === c.steps[0]),
           steps: c.steps.map((sid) => {
             const i = STEPS.findIndex((s) => s.id === sid)
-            return { no: i + 1, short: STEPS[i].short, pageIndex: i + 2, done: done(i) }
+            return { no: i + 1, short: STEPS[i].short, pageIndex: i + firstStep, done: done(i) }
           }),
         }))}
         landingIndex={START}
@@ -198,7 +208,7 @@ export function FirstStep() {
         <SlideFrame
           footer={
             <footer className="flex h-10 shrink-0 items-center gap-4 border-t bg-background px-5 text-sm text-muted-foreground">
-              <span className="min-w-0 flex-1 truncate">AI 첫걸음 · {current.label}</span>
+              <span className="min-w-0 flex-1 truncate">{track.short} · {current.label}</span>
               <div className="flex items-center gap-1.5" aria-hidden>
                 {PAGES.map((x, i) => (
                   <span key={x.label + i} className={"h-1.5 rounded-full transition-all " + (i === page ? "w-5 bg-primary" : "w-1.5 bg-border")} />

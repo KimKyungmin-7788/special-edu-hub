@@ -82,7 +82,8 @@ function App() {
               <Route path="vibecoding">
                 <Route index element={<Navigate to="why" replace />} />
                 <Route path="why" element={<VibeWhy />} />
-                <Route path="first-step" element={<FirstStep />} />
+                <Route path="first-step" element={<FirstStep key="first" trackId="first" />} />
+                <Route path="handoff" element={<FirstStep key="handoff" trackId="handoff" />} />
               </Route>
               {/* 2. 에이전트 코딩의 환경구축 */}
               <Route path="agent">

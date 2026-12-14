@@ -47,11 +47,12 @@ export const training = {
       description: "처음 만나는 AI와 수업 만들기",
       // 2026-11-03 사용자 요청: 열린연수방이란? 말고 모두 공개예정으로 잠금(운영진 포함). basics 는 11월 8일 공개 예정. why는 63에서 비공개 회원 연수로 이전
       pages: [
-        // 2026-12-14 연수 「AI를 나의 수업과 나의 업무로 연결하는 첫걸음」 — 게시판 링크로 여니 누구나 본다
-        { slug: "first-step", label: "AI를 나의 수업과 나의 업무로 연결하는 첫걸음", short: "AI 첫걸음", status: "active", everyone: true, fresh: true, cover: { flow: "준비하기 → 첫 결과물 → 계속 키워 가기", shots: ["/captures/first-step/course-a-fruit.jpg", "/captures/first-step/course-b.jpg", "/captures/first-step/course-c.jpg"] } },
-        { slug: "basics", label: "기초 익히기", status: "soon", release: "11월 8일" },
-        { slug: "methods", label: "다양한 방법 익히기", status: "soon" },
-        { slug: "subjects", label: "교과별 활용", status: "soon" },
+        // 2026-12-14 01 단계를 연수 4개로 다시 짬(기초 익히기·다양한 방법 익히기·교과별 활용은 빼고 새 2~4번째로). 1·2번째는 게시판 링크로 여니 누구나 본다
+        { slug: "first-step", label: "AI를 나의 수업과 나의 업무로 연결하는 첫걸음", short: "AI 첫걸음", status: "active", everyone: true, fresh: true, cover: { flow: "준비하기 → 첫 앱 만들기", shots: ["/captures/first-step/praise.jpg"] } },
+        { slug: "handoff", label: "채팅으로 기획하고 인계 문서로 만들기", short: "기획과 인계 문서", status: "active", everyone: true, fresh: true, cover: { flow: "채팅에서 기획 → 인계 문서 → Claude Code", shots: ["/captures/first-step/course-a-fruit.jpg", "/captures/first-step/course-b.jpg", "/captures/first-step/course-c.jpg"] } },
+        // 3번째는 목록에는 보이고, 공개하면 교사인증 회원만 본다(everyone 없음)
+        { slug: "grill-me", label: "special-grill-me 스킬 설치하기", status: "soon" },
+        { slug: "my-idea", label: "내 아이디어로 만들어 보기", status: "soon" },
       ],
     },
     {

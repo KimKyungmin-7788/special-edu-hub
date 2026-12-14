@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘의 칭찬 카드</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; background: #f4f8f1; color: #23312a; display: flex; flex-direction: column; align-items: center; padding: 32px 16px; }
+  h1 { margin: 0 0 24px; font-size: 40px; }
+  .names { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+  .names button { font-size: 28px; padding: 18px 30px; border-radius: 18px; border: 3px solid #b9d3ae; background: #fff; color: #23312a; cursor: pointer; }
+  .names button.on { background: #2d7438; border-color: #2d7438; color: #fff; }
+  .card { margin-top: 36px; width: min(760px, 100%); min-height: 280px; border-radius: 28px; background: #fff; border: 4px solid #f2c94c; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 32px; text-align: center; }
+  .who { font-size: 44px; font-weight: 700; }
+  .what { font-size: 34px; color: #2d7438; font-weight: 700; }
+  .hint { font-size: 26px; color: #6b6b70; }
+  .again { margin-top: 28px; font-size: 28px; padding: 16px 36px; border-radius: 18px; border: 0; background: #f2c94c; color: #3a2e00; font-weight: 700; cursor: pointer; }
+  .again:disabled { opacity: .4; cursor: default; }
+</style>
+</head>
+<body>
+  <h1>오늘의 칭찬 카드</h1>
+  <div class="names" id="names"></div>
+  <div class="card" id="card"><p class="hint">이름을 눌러 보세요</p></div>
+  <button class="again" id="again" disabled>다른 칭찬</button>
+<script>
+  const students = ["학생1", "학생2", "학생3", "학생4", "학생5"];
+  const praises = ["끝까지 해냈어요", "친구를 도와줬어요", "차례를 잘 기다렸어요", "큰 소리로 인사했어요", "정리를 깨끗하게 했어요", "새로운 것에 도전했어요", "선생님 말씀을 잘 들었어요", "웃는 얼굴로 참여했어요"];
+  const names = document.getElementById("names");
+  const card = document.getElementById("card");
+  const again = document.getElementById("again");
+  let current = null, last = -1;
+  function show() {
+    let i; do { i = Math.floor(Math.random() * praises.length); } while (i === last);
+    last = i;
+    card.innerHTML = '<p class="who">' + current + ', 오늘 정말 잘했어요!</p><p class="what">' + praises[i] + '</p>';
+  }
+  students.forEach((name) => {
+    const b = document.createElement("button");
+    b.textContent = name;
+    b.onclick = () => {
+      current = name;
+      names.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+      again.disabled = false;
+      show();
+    };
+    names.appendChild(b);
+  });
+  again.onclick = show;
+</script>
+</body>
+</html>

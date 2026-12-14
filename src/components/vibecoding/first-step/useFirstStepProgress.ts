@@ -2,8 +2,7 @@ import { useCallback, useEffect, useState } from "react"
 import type { Course } from "./steps"
 
 /** 진행 상황·고른 코스·다음에 만들 것은 이 브라우저에만 저장해요. 서버로 보내지 않아요.
- *  v2: 단계 체크가 할 일 단위로 바뀌어서 저장 이름을 새로 했어요. */
-const KEY = "first-step:v2"
+ *  저장 이름은 연수마다 달라요(1번째 first-step:v2, 2번째 handoff:v1). */
 
 interface Progress {
   /** 할 일 체크(id: "단계.번호")와 읽기 단계를 지나갔는지(id: 단계) */
@@ -18,7 +17,7 @@ interface Progress {
 
 const empty = (): Progress => ({ checks: {}, course: null, plan: null, last: null, next: "" })
 
-function load(): Progress {
+function load(KEY: string): Progress {
   try {
     const raw = localStorage.getItem(KEY)
     if (!raw) return empty()
@@ -28,8 +27,8 @@ function load(): Progress {
   }
 }
 
-export function useFirstStepProgress() {
-  const [progress, setProgress] = useState<Progress>(load)
+export function useFirstStepProgress(KEY: string) {
+  const [progress, setProgress] = useState<Progress>(() => load(KEY))
 
   useEffect(() => {
     try {
@@ -37,7 +36,7 @@ export function useFirstStepProgress() {
     } catch {
       // 저장할 수 없는 환경(비공개 창 등)에서도 화면은 그대로 동작해요.
     }
-  }, [progress])
+  }, [KEY, progress])
 
   const toggle = useCallback((id: string) => {
     setProgress((p) => ({ ...p, checks: { ...p.checks, [id]: !p.checks[id] } }))

@@ -1,5 +1,6 @@
 /**
- * 연수 「AI를 나의 수업과 나의 업무로 연결하는 첫걸음」의 단계 내용.
+ * 01 단계 연수 1번째 「AI를 나의 수업과 나의 업무로 연결하는 첫걸음」과
+ * 2번째 「채팅으로 기획하고 인계 문서로 만들기」의 단계 내용. 두 연수가 단계를 나눠 쓴다(TRACKS).
  * 화면 짜임은 '바이브코딩 최소한의 환경구축' 연수와 같다(왼쪽 목차 + 16:9 한 장, 따라 하기 단계는 StepView).
  * 문구·링크·그림은 이 파일에서만 고친다. 화면은 FirstStep.tsx 가 그린다.
  */
@@ -10,12 +11,6 @@ export type Course = "A" | "B" | "C"
 
 export const TITLE = "AI를 나의 수업과 나의 업무로 연결하는 첫걸음"
 
-/** 부(목차 묶음). 환경구축 연수의 장(Chapter)과 같은 모양 */
-export const PARTS: Chapter[] = [
-  { id: "p1", short: "준비하기", title: "준비하기", lead: "", steps: [] },
-  { id: "p2", short: "첫 결과물 만들기", title: "첫 결과물 만들기", lead: "", steps: [] },
-  { id: "p3", short: "계속 키워 가기", title: "계속 키워 가기", lead: "", steps: [] },
-]
 
 /** 두 칸 비교 화면(폴더 vs 채팅 등) */
 export interface Compare {
@@ -34,7 +29,6 @@ export interface GrowTip {
 
 export interface FsStep {
   id: string
-  part: string
   /** 목차에 보이는 짧은 이름 */
   short: string
   title: string
@@ -50,6 +44,10 @@ export interface FsStep {
   helpWhere?: string
   /** 2-2 그림 예시를 왼쪽 칸에 보여 줘요 */
   imageExamples?: boolean
+  /** 왼쪽 칸에 크게 보여 줄 복사용 프롬프트 */
+  prompt?: string
+  /** 왼쪽 칸에 '이렇게 열리면 성공' 그림 */
+  result?: { src: string; caption: string }
 }
 
 /** 완성 앱 예시. 그림은 public/captures/first-step/, 앱은 public/examples/first-step/ */
@@ -126,13 +124,22 @@ const CODE_TAB: StepGuide = {
   markScale: 0.55,
 }
 
+/** 1번째 연수에서 복사해 보내는 첫 프롬프트. 한 파일로 끝나서 폴더에서 바로 확인할 수 있다 */
+const PRAISE_PROMPT = `특수학급 수업에서 쓸 '오늘의 칭찬 카드' 웹페이지를 index.html 파일 하나로 만들어 줘.
+- 화면 위에 학생 이름 버튼 5개(학생1~학생5)를 놓아 줘.
+- 이름을 누르면 가운데에 큰 칭찬 카드가 떠: "○○, 오늘 정말 잘했어요!"와 칭찬 문장 하나.
+- 칭찬 문장은 "끝까지 해냈어요", "친구를 도와줬어요" 같은 것 8개 중에서 무작위로 골라 줘.
+- [다른 칭찬] 버튼을 누르면 문장이 바뀌어.
+- 글씨와 버튼은 아주 크게, 색은 밝고 차분하게. 이모지는 쓰지 마.
+- 인터넷 없이 열리도록 다른 파일이나 외부 주소는 쓰지 마.
+다 만들면 파일이 어느 폴더에 생겼는지 알려 줘.`
+
 const WEB = "Claude 웹 채팅(claude.ai)"
 
 export const STEPS: FsStep[] = [
   // 1부 준비하기
   {
     id: "download",
-    part: "p1",
     short: "Claude 앱 받기",
     title: "Claude 데스크톱 앱을 받아요",
     logo: "claude",
@@ -165,7 +172,6 @@ export const STEPS: FsStep[] = [
   },
   {
     id: "install",
-    part: "p1",
     short: "설치하고 로그인",
     title: "설치하고 로그인해요",
     logo: "claude",
@@ -200,7 +206,6 @@ export const STEPS: FsStep[] = [
   },
   {
     id: "git",
-    part: "p1",
     short: "Git 설치",
     title: "Git을 설치해요",
     helpWhere: "Claude 앱 채팅",
@@ -239,7 +244,6 @@ export const STEPS: FsStep[] = [
   },
   {
     id: "restart",
-    part: "p1",
     short: "앱 껐다 켜기",
     title: "Claude 앱을 완전히 껐다가 다시 켜요",
     logo: "claude",
@@ -269,7 +273,6 @@ export const STEPS: FsStep[] = [
   },
   {
     id: "ready",
-    part: "p1",
     short: "준비 끝 확인",
     title: "Code 탭이 열리는지 확인해요",
     logo: "claude",
@@ -300,7 +303,6 @@ export const STEPS: FsStep[] = [
   // 2부 첫 결과물 만들기
   {
     id: "why-folder",
-    part: "p2",
     kind: "compare",
     short: "채팅과 Claude Code",
     title: "채팅에서 정하고, Claude Code에서 만들어요",
@@ -323,7 +325,6 @@ export const STEPS: FsStep[] = [
   },
   {
     id: "what-to-make",
-    part: "p2",
     kind: "compare",
     short: "만들 수 있는 것",
     title: "오늘 만들 수 있는 것",
@@ -349,14 +350,12 @@ export const STEPS: FsStep[] = [
   },
   {
     id: "course",
-    part: "p2",
     kind: "course",
     short: "코스 고르기",
     title: "오늘 만들어 볼 것을 하나 골라요",
   },
   {
     id: "chat",
-    part: "p2",
     short: "새 채팅 열기",
     title: "Claude 앱에서 새 채팅을 열어요",
     logo: "claude",
@@ -381,7 +380,6 @@ export const STEPS: FsStep[] = [
   },
   {
     id: "request",
-    part: "p2",
     short: "요청과 그림 보내기",
     title: "만들고 싶은 것과 완성 화면 그림을 보내요",
     logo: "claude",
@@ -407,7 +405,6 @@ export const STEPS: FsStep[] = [
   },
   {
     id: "answer",
-    part: "p2",
     short: "질문에 답하기",
     title: "Claude의 질문에 하나씩 답해요",
     logo: "claude",
@@ -426,7 +423,6 @@ export const STEPS: FsStep[] = [
   },
   {
     id: "handoff",
-    part: "p2",
     short: "인계 문서 받기",
     title: "인계 문서와 첫 프롬프트를 받아요",
     logo: "claude",
@@ -448,12 +444,11 @@ export const STEPS: FsStep[] = [
   },
   {
     id: "session",
-    part: "p2",
     short: "Code 탭 새 세션",
     title: "Code 탭에서 새 세션을 열어요",
     logo: "claude",
     body: {
-      lead: ["이제부터는 채팅이 아니라 내 폴더에서 만들어요."],
+      lead: ["Code 탭에서는 내 컴퓨터의 폴더를 열고, 그 안에 직접 만들어요."],
       links: [],
       guide: [
         { ...CODE_TAB, caption: "① 왼쪽 위 </> 누르기" },
@@ -482,7 +477,6 @@ export const STEPS: FsStep[] = [
   },
   {
     id: "folder",
-    part: "p2",
     short: "폴더 만들어 연결",
     title: "새 폴더를 만들어 연결해요",
     logo: "claude",
@@ -520,7 +514,6 @@ export const STEPS: FsStep[] = [
   },
   {
     id: "put-doc",
-    part: "p2",
     short: "인계 문서 넣기",
     title: "그 폴더에 인계 문서를 넣어요",
     body: {
@@ -549,7 +542,6 @@ export const STEPS: FsStep[] = [
   },
   {
     id: "first-prompt",
-    part: "p2",
     short: "첫 프롬프트 보내기",
     title: "첫 프롬프트를 붙여 넣고 보내요",
     logo: "claude",
@@ -577,7 +569,6 @@ export const STEPS: FsStep[] = [
   },
   {
     id: "preview",
-    part: "p2",
     short: "직접 눌러 보기",
     title: "결과 화면을 직접 눌러 봐요",
     logo: "claude",
@@ -596,7 +587,6 @@ export const STEPS: FsStep[] = [
   },
   {
     id: "fix",
-    part: "p2",
     short: "말로 고치기",
     title: "마음에 안 드는 곳 하나를 말로 고쳐요",
     logo: "claude",
@@ -611,17 +601,67 @@ export const STEPS: FsStep[] = [
     },
   },
 
-  // 3부 계속 키워 가기
+  // 1번째 연수: 프롬프트 하나로 첫 앱
+  {
+    id: "make",
+    short: "프롬프트로 만들기",
+    title: "프롬프트를 복사해 붙여 넣고 보내요",
+    logo: "claude",
+    prompt: PRAISE_PROMPT,
+    body: {
+      lead: [
+        "아래 프롬프트를 복사해 Code 탭 입력창에 붙여 넣고 보내요. 학생 이름은 나중에 바꿔도 돼요.",
+        "Claude가 파일을 만들어도 되는지 물으면 [허용]을 눌러요. 다 만들면 Claude가 알려 줘요.",
+      ],
+      links: [],
+      checks: [
+        { id: "make.1", label: "프롬프트를 보냈어요" },
+        { id: "make.2", label: "다 만들었다는 답을 받았어요" },
+      ],
+      help: [
+        {
+          situation: "허용해도 되는지 모르겠어요",
+          prompt: "방금 허용해 달라고 한 일이 무엇인지, 내 컴퓨터에 어떤 영향이 있는지 쉬운 말로 설명해 줘.",
+        },
+        { situation: "폴더가 아닌 곳에 만들었대요", prompt: "방금 만든 파일을 지금 연 폴더 안에 index.html 로 다시 만들어 줘." },
+      ],
+    },
+  },
+  {
+    id: "files",
+    short: "폴더에서 확인",
+    title: "폴더에서 만든 파일을 열어 봐요",
+    result: { src: "/captures/first-step/praise.jpg", caption: "이렇게 열리면 성공이에요. 모양은 조금 달라도 괜찮아요." },
+    body: {
+      lead: [
+        "앞에서 만든 폴더를 파일 탐색기로 열면 index.html 파일이 생겨 있어요. 이 파일이 방금 만든 앱이에요.",
+        "두 번 누르면 인터넷 창으로 열려요. 이름을 눌러 칭찬 카드가 뜨는지 확인해요.",
+      ],
+      links: [],
+      flow: [
+        { text: "파일 탐색기 → [내 PC] → [로컬 디스크 (C:)] → 내가 만든 폴더" },
+        { text: "index.html 을 두 번 눌러 열어요", note: "다음에 고칠 때도 같은 폴더를 Code 탭에서 열면 이어서 고쳐요." },
+      ],
+      checks: [
+        { id: "files.1", label: "폴더에서 index.html 을 찾았어요" },
+        { id: "files.2", label: "두 번 눌러 열고 이름을 눌러 봤어요" },
+      ],
+      help: [
+        { situation: "파일이 안 보여요", prompt: "방금 만든 파일이 어느 폴더에 있는지 전체 경로로 알려 줘." },
+        { situation: "열었는데 화면이 하얘요", prompt: "index.html 을 열었는데 화면이 하얗게 나와. 원인을 찾아서 고쳐 줘." },
+      ],
+    },
+  },
+
+  // 계속 키워 가기
   {
     id: "grow",
-    part: "p3",
     kind: "grow",
     short: "이어서 고칠 때",
     title: "다음에 이어서 고칠 때",
   },
   {
     id: "finish",
-    part: "p3",
     kind: "finish",
     short: "다음에 만들 것",
     title: "다음에 만들어 보고 싶은 것을 적어 둬요",
@@ -636,8 +676,73 @@ export const GROW_TIPS: GrowTip[] = [
   { title: "새 기능도 그림과 함께 줘요", text: "원하는 화면 그림을 함께 주면 더 정확하게 만들어요." },
 ]
 
-// 부마다 단계 id 채우기
-for (const p of PARTS) p.steps = STEPS.filter((s) => s.part === p.id).map((s) => s.id)
+/** 표지 오른쪽 '연수가 끝나면 이런 앱이 생겨요'에 보이는 앱 */
+export interface ShowcaseApp {
+  tag: string
+  title: string
+  image: string
+  demo: string
+  credit?: string
+}
+
+/** 한 연수: 표지·부(목차 묶음)·저장 이름. 부의 steps 는 STEPS 의 id 를 순서대로 */
+export interface Track {
+  slug: string
+  title: string
+  /** 꼬리줄·좁은 머리줄에 쓰는 짧은 이름 */
+  short: string
+  subtitle: string
+  storageKey: string
+  /** 표지 다음에 유료 요금제를 묻는지 */
+  askPlan: boolean
+  showcase: ShowcaseApp[]
+  parts: Chapter[]
+  /** 마지막 화면의 [다음] — 없으면 연수 목록 */
+  next?: { label: string; path: string }
+}
+
+const part = (id: string, title: string, steps: string[]): Chapter => ({ id, short: title, title, lead: "", steps })
+
+export const PRAISE_APP: ShowcaseApp = {
+  tag: "첫 앱",
+  title: "오늘의 칭찬 카드",
+  image: "/captures/first-step/praise.jpg",
+  demo: "/examples/first-step/praise/index.html",
+}
+
+export const TRACKS: Record<"first" | "handoff", Track> = {
+  first: {
+    slug: "first-step",
+    title: TITLE,
+    short: "AI 첫걸음",
+    subtitle: "Claude 앱을 설치하고, 프롬프트 하나로 첫 앱을 만들어 봐요",
+    storageKey: "first-step:v2",
+    askPlan: true,
+    showcase: [PRAISE_APP],
+    parts: [
+      part("p1", "준비하기", ["download", "install", "git", "restart", "ready"]),
+      part("p2", "첫 앱 만들기", ["session", "folder", "make", "files"]),
+    ],
+    next: { label: "2번째 연수", path: "/training/vibecoding/handoff" },
+  },
+  handoff: {
+    slug: "handoff",
+    title: "채팅으로 기획하고 인계 문서로 만들기",
+    short: "기획과 인계 문서",
+    subtitle: "채팅에서 그림과 함께 기획하고, 인계 문서로 Claude Code에서 만들어요",
+    storageKey: "handoff:v1",
+    askPlan: false,
+    showcase: COURSES,
+    parts: [
+      part("p1", "채팅에서 기획하기", ["why-folder", "what-to-make", "course", "chat", "request", "answer", "handoff"]),
+      part("p2", "Claude Code로 만들기", ["session", "folder", "put-doc", "first-prompt", "preview", "fix"]),
+      part("p3", "계속 키워 가기", ["grow", "finish"]),
+    ],
+  },
+}
+
+/** 연수의 단계를 목차 순서대로 */
+export const trackSteps = (t: Track): FsStep[] => t.parts.flatMap((p) => p.steps.map((id) => STEPS.find((s) => s.id === id)!))
 
 /** 코스에 맞춘 내용. 2-2(request)는 고른 코스의 첫 요청문을 복사 문장으로 넣는다 */
 export function bodyFor(step: FsStep, course: Course | null): StepBody | undefined {

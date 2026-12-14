@@ -3,7 +3,7 @@ import { ArrowRight, Check, Copy, ExternalLink, ListChecks, Monitor, RotateCcw, 
 import { Modal } from "@/components/ui/Modal"
 import { StepNav } from "../setup/components/StepView"
 import { cn } from "@/lib/utils"
-import { COURSES, GROW_TIPS, IMAGE_EXAMPLES, NEXT_NOTICE, PLAN_LINK, TITLE, type Course, type FsStep } from "./steps"
+import { COURSES, GROW_TIPS, IMAGE_EXAMPLES, NEXT_NOTICE, PLAN_LINK, type Course, type FsStep, type Track } from "./steps"
 
 interface NavProps {
   /** 단계 번호(1부터) */
@@ -33,12 +33,12 @@ function Shell({ nav, title, allDone = false, children }: { nav: NavProps; title
 }
 
 /** 맨 앞 표지 */
-export function Cover({ total, resume, onStart, onReset }: { total: number; resume: boolean; onStart: () => void; onReset: () => void }) {
+export function Cover({ track, total, resume, onStart, onReset }: { track: Track; total: number; resume: boolean; onStart: () => void; onReset: () => void }) {
   return (
     <div className="flex h-full flex-col bg-hero lg:flex-row">
       <div className="flex flex-1 flex-col justify-center px-6 py-10 lg:pl-20 lg:pr-10">
-        <h1 className="max-w-[12em] text-4xl font-bold leading-tight tracking-tight break-keep text-hero-foreground lg:text-6xl">{TITLE}</h1>
-        <p className="mt-6 text-xl font-semibold text-hero-accent lg:text-2xl">Claude 앱으로 내 수업 자료를 직접 만들어 봐요</p>
+        <h1 className="max-w-[12em] text-4xl font-bold leading-tight tracking-tight break-keep text-hero-foreground lg:text-6xl">{track.title}</h1>
+        <p className="mt-6 text-xl font-semibold text-hero-accent lg:text-2xl">{track.subtitle}</p>
 
         <ul className="mt-8 flex flex-wrap gap-2.5 text-sm font-semibold text-brand-muted-foreground">
           <li className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-card px-4 py-2 shadow-sm">
@@ -51,7 +51,7 @@ export function Cover({ total, resume, onStart, onReset }: { total: number; resu
           </li>
           <li className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-card px-4 py-2 shadow-sm">
             <ListChecks aria-hidden className="size-4 text-primary" />
-            3부 {total}단계
+            {track.parts.length}부 {total}단계
           </li>
         </ul>
 
@@ -82,8 +82,8 @@ export function Cover({ total, resume, onStart, onReset }: { total: number; resu
           연수가 끝나면 이런 앱이 <span className="text-primary">하나</span> 생겨요
         </h2>
         <ul className="mt-5 flex flex-col gap-3">
-          {COURSES.map((c) => (
-            <li key={c.id} className="flex items-center gap-4 rounded-2xl bg-card p-3 shadow-sm">
+          {track.showcase.map((c) => (
+            <li key={c.title} className="flex items-center gap-4 rounded-2xl bg-card p-3 shadow-sm">
               <img src={c.image} alt="" className="hidden aspect-[16/10] w-36 shrink-0 rounded-lg sm:block object-cover object-top ring-1 ring-border" />
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold text-hero-accent">{c.tag}</span>
@@ -308,6 +308,45 @@ export function ImageExamples() {
         {open && <img src={open} alt="" className="max-h-[85svh] w-full object-contain" />}
       </Modal>
     </>
+  )
+}
+
+/** 복사해서 보내는 긴 프롬프트를 왼쪽 칸에 그대로 보여 줘요 */
+export function PromptBox({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false)
+  return (
+    <div className="rounded-xl bg-brand-soft p-4 ring-1 ring-brand-line">
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <span className="text-sm font-bold text-brand-muted-foreground">보낼 프롬프트</span>
+        <button
+          type="button"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(text)
+              setCopied(true)
+              setTimeout(() => setCopied(false), 1600)
+            } catch {
+              setCopied(false)
+            }
+          }}
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90"
+        >
+          {copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
+          <span aria-live="polite">{copied ? "복사했어요" : "프롬프트 복사"}</span>
+        </button>
+      </div>
+      <p className="whitespace-pre-line rounded-lg bg-card px-4 py-3 text-[15px] leading-relaxed break-keep ring-1 ring-border">{text}</p>
+    </div>
+  )
+}
+
+/** 이렇게 되면 성공: 완성 화면 한 장 */
+export function ResultShot({ src, caption }: { src: string; caption: string }) {
+  return (
+    <figure className="flex min-h-0 flex-col">
+      <figcaption className="mb-2 text-sm font-bold text-brand-muted-foreground">{caption}</figcaption>
+      <img src={src} alt="" className="max-h-[22rem] w-full rounded-xl border object-contain object-top" />
+    </figure>
   )
 }
 
