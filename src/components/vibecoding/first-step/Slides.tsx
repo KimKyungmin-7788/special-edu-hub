@@ -35,7 +35,7 @@ function Shell({ nav, title, allDone = false, children }: { nav: NavProps; title
 }
 
 /** 맨 앞 표지 */
-export function Cover({ track, total, resume, onStart, onReset }: { track: Track; total: number; resume: boolean; onStart: () => void; onReset: () => void }) {
+export function Cover({ track, total, resume, onStart, onReset, engage }: { track: Track; total: number; resume: boolean; onStart: () => void; onReset: () => void; engage?: ReactNode }) {
   return (
     <div className="flex h-full flex-col bg-hero lg:flex-row">
       <div className="flex flex-1 flex-col justify-center px-6 py-10 lg:pl-20 lg:pr-10">
@@ -66,6 +66,7 @@ export function Cover({ track, total, resume, onStart, onReset }: { track: Track
             {resume ? "이어서 하기" : "시작하기"}
             <ArrowRight aria-hidden className="size-5" />
           </button>
+          {engage}
           {resume && (
             <button
               type="button"

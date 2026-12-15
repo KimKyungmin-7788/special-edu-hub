@@ -8,6 +8,8 @@ import { COURSES, TRACKS, bodyFor, isStepDone, trackSteps } from "./steps"
 import { useFirstStepProgress } from "./useFirstStepProgress"
 import { TalkButton, TalkDrawer } from "@/components/training/TalkDrawer"
 import { useTrainingTalks } from "@/lib/trainingTalks"
+import { TrainingEngage } from "@/components/training/TrainingEngage"
+import { incrementTrainingView } from "@/lib/trainingStats"
 import { CompareSlide, CourseSlide, Cover, FinishSlide, GoalSlide, GrowSlide, ImageExamples, LocalSlide, NextSlide, PromptBox, ResultShot, StartSlide } from "./Slides"
 
 /** 화면 순서: 표지 → 들어가며(목표·로컬 개발) → 시작(유료 요금제 확인) → 1~3부 단계 */
@@ -64,6 +66,10 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
 
   // 질문·후기 창(91). 알림으로 오면 ?talk=<글 id> 로 바로 열어요
   const talkTrack = `vibecoding/${track.slug}`
+  // 연수를 열면 조회수 +1(같은 브라우저 하루 1회, 95)
+  useEffect(() => {
+    void incrementTrainingView(talkTrack)
+  }, [talkTrack])
   const { talks, reload: reloadTalks } = useTrainingTalks(talkTrack)
   const talkFocus = params.get("talk")
   const [talkOpen, setTalkOpen] = useState(!!talkFocus)
@@ -122,6 +128,7 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
         track={track}
         total={STEPS.length}
         resume={fromSaved > START}
+        engage={<TrainingEngage track={talkTrack} title={track.title} />}
         onReset={() => {
           if (window.confirm("체크한 단계와 고른 코스, 적은 내용을 모두 지우고 처음부터 다시 할까요?")) p.reset()
         }}
