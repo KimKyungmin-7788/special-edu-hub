@@ -10,6 +10,9 @@ import { UpdateAppCard } from "@/components/updates/UpdateAppCard"
 export function UpdateEntry({ update: u, onLink }: { update: SiteUpdate; onLink?: () => void }) {
   return (
     <div className="break-keep">
+      {u.imageUrl && (
+        <img src={u.imageUrl} alt="" className="mb-3 max-h-[45svh] w-full rounded-xl border border-border bg-surface object-contain" />
+      )}
       <span
         className={cn(
           "inline-block rounded-full px-2 py-0.5 text-xs font-medium",

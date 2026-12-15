@@ -1,10 +1,11 @@
-import { useEffect, useState, type FormEvent } from "react"
+import { useEffect, useMemo, useState, type FormEvent } from "react"
 import { UPDATE_KIND_LABEL, type UpdateKind } from "@/config/updates"
 import {
   createUpdate,
   deleteUpdate,
   listUpdates,
   updateUpdate,
+  uploadUpdateImage,
   type SiteUpdate,
   type SiteUpdateInput,
 } from "@/lib/siteUpdates"
@@ -20,7 +21,7 @@ import { getApp, removePreview, uploadPreview } from "@/lib/apps"
  */
 
 const KINDS = Object.keys(UPDATE_KIND_LABEL) as UpdateKind[]
-const EMPTY: SiteUpdateInput = { kind: "new", title: "", body: "", linkLabel: "", linkTo: "", mediaUrl: null, appId: null }
+const EMPTY: SiteUpdateInput = { kind: "new", title: "", body: "", linkLabel: "", linkTo: "", mediaUrl: null, imageUrl: null, appId: null }
 
 export function AdminUpdateManager() {
   const [items, setItems] = useState<SiteUpdate[]>([])
@@ -28,6 +29,12 @@ export function AdminUpdateManager() {
   const [editingId, setEditingId] = useState<string | null>(null)
   // 보여 줄 영상(55): 새로 고른 파일 · 이미 올린 주소 · 없음. 저장할 때 올린다(app-previews 본인 폴더)
   const [media, setMedia] = useState<File | string | null>(null)
+  // 보여 줄 그림(93): 새로 고른 파일 · 이미 올린 주소 · 없음. 영상과 같이 저장할 때 올린다
+  const [image, setImage] = useState<File | string | null>(null)
+  const imageSrc = useMemo(() => (image instanceof File ? URL.createObjectURL(image) : image), [image])
+  useEffect(() => () => {
+    if (imageSrc?.startsWith("blob:")) URL.revokeObjectURL(imageSrc)
+  }, [imageSrc])
   const [notify, setNotify] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -44,8 +51,9 @@ export function AdminUpdateManager() {
 
   function startEdit(u: SiteUpdate) {
     setEditingId(u.id)
-    setForm({ kind: u.kind, title: u.title, body: u.body, linkLabel: u.linkLabel ?? "", linkTo: u.linkTo ?? "", mediaUrl: u.mediaUrl, appId: u.appId })
+    setForm({ kind: u.kind, title: u.title, body: u.body, linkLabel: u.linkLabel ?? "", linkTo: u.linkTo ?? "", mediaUrl: u.mediaUrl, imageUrl: u.imageUrl, appId: u.appId })
     setMedia(u.mediaUrl)
+    setImage(u.imageUrl)
     setDone(null)
     setError(null)
     window.scrollTo({ top: 0, behavior: "smooth" })
@@ -55,6 +63,7 @@ export function AdminUpdateManager() {
     setEditingId(null)
     setForm(EMPTY)
     setMedia(null)
+    setImage(null)
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -79,8 +88,10 @@ export function AdminUpdateManager() {
     setDone(null)
     try {
       const oldMedia = form.mediaUrl
+      const oldImage = form.imageUrl
       const mediaUrl = media instanceof File ? await uploadPreview(media) : media
-      const input = { ...form, mediaUrl, appId }
+      const imageUrl = image instanceof File ? await uploadUpdateImage(image) : image
+      const input = { ...form, mediaUrl, imageUrl, appId }
       if (editingId) {
         await updateUpdate(editingId, input)
         setDone("고쳤어요.")
@@ -95,6 +106,7 @@ export function AdminUpdateManager() {
       }
       // 바꾸거나 뺀 이전 영상 정리(남의 폴더 파일이면 RLS 가 막아 그대로 남는다)
       if (oldMedia && oldMedia !== mediaUrl) removePreview(oldMedia).catch(() => {})
+      if (oldImage && oldImage !== imageUrl) removePreview(oldImage).catch(() => {})
       reset()
       reload()
     } catch (err) {
@@ -109,6 +121,7 @@ export function AdminUpdateManager() {
     try {
       await deleteUpdate(u.id)
       if (u.mediaUrl) removePreview(u.mediaUrl).catch(() => {})
+      if (u.imageUrl) removePreview(u.imageUrl).catch(() => {})
       if (editingId === u.id) reset()
       reload()
     } catch (err) {
@@ -197,6 +210,37 @@ export function AdminUpdateManager() {
             placeholder="https://special-edu-hub.vercel.app/app/…"
           />
         </label>
+        <div className="space-y-1.5">
+          <span className="text-sm font-medium">보여 줄 그림 (선택, 5MB 이하)</span>
+          <p className="text-xs text-muted-foreground">소식 맨 위에 크게 나와요. PNG·JPG·WEBP·GIF.</p>
+          {imageSrc ? (
+            <div className="flex items-start gap-3">
+              <img src={imageSrc} alt="" className="max-h-48 max-w-xs rounded-lg border border-border object-contain" />
+              <button
+                type="button"
+                onClick={() => setImage(null)}
+                disabled={saving}
+                className="whitespace-nowrap rounded-md border border-border px-3 py-1.5 text-sm hover:bg-accent"
+              >
+                그림 빼기
+              </button>
+            </div>
+          ) : (
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              disabled={saving}
+              onChange={(e) => {
+                const f = e.target.files?.[0]
+                if (!f) return
+                if (f.size > 5 * 1024 * 1024) setError("그림은 5MB 이하만 올릴 수 있어요.")
+                else setImage(f)
+                e.target.value = ""
+              }}
+              className="block text-sm file:mr-3 file:rounded-md file:border file:border-border file:bg-background file:px-3 file:py-1.5 file:text-sm"
+            />
+          )}
+        </div>
         <div className="space-y-1.5">
           <span className="text-sm font-medium">보여 줄 영상 (선택)</span>
           <p className="text-xs text-muted-foreground">

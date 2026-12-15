@@ -15,6 +15,8 @@ export type SiteUpdate = {
   linkTo: string | null
   /** 소식 아래 보여 줄 짧은 영상(55). 없으면 null */
   mediaUrl: string | null
+  /** 소식 맨 위에 보여 줄 그림(93). 없으면 null */
+  imageUrl: string | null
   /** 소식 아래 통째로 보여 줄 자료 카드(57). 없으면 null */
   appId: string | null
   createdAt: string
@@ -27,6 +29,7 @@ export type SiteUpdateInput = {
   linkLabel: string | null
   linkTo: string | null
   mediaUrl: string | null
+  imageUrl: string | null
   appId: string | null
 }
 
@@ -38,11 +41,12 @@ type Row = {
   link_label: string | null
   link_to: string | null
   media_url: string | null
+  image_url: string | null
   app_id: string | null
   created_at: string
 }
 
-const COLUMNS = "id, kind, title, body, link_label, link_to, media_url, app_id, created_at"
+const COLUMNS = "id, kind, title, body, link_label, link_to, media_url, image_url, app_id, created_at"
 
 function mapRow(r: Row): SiteUpdate {
   return {
@@ -53,6 +57,7 @@ function mapRow(r: Row): SiteUpdate {
     linkLabel: r.link_label,
     linkTo: r.link_to,
     mediaUrl: r.media_url,
+    imageUrl: r.image_url,
     appId: r.app_id,
     createdAt: r.created_at,
   }
@@ -66,6 +71,7 @@ function toRow(i: SiteUpdateInput) {
     link_label: i.linkTo?.trim() ? i.linkLabel?.trim() || "자세히 보기" : null,
     link_to: i.linkTo?.trim() || null,
     media_url: i.mediaUrl,
+    image_url: i.imageUrl,
     app_id: i.appId,
   }
 }
@@ -114,4 +120,20 @@ export function markSeen(createdAt: string) {
   } catch {
     // 저장이 막힌 브라우저면 팝업이 다시 뜰 뿐
   }
+}
+
+const IMAGE_TYPES: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" }
+
+/** 소식 그림 올리기(93) — app-previews 버킷의 본인 폴더. 공개 주소를 돌려준다. 지울 때는 removePreview */
+export async function uploadUpdateImage(file: File): Promise<string> {
+  const ext = IMAGE_TYPES[file.type]
+  if (!ext) throw new Error("그림은 PNG·JPG·WEBP·GIF 파일만 올릴 수 있어요.")
+  if (file.size > 5 * 1024 * 1024) throw new Error("그림은 5MB 이하만 올릴 수 있어요.")
+  const { data } = await supabase.auth.getUser()
+  const uid = data.user?.id
+  if (!uid) throw new Error("로그인이 필요합니다.")
+  const path = `${uid}/${crypto.randomUUID()}.${ext}`
+  const { error } = await supabase.storage.from("app-previews").upload(path, file, { cacheControl: "3600", contentType: file.type, upsert: false })
+  if (error) throw error
+  return supabase.storage.from("app-previews").getPublicUrl(path).data.publicUrl
 }
