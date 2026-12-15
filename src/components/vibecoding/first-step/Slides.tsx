@@ -143,6 +143,12 @@ function IntroFrame({ no, title, lead, onPrev, onNext, children }: { no: number;
   )
 }
 
+/** 받침이 있으면 '이란', 없으면 '란' */
+const withIran = (w: string) => {
+  const c = w.charCodeAt(w.length - 1) - 0xac00
+  return c >= 0 && c <= 11171 && c % 28 !== 0 ? "이란" : "란"
+}
+
 /** 들어가며 1: 오늘 할 일(아이콘 카드)과 바이브코딩·로컬 개발의 뜻 */
 export function GoalSlide({ goal, onNext }: { goal: TrackGoal; onNext: () => void }) {
   return (
@@ -163,7 +169,7 @@ export function GoalSlide({ goal, onNext }: { goal: TrackGoal; onNext: () => voi
       <dl className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         {goal.defines.map((d) => (
           <div key={d.term} className="rounded-2xl bg-brand-muted px-6 py-5">
-            <dt className="text-base font-semibold text-hero-accent">{d.term}란?</dt>
+            <dt className="text-base font-semibold text-hero-accent">{d.term}{withIran(d.term)}?</dt>
             <dd className="mt-1 text-xl font-bold leading-snug break-keep text-brand-muted-foreground">{d.text}</dd>
             {d.origin && <dd className="mt-1.5 text-sm break-keep text-hero-muted">{d.origin}</dd>}
           </div>
