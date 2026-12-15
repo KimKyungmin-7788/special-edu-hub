@@ -827,7 +827,7 @@ export interface TrackGoal {
   goals: IntroPoint[]
   /** 뜻 상자 아래 강조 띠 */
   key: string
-  defines: { term: string; text: string; origin?: string }[]
+  defines: { term: string; text: string; origin?: string; pros?: string[] }[]
   compare: {
     title: string
     lead: string
@@ -884,7 +884,11 @@ export const TRACKS: Record<"first" | "handoff", Track> = {
       key: "로컬 개발을 해야 내가 원하는 교육자료를 꾸준히 만들어 낼 수 있어요.",
       defines: [
         { term: "바이브코딩", text: "만들고 싶은 것을 말로 설명하면 AI가 코드를 써 주는 방식이에요.", origin: "2025년 2월, AI 연구자 안드레이 카파시가 처음 붙인 이름이에요." },
-        { term: "로컬 개발", text: "내 컴퓨터(로컬) 폴더 안에서 앱 파일을 만들고, 고치며 키워 가는 방식이에요." },
+        {
+          term: "로컬 개발",
+          text: "내 컴퓨터(로컬) 폴더 안에서 앱 파일을 만들고, 고치며 키워 가는 방식이에요.",
+          pros: ["만든 앱이 내 파일로 남아요", "언제든 같은 폴더를 열어 이어서 고쳐요", "인터넷 없이 교실 PC·태블릿에서 열어요"],
+        },
       ],
       compare: {
         title: "채팅창을 넘어, 내 PC 폴더에서",

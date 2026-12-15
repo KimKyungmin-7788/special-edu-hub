@@ -158,7 +158,10 @@ export function GoalSlide({ goal, onNext }: { goal: TrackGoal; onNext: () => voi
   const [seen, setSeen] = useState<Record<number, boolean>>({})
   return (
     <IntroFrame no={1} title={goal.headline} lead={goal.lead} onNext={onNext}>
-      <p className="text-base font-bold text-hero-foreground">오늘 해 볼 일을 살펴보고 하나씩 체크하세요</p>
+      <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-hero-foreground">
+        <span className="whitespace-nowrap text-xl font-bold">학습 목표</span>
+        <span className="text-base text-hero-muted">하나씩 체크하며 확인해 보세요</span>
+      </p>
       <ol className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-3">
         {goal.goals.map((g, i) => {
           const on = !!seen[i]
@@ -198,6 +201,19 @@ export function GoalSlide({ goal, onNext }: { goal: TrackGoal; onNext: () => voi
             <dt className="text-base font-semibold text-hero-accent">{d.term}{withIran(d.term)}?</dt>
             <dd className="mt-1 text-lg font-bold leading-snug break-keep text-brand-muted-foreground">{d.text}</dd>
             {d.origin && <dd className="mt-1 text-sm break-keep text-hero-muted">{d.origin}</dd>}
+            {d.pros && (
+              <dd className="mt-2">
+                <span className="text-sm font-semibold text-hero-accent">장점</span>
+                <ul className="mt-1 space-y-0.5">
+                  {d.pros.map((x) => (
+                    <li key={x} className="flex items-start gap-1.5 text-sm break-keep text-brand-muted-foreground">
+                      <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
+                      {x}
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            )}
           </div>
         ))}
       </dl>
