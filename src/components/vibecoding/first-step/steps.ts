@@ -1,5 +1,5 @@
 /**
- * 01 단계 연수 1번째 「AI를 나의 수업과 나의 업무로 연결하는 첫걸음」과
+ * 01 단계 연수 1번째 「바이브코딩 로컬 개발 시작하기」(부제: AI를 나의 수업과 나의 업무로 연결하는 첫걸음)와
  * 2번째 「채팅으로 기획하고 인계 문서로 만들기」의 단계 내용. 두 연수가 단계를 나눠 쓴다(TRACKS).
  * 화면 짜임은 '바이브코딩 최소한의 환경구축' 연수와 같다(왼쪽 목차 + 16:9 한 장, 따라 하기 단계는 StepView).
  * 문구·링크·그림은 이 파일에서만 고친다. 화면은 FirstStep.tsx 가 그린다.
@@ -9,7 +9,7 @@ import type { Chapter, StepBody, StepGuide, WhyPoint } from "../setup/steps"
 
 export type Course = "A" | "B" | "C"
 
-export const TITLE = "AI를 나의 수업과 나의 업무로 연결하는 첫걸음"
+export const TITLE = "바이브코딩 로컬 개발 시작하기"
 
 
 /** 두 칸 비교 화면(폴더 vs 채팅 등) */
@@ -868,8 +868,8 @@ export const TRACKS: Record<"first" | "handoff", Track> = {
   first: {
     slug: "first-step",
     title: TITLE,
-    short: "AI 첫걸음",
-    subtitle: "Claude 앱을 설치하고, 프롬프트 하나로 첫 앱을 만들어 봐요",
+    short: "로컬 개발 시작하기",
+    subtitle: "AI를 나의 수업과 나의 업무로 연결하는 첫걸음",
     storageKey: "first-step:v2",
     askPlan: true,
     showcase: [TEN_APP],
