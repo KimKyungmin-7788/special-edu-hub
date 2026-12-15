@@ -35,7 +35,7 @@ export interface FsStep {
   /** 제목 옆 로고(public/vibecoding/logos) */
   logo?: string
   /** 화면 종류. 기본은 따라 하기(StepView) */
-  kind?: "step" | "compare" | "course" | "grow" | "finish"
+  kind?: "step" | "compare" | "course" | "grow" | "finish" | "next"
   body?: StepBody
   /** 고른 코스에 따라 덧붙이거나 바꾸는 내용 */
   byCourse?: Partial<Record<Course, Partial<StepBody>>>
@@ -741,6 +741,36 @@ export const STEPS: FsStep[] = [
     },
   },
 
+  // 써 보고 다음으로
+  {
+    id: "tablet",
+    short: "교실에서 쓰기",
+    title: "교실 PC와 태블릿에서 써 봐요",
+    body: {
+      lead: [
+        "만든 앱은 index.html 파일 하나예요. 이 파일만 옮기면 인터넷이 없어도 다른 기기에서 열려요.",
+        "교실 TV에 띄워 함께 풀거나, 태블릿에 옮겨 학생이 직접 눌러 보게 해요.",
+      ],
+      links: [],
+      flow: [
+        { text: "교실 PC: index.html 을 USB나 클라우드로 옮겨 두 번 눌러 열어요", note: "F11을 누르면 전체 화면이 돼요. TV나 전자칠판에 띄워 함께 풀어요." },
+        { text: "태블릿: index.html 을 클라우드(구글 드라이브 등)에 올리거나 케이블로 옮겨요" },
+        { text: "태블릿의 파일 앱에서 index.html 을 눌러 Chrome·Safari 같은 브라우저로 열어요", note: "기기에 따라 파일로 열기가 어렵거나 소리가 안 날 수 있어요. 그럴 땐 다음 수업에서 받는 웹 주소로 열면 돼요." },
+      ],
+      checks: [{ id: "tablet.1", label: "교실 PC나 태블릿 중 한 곳에서 열어 봤어요" }],
+      help: [
+        { situation: "태블릿에서 안 열려요", prompt: "만든 index.html 을 태블릿(갤럭시탭이나 아이패드)에서 열려고 해. 파일을 옮기고 브라우저로 여는 방법을 기기별로 쉬운 말로 알려 줘." },
+        { situation: "태블릿 화면에 안 맞아요", prompt: "태블릿 가로 화면에 꽉 차게 바꿔 줘. 손가락으로 누르기 쉽게 칸을 더 키워 줘." },
+      ],
+    },
+  },
+  {
+    id: "next",
+    kind: "next",
+    short: "다음 수업",
+    title: "다음 수업 예고: 웹 주소로 배포하기",
+  },
+
   // 계속 키워 가기
   {
     id: "grow",
@@ -755,6 +785,16 @@ export const STEPS: FsStep[] = [
     title: "다음에 만들어 보고 싶은 것을 적어 둬요",
   },
 ]
+
+/** 다음 수업 예고 쪽 */
+export const NEXT_CLASS = {
+  lead: "오늘 만든 앱을 인터넷에 올려 나만의 웹 주소를 받아요. 파일을 옮기지 않아도 주소만 있으면 어느 기기에서든 열려요.",
+  points: [
+    { icon: "cloud", title: "내 폴더의 앱을 인터넷에 올려요", desc: "오늘 만든 make-ten 폴더를 그대로 올려요." },
+    { icon: "share", title: "웹 주소와 QR로 나눠 줘요", desc: "학생 태블릿에서 주소를 열거나 QR을 찍으면 바로 시작해요." },
+    { icon: "history", title: "고치면 같은 주소에 바로 반영돼요", desc: "Code 탭에서 고치고 다시 올리면 학생 화면도 새것이 돼요." },
+  ] as IntroPoint[],
+}
 
 export const GROW_TIPS: GrowTip[] = [
   { title: "같은 폴더를 다시 열어요", text: "Code 탭에서 같은 폴더를 고르면 하던 곳부터 이어서 해요." },
@@ -785,6 +825,8 @@ export interface TrackGoal {
   headline: string
   lead: string
   goals: IntroPoint[]
+  /** 뜻 상자 아래 강조 띠 */
+  key: string
   defines: { term: string; text: string; origin?: string }[]
   compare: {
     title: string
@@ -839,6 +881,7 @@ export const TRACKS: Record<"first" | "handoff", Track> = {
         { icon: "folder", title: "작업 폴더 연결하기", desc: "내 컴퓨터에 폴더를 만들어 Code 탭에 연결해요." },
         { icon: "idea", title: "첫 앱 만들어 보기", desc: "그림과 프롬프트로 '10 만들기'를 만들고 직접 해 봐요." },
       ],
+      key: "로컬 개발을 해야 내가 원하는 교육자료를 꾸준히 만들어 낼 수 있어요.",
       defines: [
         { term: "바이브코딩", text: "만들고 싶은 것을 말로 설명하면 AI가 코드를 써 주는 방식이에요.", origin: "2025년 2월, AI 연구자 안드레이 카파시가 처음 붙인 이름이에요." },
         { term: "로컬 개발", text: "내 컴퓨터(로컬) 폴더 안에서 앱 파일을 만들고, 고치며 키워 가는 방식이에요." },
@@ -870,6 +913,7 @@ export const TRACKS: Record<"first" | "handoff", Track> = {
     parts: [
       part("p1", "준비하기", ["download", "install", "git", "restart", "ready"]),
       part("p2", "첫 앱 만들기", ["session", "folder-make", "folder-open", "make", "files"]),
+      part("p3", "교실에서 쓰기", ["tablet", "next"]),
     ],
   },
   handoff: {

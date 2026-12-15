@@ -4,7 +4,7 @@ import { Modal } from "@/components/ui/Modal"
 import { StepNav } from "../setup/components/StepView"
 import { PointIcon, withIran } from "../setup/components/WhyView"
 import { cn } from "@/lib/utils"
-import { COURSES, GROW_TIPS, IMAGE_EXAMPLES, NEXT_NOTICE, PLAN_LINK, type Course, type FsStep, type Track, type TrackGoal } from "./steps"
+import { COURSES, GROW_TIPS, IMAGE_EXAMPLES, NEXT_CLASS, NEXT_NOTICE, PLAN_LINK, type Course, type FsStep, type Track, type TrackGoal } from "./steps"
 
 interface NavProps {
   /** 단계 번호(1부터) */
@@ -143,32 +143,64 @@ function IntroFrame({ no, title, lead, onPrev, onNext, children }: { no: number;
   )
 }
 
-/** 들어가며 1: 오늘 할 일(아이콘 카드)과 바이브코딩·로컬 개발의 뜻 */
+/** 제목만 소리로 읽어 줘요(브라우저 TTS) */
+function speak(text: string) {
+  if (!("speechSynthesis" in window)) return
+  window.speechSynthesis.cancel()
+  const u = new SpeechSynthesisUtterance(text)
+  u.lang = "ko-KR"
+  window.speechSynthesis.speak(u)
+}
+
+/** 들어가며 1: 오늘 해 볼 일(누르면 체크하고 제목을 읽어 줌), 강조 띠, 바이브코딩·로컬 개발의 뜻 */
 export function GoalSlide({ goal, onNext }: { goal: TrackGoal; onNext: () => void }) {
+  const [seen, setSeen] = useState<Record<number, boolean>>({})
   return (
     <IntroFrame no={1} title={goal.headline} lead={goal.lead} onNext={onNext}>
-      <p className="text-base font-bold text-hero-foreground">오늘 해 볼 일</p>
+      <p className="text-base font-bold text-hero-foreground">오늘 해 볼 일을 살펴보세요</p>
       <ol className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-3">
-        {goal.goals.map((g, i) => (
-          <li key={g.title} className="flex gap-4 rounded-2xl bg-card p-5 shadow-sm">
-            <PointIcon icon={g.icon} size="lg" />
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-hero-accent">{i + 1}</p>
-              <p className="text-xl font-bold leading-snug break-keep">{g.title}</p>
-              {g.desc && <p className="mt-1 leading-relaxed break-keep text-muted-foreground">{g.desc}</p>}
-            </div>
-          </li>
-        ))}
+        {goal.goals.map((g, i) => {
+          const on = !!seen[i]
+          return (
+            <li key={g.title}>
+              <button
+                type="button"
+                aria-pressed={on}
+                onClick={() => {
+                  setSeen((v) => ({ ...v, [i]: !on }))
+                  if (!on) speak(g.title)
+                }}
+                className={`flex h-full w-full gap-4 rounded-2xl bg-card p-5 text-left shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.98] ${on ? "ring-2 ring-primary" : ""}`}
+              >
+                <span className="hidden sm:block">
+                  <PointIcon icon={g.icon} size="lg" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-hero-accent">{i + 1}</span>
+                  <span className="block text-xl font-bold leading-snug break-keep">{g.title}</span>
+                  {g.desc && <span className="mt-1 block leading-relaxed break-keep text-muted-foreground">{g.desc}</span>}
+                </span>
+                <span
+                  aria-hidden
+                  className={`flex size-8 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`}
+                >
+                  {on && <Check className="size-5" />}
+                </span>
+              </button>
+            </li>
+          )
+        })}
       </ol>
       <dl className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         {goal.defines.map((d) => (
-          <div key={d.term} className="rounded-2xl bg-brand-muted px-6 py-5">
+          <div key={d.term} className="rounded-2xl bg-brand-muted px-6 py-4">
             <dt className="text-base font-semibold text-hero-accent">{d.term}{withIran(d.term)}?</dt>
-            <dd className="mt-1 text-xl font-bold leading-snug break-keep text-brand-muted-foreground">{d.text}</dd>
-            {d.origin && <dd className="mt-1.5 text-sm break-keep text-hero-muted">{d.origin}</dd>}
+            <dd className="mt-1 text-lg font-bold leading-snug break-keep text-brand-muted-foreground">{d.text}</dd>
+            {d.origin && <dd className="mt-1 text-sm break-keep text-hero-muted">{d.origin}</dd>}
           </div>
         ))}
       </dl>
+      <p className="mt-4 rounded-2xl bg-primary px-6 py-4 text-xl font-bold leading-snug break-keep text-primary-foreground">{goal.key}</p>
     </IntroFrame>
   )
 }
@@ -366,6 +398,28 @@ export function GrowSlide({ step, ...nav }: { step: FsStep } & NavProps) {
           </li>
         ))}
       </ol>
+    </Shell>
+  )
+}
+
+/** 마지막: 다음 수업 예고 */
+export function NextSlide({ step, ...nav }: { step: FsStep } & NavProps) {
+  return (
+    <Shell nav={nav} title={step.title} allDone>
+      <div className="flex flex-1 flex-col justify-center gap-5">
+        <p className="max-w-3xl text-lg leading-relaxed break-keep text-foreground/80">{NEXT_CLASS.lead}</p>
+        <ol className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          {NEXT_CLASS.points.map((p) => (
+            <li key={p.title} className="flex gap-4 rounded-2xl bg-surface p-5 ring-1 ring-border">
+              <PointIcon icon={p.icon} size="lg" />
+              <div className="min-w-0">
+                <p className="text-lg font-bold leading-snug break-keep">{p.title}</p>
+                {p.desc && <p className="mt-1 leading-relaxed break-keep text-muted-foreground">{p.desc}</p>}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
     </Shell>
   )
 }

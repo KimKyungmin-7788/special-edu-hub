@@ -6,7 +6,7 @@ import { SlideFrame } from "../setup/components/SlideFrame"
 import { StepView } from "../setup/components/StepView"
 import { COURSES, TRACKS, bodyFor, isStepDone, trackSteps } from "./steps"
 import { useFirstStepProgress } from "./useFirstStepProgress"
-import { CompareSlide, CourseSlide, Cover, FinishSlide, GoalSlide, GrowSlide, ImageExamples, LocalSlide, PromptBox, ResultShot, StartSlide } from "./Slides"
+import { CompareSlide, CourseSlide, Cover, FinishSlide, GoalSlide, GrowSlide, ImageExamples, LocalSlide, NextSlide, PromptBox, ResultShot, StartSlide } from "./Slides"
 
 /** 화면 순서: 표지 → 들어가며(목표·로컬 개발) → 시작(유료 요금제 확인) → 1~3부 단계 */
 type Page =
@@ -165,6 +165,8 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
       content = <CourseSlide step={step} course={p.course} onPick={p.pickCourse} {...nav} />
     } else if (kind === "grow") {
       content = <GrowSlide step={step} {...nav} />
+    } else if (kind === "next") {
+      content = <NextSlide step={step} {...nav} />
     } else {
       content = <FinishSlide step={step} value={p.next} onChange={p.setNext} {...nav} />
     }
