@@ -32,6 +32,8 @@ export type TrainingCourse = {
   eyebrow: string
   description: string
   pages: TrainingPage[]
+  /** 줄 맨 끝에 두는 비공개 회원 연수 자리. 볼 수 있는 사람(작성자)에게는 그 글 카드, 다른 사람에게는 자리만 */
+  privateSlots?: { postId: string; label: string }[]
 }
 
 export const training = {
@@ -55,6 +57,8 @@ export const training = {
         { slug: "grill-me", label: "special-grill-me 스킬 설치하기", status: "soon" },
         { slug: "my-idea", label: "내 아이디어로 만들어 보기", status: "soon" },
       ],
+      // 2026-12-15 '왜 바이브코딩인가?'(63 비공개 회원 연수)를 5번째 추가 연수 자리로. 다른 사람에게는 자리만 보인다
+      privateSlots: [{ postId: "62dc3495-9d6e-49ba-a7ef-126e0f0c273a", label: "왜 바이브코딩인가?" }],
     },
     {
       slug: "agent",

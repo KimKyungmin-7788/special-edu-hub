@@ -140,7 +140,8 @@ export function TrainingShareList() {
 function StageRows({ courses, posts }: { courses: TrainingCourse[]; posts: BoardPost[] }) {
   return <div className="divide-y border-t">
     {courses.map((c) => {
-      const mine = posts.filter((p) => p.training_stage === c.slug)
+      const slotIds = (c.privateSlots ?? []).map((x) => x.postId)
+      const mine = posts.filter((p) => p.training_stage === c.slug && !slotIds.includes(p.id))
       const open = c.pages.filter((p) => p.status === "active")
       // 같은 이름의 연수가 이미 올라와 있으면(예: 환경구축) 공개예정 칸은 겹치므로 뺀다
       const soon = c.pages.filter((p) => p.status === "soon" && !mine.some((m) => m.title.includes(p.label)))
@@ -161,6 +162,14 @@ function StageRows({ courses, posts }: { courses: TrainingCourse[]; posts: Board
             <span className="font-semibold leading-snug break-keep text-foreground/80">{p.short ?? p.label}</span>
             <span className="w-fit whitespace-nowrap rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground">{soonLabel(p.release)}</span>
           </li>)}
+          {(c.privateSlots ?? []).map((x) => {
+            const post = posts.find((p) => p.id === x.postId)
+            return post ? <Card key={x.postId} post={post} step={step()} /> : <li key={x.postId} className="flex min-h-28 flex-col justify-center gap-1.5 rounded-xl border border-dashed p-4">
+              <span className="text-xs font-semibold text-primary">{step()}</span>
+              <span className="font-semibold leading-snug break-keep text-foreground/80">{x.label}</span>
+              <span className="w-fit whitespace-nowrap rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground">비공개</span>
+            </li>
+          })}
         </ul>
       </section>
     })}
