@@ -917,7 +917,7 @@ export const TRACKS: Record<"first" | "handoff", Track> = {
         { name: "로컬 개발", place: "내 컴퓨터 폴더", tools: "Claude Code · Codex · Cursor", good: "오래 키울 앱, 그림·파일이 많은 앱", limit: "설치가 필요하고 컴퓨터가 켜져 있어야 해요", today: true },
         { name: "클라우드 개발", place: "AI 회사의 원격 컴퓨터", tools: "Claude Code 웹 · Codex 클라우드", good: "오래 걸리는 작업, 밖에서 폰으로 지시", limit: "깃허브 연결이 필요하고 내 PC 파일은 못 봐요" },
       ],
-      closing: "오늘은 로컬 개발로 내 컴퓨터 폴더에 첫 앱을 만들어요.",
+      closing: "오늘은 교육자료 개발에 가장 최적화된 로컬 개발로 첫 앱을 만들어요.",
     },
     goal: {
       headline: "Claude Code로 첫 로컬 개발을 해 봐요",
