@@ -99,6 +99,12 @@ export function WhyView({
   )
 }
 
+/** 받침이 있으면 '이란', 없으면 '란' */
+export const withIran = (w: string) => {
+  const c = w.charCodeAt(w.length - 1) - 0xac00
+  return c >= 0 && c <= 11171 && c % 28 !== 0 ? "이란" : "란"
+}
+
 export function PointIcon({
   icon,
   tone = "primary",
@@ -147,7 +153,7 @@ function Reasons({ slide }: { slide: Extract<WhySlide, { kind: "reasons" }> }) {
       </div>
       <div className="rounded-2xl bg-brand-muted px-7 py-6">
         <p className="text-base font-semibold text-hero-accent">
-          {slide.define.term}란?
+          {slide.define.term}{withIran(slide.define.term)}?
         </p>
         <p className="mt-1 text-2xl font-bold text-brand-muted-foreground">
           {slide.define.text}

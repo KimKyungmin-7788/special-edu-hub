@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react"
 import { ArrowLeft, ArrowRight, Check, Copy, Download, ExternalLink, ListChecks, Monitor, RotateCcw, Sparkles, X } from "lucide-react"
 import { Modal } from "@/components/ui/Modal"
 import { StepNav } from "../setup/components/StepView"
-import { PointIcon } from "../setup/components/WhyView"
+import { PointIcon, withIran } from "../setup/components/WhyView"
 import { cn } from "@/lib/utils"
 import { COURSES, GROW_TIPS, IMAGE_EXAMPLES, NEXT_NOTICE, PLAN_LINK, type Course, type FsStep, type Track, type TrackGoal } from "./steps"
 
@@ -141,12 +141,6 @@ function IntroFrame({ no, title, lead, onPrev, onNext, children }: { no: number;
       </div>
     </div>
   )
-}
-
-/** 받침이 있으면 '이란', 없으면 '란' */
-const withIran = (w: string) => {
-  const c = w.charCodeAt(w.length - 1) - 0xac00
-  return c >= 0 && c <= 11171 && c % 28 !== 0 ? "이란" : "란"
 }
 
 /** 들어가며 1: 오늘 할 일(아이콘 카드)과 바이브코딩·로컬 개발의 뜻 */
