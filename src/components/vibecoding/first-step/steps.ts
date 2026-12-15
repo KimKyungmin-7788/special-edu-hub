@@ -906,6 +906,7 @@ export const TRACKS: Record<"first" | "handoff", Track> = {
           label: "Claude Code로 내 PC에서 만들 때",
           tools: "로컬 개발",
           points: [
+            { icon: "history", title: "버전을 올리며 아이디어를 계속 키워 가요", desc: "처음 만든 앱에 기능을 하나씩 더하며 우리 반에 맞게 넓혀 가요." },
             { icon: "folder", title: "코드가 내 폴더에 파일로 남아요", desc: "인터넷 없이 열고, 다음에 같은 폴더에서 이어서 고쳐요." },
             { icon: "robot", title: "AI가 파일을 직접 만들고 고쳐요", desc: "나는 말로 부탁하고, 결과를 눌러 보며 고칠 곳을 말해요." },
             { icon: "idea", title: "그림을 붙여 원하는 모양을 보여 줘요", desc: "레퍼런스 그림이 있으면 생각한 모양에 가깝게 나와요." },
