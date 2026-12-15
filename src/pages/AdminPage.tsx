@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Link, Navigate, useSearchParams } from "react-router-dom"
 import { useAuth } from "@/lib/auth"
 import { AdminAppList } from "@/components/admin/AdminAppList"
+import { AdminStandardsFill } from "@/components/admin/AdminStandardsFill"
 import { AdminVerifyQueue } from "@/components/admin/AdminVerifyQueue"
 import { AdminMemberList } from "@/components/admin/AdminMemberList"
 import { AdminReportQueue } from "@/components/admin/AdminReportQueue"
@@ -25,7 +26,7 @@ import { listOpenInquiries } from "@/lib/inquiries"
  * 권한 체크의 진짜 강제는 DB RLS(is_admin)다. 여기 가드는 화면 접근 차단일 뿐.
  */
 
-const ADMIN_TABS = ["apps", "safety", "verify", "members", "reports", "inquiries", "notice", "updates"] as const
+const ADMIN_TABS = ["apps", "standards", "safety", "verify", "members", "reports", "inquiries", "notice", "updates"] as const
 type AdminTab = (typeof ADMIN_TABS)[number]
 
 export function AdminPage() {
@@ -77,6 +78,9 @@ export function AdminPage() {
         <TabButton active={tab === "apps"} onClick={() => setTab("apps")}>
           앱 관리
         </TabButton>
+        <TabButton active={tab === "standards"} onClick={() => setTab("standards")}>
+          성취기준 채우기
+        </TabButton>
         <TabButton active={tab === "safety"} onClick={() => setTab("safety")} count={pending.safety}>
           안전 점검
         </TabButton>
@@ -106,6 +110,7 @@ export function AdminPage() {
       ) : (
         <div className="max-w-3xl">
           {tab === "apps" && <AdminAppList />}
+          {tab === "standards" && <AdminStandardsFill />}
           {tab === "safety" && <AdminSafetyQueue />}
           {tab === "verify" && <AdminVerifyQueue />}
           {tab === "reports" && <AdminReportQueue />}

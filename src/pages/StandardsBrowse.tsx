@@ -4,6 +4,7 @@ import { Search } from "lucide-react"
 import { SubjectSidebar } from "@/components/app/SubjectSidebar"
 import { AppCardList } from "@/components/home/AppCardList"
 import { PracticeCard } from "@/components/practice/PracticeCard"
+import { PenCheck } from "@/components/ui/PenCheck"
 import { getApps, type App } from "@/lib/apps"
 import { getPractices, type Practice } from "@/lib/practices"
 import {
@@ -203,10 +204,16 @@ export function StandardsBrowse() {
                 ))}
               </div>
             )}
-            <label className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm text-muted-foreground">
-              <input type="checkbox" checked={onlyLinked} onChange={(e) => setOnlyLinked(e.target.checked)} className="size-4 accent-primary" />
+            <button
+              type="button"
+              role="checkbox"
+              aria-checked={onlyLinked}
+              onClick={() => setOnlyLinked((v) => !v)}
+              className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm text-muted-foreground"
+            >
+              <PenCheck on={onlyLinked} className="size-5" />
               자료 있는 것만
-            </label>
+            </button>
           </div>
 
           {failed ? (
