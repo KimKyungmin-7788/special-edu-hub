@@ -1,10 +1,11 @@
 import { NavLink } from "react-router-dom"
+import { ListChecks } from "lucide-react"
 import { subjectCategories } from "@/config/categories"
 import { cn } from "@/lib/utils"
 
 const itemClass = ({ isActive }: { isActive: boolean }) =>
   cn(
-    "block rounded-md px-3 py-2 text-sm transition-colors",
+    "block shrink-0 whitespace-nowrap rounded-md px-3 py-2 text-sm transition-colors",
     "hover:bg-accent hover:text-accent-foreground",
     isActive
       ? "bg-accent font-medium text-accent-foreground"
@@ -33,6 +34,11 @@ export function SubjectSidebar() {
             {c.name}
           </NavLink>
         ))}
+        <span aria-hidden className="mx-1 w-px shrink-0 self-stretch bg-border lg:mx-0 lg:my-2 lg:h-px lg:w-auto" />
+        <NavLink to="/apps/standards" className={(s) => cn(itemClass(s), "flex items-center gap-1.5")}>
+          <ListChecks className="size-4 shrink-0" aria-hidden />
+          성취기준으로 찾기
+        </NavLink>
       </nav>
     </aside>
   )

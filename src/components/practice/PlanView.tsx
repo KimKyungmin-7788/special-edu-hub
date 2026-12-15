@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { ClipboardList, ListOrdered, NotebookPen, Users } from "lucide-react"
 import { planText } from "@/config/practice"
-import { lookupStandards, type StandardLite } from "@/lib/standards"
+import { lookupStandards, standardsHref, type StandardLite } from "@/lib/standards"
 import type { App } from "@/lib/apps"
 import { PLAN_LEVELS, type PracticePlan } from "@/lib/practices"
 import { signPracticePhotos } from "@/lib/practicePhotos"
@@ -83,7 +83,10 @@ export function PlanView({
               const s = standards.find((x) => x.code === code)
               return (
                 <li key={code}>
-                  <span className="font-mono font-semibold">{code}</span> {s?.text}
+                  <Link to={standardsHref(code)} className="font-mono font-semibold text-primary underline-offset-2 hover:underline">
+                    {code}
+                  </Link>{" "}
+                  {s?.text}
                 </li>
               )
             })}

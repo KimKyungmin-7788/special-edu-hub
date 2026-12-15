@@ -9,6 +9,7 @@ import { lazyPage } from "@/lib/lazyPage"
 
 // 홈 말고는 그 페이지에 들어갈 때 내려받는다(첫 화면을 가볍게). 받는 동안·실패 시 화면은 Layout 이 맡는다.
 const SubjectApps = lazyPage(() => import("@/pages/SubjectApps").then((m) => ({ default: m.SubjectApps })))
+const StandardsBrowse = lazyPage(() => import("@/pages/StandardsBrowse").then((m) => ({ default: m.StandardsBrowse })))
 const WorkApps = lazyPage(() => import("@/pages/WorkApps").then((m) => ({ default: m.WorkApps })))
 const LatestApps = lazyPage(() => import("@/pages/LatestApps").then((m) => ({ default: m.LatestApps })))
 const SeedlingRoom = lazyPage(() => import("@/pages/SeedlingRoom").then((m) => ({ default: m.SeedlingRoom })))
@@ -59,6 +60,7 @@ function App() {
             <Route path="edit/:appId" element={<EditPage />} />
             <Route path="apps/subject" element={<SubjectApps />} />
             <Route path="apps/subject/:categoryId" element={<SubjectApps />} />
+            <Route path="apps/standards" element={<StandardsBrowse />} />
             <Route path="apps/work" element={<WorkApps />} />
             <Route path="app/:id" element={<AppDetail />} />
 

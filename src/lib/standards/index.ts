@@ -78,3 +78,8 @@ export async function lookupStandards(codes: string[]): Promise<StandardLite[]> 
   const map = await loadStandardsLite()
   return codes.map((c) => map.get(c)).filter((s): s is StandardLite => s != null)
 }
+
+/** 성취기준으로 찾기 화면에서 이 성취기준을 펼친 주소 */
+export function standardsHref(code: string): string {
+  return `/apps/standards?code=${encodeURIComponent(code)}`
+}

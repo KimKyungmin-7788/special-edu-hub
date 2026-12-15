@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { BookOpenCheck } from "lucide-react"
-import { lookupStandards, type StandardLite } from "@/lib/standards"
+import { Link } from "react-router-dom"
+import { lookupStandards, standardsHref, type StandardLite } from "@/lib/standards"
 import { DetailSection } from "@/components/app/DetailSection"
 
 /**
@@ -34,7 +35,9 @@ export function StandardsInfoBlock({ codes, memo }: { codes: string[]; memo: str
           {(list ?? codes.map((code) => ({ code }) as Partial<StandardLite> & { code: string })).map((s) => (
             <li key={s.code} className="flex flex-col gap-0.5">
               <span className="text-sm">
-                <span className="font-mono font-semibold">{s.code}</span>
+                <Link to={standardsHref(s.code)} className="font-mono font-semibold text-primary underline-offset-2 hover:underline">
+                  {s.code}
+                </Link>
                 {s.subject && (
                   <span className="text-muted-foreground">
                     {" "}

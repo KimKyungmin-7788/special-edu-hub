@@ -32,7 +32,10 @@ export const navItems: NavItem[] = [
     to: "/apps/subject",
     status: "active",
     groupStart: true,
-    children: subjectCategories.map((c) => ({ label: c.name, to: `/apps/subject/${c.id}` })),
+    children: [
+      ...subjectCategories.map((c) => ({ label: c.name, to: `/apps/subject/${c.id}` })),
+      { label: "성취기준으로 찾기", to: "/apps/standards" },
+    ],
   },
   { label: "업무혁신", to: "/apps/work", status: "active" },
   { label: seedling.title, to: seedling.path, status: "active" },
