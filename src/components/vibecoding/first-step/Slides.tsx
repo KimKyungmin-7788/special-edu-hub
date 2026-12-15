@@ -5,7 +5,7 @@ import { StepNav } from "../setup/components/StepView"
 import { PenCheck } from "@/components/ui/PenCheck"
 import { PointIcon, withIran } from "../setup/components/WhyView"
 import { cn } from "@/lib/utils"
-import { COURSES, GROW_TIPS, IMAGE_EXAMPLES, NEXT_CLASS, NEXT_NOTICE, PLAN_LINK, type Course, type FsStep, type Track, type TrackGoal, type TrackWhy } from "./steps"
+import { COURSES, GROW_TIPS, IMAGE_EXAMPLES, NEXT_CLASS, NEXT_NOTICE, PLAN_LINK, type Course, type FsStep, type Track, type TrackEnvs, type TrackGoal, type TrackWhy } from "./steps"
 
 interface NavProps {
   /** 단계 번호(1부터) */
@@ -240,6 +240,37 @@ export function WhyLocalSlide({ why, onNext, total }: { why: TrackWhy; onNext: (
       </ul>
       <p className="mt-4 rounded-2xl bg-primary px-6 py-4 text-xl font-bold leading-snug break-keep text-primary-foreground">{why.key}</p>
       <p className="mt-3 text-sm leading-relaxed break-keep text-hero-muted">{why.note}</p>
+    </IntroFrame>
+  )
+}
+
+/** 들어가며: 바이브코딩의 네 가지 환경. 오늘 해 볼 방식(로컬 개발)을 강조 */
+export function EnvsSlide({ envs, no, total, onPrev, onNext }: { envs: TrackEnvs; no: number; total: number; onPrev: () => void; onNext: () => void }) {
+  return (
+    <IntroFrame no={no} total={total} title={envs.headline} lead={envs.lead} onPrev={onPrev} onNext={onNext}>
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {envs.items.map((e) => (
+          <li key={e.name} className={cn("flex flex-col rounded-2xl bg-card p-5", e.today ? "shadow-md ring-2 ring-primary" : "bg-card/70")}>
+            <span className="flex items-center justify-between gap-2">
+              <span className={cn("text-xl font-bold whitespace-nowrap", e.today ? "text-primary" : "text-foreground")}>{e.name}</span>
+              {e.today && <span className="whitespace-nowrap rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">오늘</span>}
+            </span>
+            <span className="mt-0.5 text-sm text-muted-foreground break-keep">{e.place}</span>
+            <span className="mt-3 text-sm break-keep text-foreground/80">{e.tools}</span>
+            <dl className="mt-3 space-y-2 border-t pt-3 text-[15px]">
+              <div>
+                <dt className="text-xs font-semibold text-hero-accent">잘 맞는 일</dt>
+                <dd className="break-keep">{e.good}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-semibold text-muted-foreground">한계</dt>
+                <dd className="break-keep text-muted-foreground">{e.limit}</dd>
+              </div>
+            </dl>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-5 text-center text-xl font-bold break-keep text-hero-foreground">{envs.closing}</p>
     </IntroFrame>
   )
 }

@@ -848,6 +848,14 @@ export interface TrackWhy {
   note: string
 }
 
+/** 들어가며: 바이브코딩의 네 가지 환경(코드가 어디에 있고 어디서 실행되는가) */
+export interface TrackEnvs {
+  headline: string
+  lead: string
+  items: { name: string; place: string; tools: string; good: string; limit: string; today?: boolean }[]
+  closing: string
+}
+
 /** 한 연수: 표지·부(목차 묶음)·저장 이름. 부의 steps 는 STEPS 의 id 를 순서대로 */
 export interface Track {
   slug: string
@@ -861,6 +869,8 @@ export interface Track {
   showcase: ShowcaseApp[]
   /** 들어가며 맨 앞의 '왜 로컬 개발인가' */
   why?: TrackWhy
+  /** 들어가며 둘째: 바이브코딩의 네 가지 환경 */
+  envs?: TrackEnvs
   /** 표지 다음에 보여 주는 학습 목표와 오늘 처음 만나는 말 */
   goal?: TrackGoal
   parts: Chapter[]
@@ -897,6 +907,17 @@ export const TRACKS: Record<"first" | "handoff", Track> = {
       ],
       key: "그림이 있고, 여러 번 고치며 계속 쓸 교육자료라면 로컬 개발이 가장 알맞아요.",
       note: "내일 한 번 쓸 한 화면 퀴즈는 채팅창이 더 빨라요. AI가 읽은 파일은 AI 회사 서버로 가니, 학생 이름·사진·평가 기록은 폴더에 넣지 않아요.",
+    },
+    envs: {
+      headline: "바이브코딩, 어디에서 만들까요?",
+      lead: "말로 AI에게 만들게 하는 방법은 같아요. 코드가 어디에 있고 어디서 실행되느냐에 따라 네 가지로 나뉘어요.",
+      items: [
+        { name: "채팅창 개발", place: "대화창 안", tools: "Claude 아티팩트 · ChatGPT · 제미나이 캔버스", good: "한 화면짜리 게임·퀴즈, 시안 확인", limit: "커지면 고치고 관리하기 어려워요" },
+        { name: "앱 빌더", place: "업체의 웹사이트", tools: "Lovable · Bolt · v0 · Replit", good: "설치 없이 로그인·저장까지 있는 앱", limit: "요금과 기능이 업체에 묶이기 쉬워요" },
+        { name: "로컬 개발", place: "내 컴퓨터 폴더", tools: "Claude Code · Codex · Cursor", good: "오래 키울 앱, 그림·파일이 많은 앱", limit: "설치가 필요하고 컴퓨터가 켜져 있어야 해요", today: true },
+        { name: "클라우드 개발", place: "AI 회사의 원격 컴퓨터", tools: "Claude Code 웹 · Codex 클라우드", good: "오래 걸리는 작업, 밖에서 폰으로 지시", limit: "깃허브 연결이 필요하고 내 PC 파일은 못 봐요" },
+      ],
+      closing: "오늘은 로컬 개발로 내 컴퓨터 폴더에 첫 앱을 만들어요.",
     },
     goal: {
       headline: "Claude Code로 첫 로컬 개발을 해 봐요",
