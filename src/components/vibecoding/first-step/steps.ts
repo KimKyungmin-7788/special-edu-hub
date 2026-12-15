@@ -5,7 +5,7 @@
  * 문구·링크·그림은 이 파일에서만 고친다. 화면은 FirstStep.tsx 가 그린다.
  */
 
-import type { Chapter, StepBody, StepGuide } from "../setup/steps"
+import type { Chapter, StepBody, StepGuide, WhyPoint } from "../setup/steps"
 
 export type Course = "A" | "B" | "C"
 
@@ -128,11 +128,12 @@ const CODE_TAB: StepGuide = {
 
 /** 1번째 연수에서 복사해 보내는 첫 프롬프트. 한 파일로 끝나서 폴더에서 바로 확인할 수 있다. 2026-12-14 빈 폴더에서 레퍼런스 그림(make-ten-ref.png)과 이 문장 그대로 claude -p 로 만들어 본 결과가 public/examples/first-step/make-ten */
 const TEN_PROMPT = `첨부한 그림처럼 특수학급 수학 시간에 쓸 '10 만들기' 놀이를 index.html 파일 하나로 만들어 줘.
-- 10칸 틀(위 5칸, 아래 5칸)에 문제마다 1~9개의 빨간 공이 먼저 들어 있어.
-- 빈칸을 누르면 파란 공이 '톡' 소리와 함께 들어가고, 다시 누르면 빠져.
-- 틀 아래 식(빨간 공 수 + 파란 공 수 = 10)의 파란 공 수는 넣을 때마다 바로 바뀌어.
-- 10칸이 다 차면 틀이 반짝이고 '딩동댕' 소리와 함께 "10이 되었어요!"가 떠. [다음 문제] 버튼이 나와.
-- 5문제를 풀면 끝 화면에 푼 문제 수만큼 도장을 하나씩 찍어 주고 [다시 하기] 버튼을 보여 줘.
+- 나무 쟁반의 10칸(위 5칸, 아래 5칸)에 문제마다 1~9개의 사과가 먼저 들어 있어.
+- 빈칸을 누르면 귤이 '톡' 소리와 함께 통통 튀며 들어가고, 다시 누르면 빠져.
+- 쟁반 아래 식(사과 수 + 귤 수 = 10)의 귤 수는 넣을 때마다 바로 바뀌어.
+- 10칸이 다 차면 쟁반이 반짝이고 '딩동댕' 소리와 함께 "10이 되었어요!"가 떠. [다음 문제] 버튼이 나와.
+- 맨 위 별 5개는 문제를 풀 때마다 하나씩 노랗게 채워져. 5문제를 풀면 끝 화면에 큰 별과 [다시 하기] 버튼을 보여 줘.
+- 사과와 귤은 그림 파일 없이 코드(SVG)로 귀엽게 그려 줘.
 - 소리는 Web Audio로 만들고, 구석에 소리 끄기 버튼을 둬. 이모지는 쓰지 마.
 - 인터넷 없이 열리도록 다른 파일이나 외부 주소는 쓰지 마.
 다 만들면 파일이 어느 폴더에 생겼는지 알려 줘.`
@@ -691,7 +692,7 @@ export const STEPS: FsStep[] = [
     prompt: TEN_PROMPT,
     promptImage: {
       src: "/captures/first-step/make-ten-ref.png",
-      alt: "10 만들기 레퍼런스 그림: 10칸 틀에 빨간 공 4개와 파란 공 3개, 아래에 4 + 3 = 10 식과 다음 문제 버튼",
+      alt: "10 만들기 레퍼런스 그림: 나무 쟁반 10칸에 사과 4개와 귤 3개, 아래에 4 + 3 = 10 식과 다음 문제 버튼",
     },
     body: {
       lead: [
@@ -718,11 +719,11 @@ export const STEPS: FsStep[] = [
     id: "files",
     short: "폴더에서 확인",
     title: "폴더에서 만든 파일을 열어 봐요",
-    result: { src: "/captures/first-step/make-ten.jpg", caption: "빈칸을 눌러 공이 들어가면 성공이에요. 모양은 조금 달라도 괜찮아요." },
+    result: { src: "/captures/first-step/make-ten.jpg", caption: "빈칸을 눌러 귤이 들어가면 성공이에요. 모양은 조금 달라도 괜찮아요." },
     body: {
       lead: [
         "앞에서 만든 폴더를 파일 탐색기로 열면 index.html 파일이 생겨 있어요. 이 파일이 방금 만든 앱이에요.",
-        "두 번 누르면 인터넷 창으로 열려요. 빈칸을 눌러 공을 채우고, 10이 되면 소리가 나는지 확인해요.",
+        "두 번 누르면 인터넷 창으로 열려요. 빈칸을 눌러 귤을 채우고, 10이 되면 소리가 나는지 확인해요.",
       ],
       links: [],
       flow: [
@@ -772,11 +773,26 @@ export interface ShowcaseApp {
   credit?: string
 }
 
+/** 들어가며 쪽의 아이콘 항목. 아이콘은 '왜 바이브코딩인가?'(WhyView)와 같은 묶음 */
+export interface IntroPoint {
+  icon: WhyPoint["icon"]
+  title: string
+  desc?: string
+}
+
+/** 표지 다음 '들어가며' 두 쪽: 목표·뜻(1) → 채팅창과 내 PC 비교(2). '왜 바이브코딩인가?' 연수와 같은 서식 */
 export interface TrackGoal {
   headline: string
   lead: string
-  goals: string[]
-  terms: { word: string; meaning: string }[]
+  goals: IntroPoint[]
+  defines: { term: string; text: string; origin?: string }[]
+  compare: {
+    title: string
+    lead: string
+    before: { label: string; tools: string; points: IntroPoint[] }
+    after: { label: string; tools: string; points: IntroPoint[] }
+    closing: string
+  }
 }
 
 /** 한 연수: 표지·부(목차 묶음)·저장 이름. 부의 steps 는 STEPS 의 id 를 순서대로 */
@@ -801,7 +817,7 @@ const part = (id: string, title: string, steps: string[]): Chapter => ({ id, sho
 
 export const TEN_APP: ShowcaseApp = {
   tag: "첫 앱",
-  title: "10 만들기 수학 놀이",
+  title: "10 만들기 과일 쟁반",
   image: "/captures/first-step/make-ten.jpg",
   demo: "/examples/first-step/make-ten/index.html",
 }
@@ -817,18 +833,39 @@ export const TRACKS: Record<"first" | "handoff", Track> = {
     showcase: [TEN_APP],
     goal: {
       headline: "Claude Code로 첫 로컬 개발을 해 봐요",
-      lead: "로컬 개발은 내 컴퓨터 폴더 안에 앱 파일을 두고, 써 보고 고치기를 되풀이하며 만드는 방식이에요. 채팅은 코드를 글자로 보여 주지만, Claude Code는 그 폴더에 파일을 직접 만들고 고쳐요.",
+      lead: "코딩을 몰라도 말로 부탁하면, AI가 내 컴퓨터 폴더에 앱 파일을 직접 만들어요.",
       goals: [
-        "Claude 앱을 설치하고 Code 탭이 열리게 준비해요.",
-        "내 컴퓨터에 작업 폴더를 만들어 Code 탭에 연결해요.",
-        "프롬프트 하나로 '10 만들기' 수학 놀이를 만들고, 폴더에서 열어 직접 해 봐요.",
+        { icon: "robot", title: "Claude Code 준비하기", desc: "Claude 앱을 설치하고 Code 탭이 열리게 해요." },
+        { icon: "folder", title: "작업 폴더 연결하기", desc: "내 컴퓨터에 폴더를 만들어 Code 탭에 연결해요." },
+        { icon: "idea", title: "첫 앱 만들어 보기", desc: "그림과 프롬프트로 '10 만들기'를 만들고 직접 해 봐요." },
       ],
-      terms: [
-        { word: "바이브코딩", meaning: "코드를 한 줄씩 쓰는 대신, 만들고 싶은 것을 말로 설명하면 AI가 코드를 짜는 방식이에요. 나는 무엇을 만들지 정하고, 결과를 눌러 보며 고칠 곳을 말해요." },
-        { word: "로컬 개발", meaning: "로컬은 '내 컴퓨터 안'이라는 뜻이에요. 앱 파일이 내 폴더에 남아서 인터넷 없이 열고, 다음에 같은 폴더를 열어 이어서 고쳐요." },
-        { word: "Claude Code", meaning: "내 컴퓨터 폴더 안에서 파일을 만들고 고치는 AI예요. 코드를 보여 주기만 하지 않고 직접 저장해요. Claude 앱의 Code 탭에서 써요." },
-        { word: "프롬프트", meaning: "AI에게 보내는 요청 글이에요. 무엇을, 어떤 모양으로, 어떻게 움직이게 할지 적을수록 원하는 결과가 나와요." },
+      defines: [
+        { term: "바이브코딩", text: "만들고 싶은 것을 말로 설명하면 AI가 코드를 써 주는 방식이에요.", origin: "2025년 2월, AI 연구자 안드레이 카파시가 처음 붙인 이름이에요." },
+        { term: "로컬 개발", text: "내 컴퓨터(로컬) 폴더 안에서 앱 파일을 만들고, 고치며 키워 가는 방식이에요." },
       ],
+      compare: {
+        title: "채팅창을 넘어, 내 PC 폴더에서",
+        lead: "같은 Claude라도 어디에서 만드느냐에 따라 코드가 남는 곳이 달라요.",
+        before: {
+          label: "채팅창에서 만들 때",
+          tools: "Claude 채팅 · 제미나이",
+          points: [
+            { icon: "chat", title: "코드가 대화 속에만 있어요" },
+            { icon: "history", title: "고칠 때마다 다시 복사해 붙여 넣어요" },
+            { icon: "share", title: "파일로 만들어 옮기는 일은 내가 해요" },
+          ],
+        },
+        after: {
+          label: "Claude Code로 내 PC에서 만들 때",
+          tools: "로컬 개발",
+          points: [
+            { icon: "folder", title: "코드가 내 폴더에 파일로 남아요", desc: "인터넷 없이 열고, 다음에 같은 폴더에서 이어서 고쳐요." },
+            { icon: "robot", title: "AI가 파일을 직접 만들고 고쳐요", desc: "나는 말로 부탁하고, 결과를 눌러 보며 고칠 곳을 말해요." },
+            { icon: "idea", title: "그림을 붙여 원하는 모양을 보여 줘요", desc: "레퍼런스 그림이 있으면 생각한 모양에 가깝게 나와요." },
+          ],
+        },
+        closing: "오늘은 그 첫 파일, '10 만들기'를 내 폴더에 만들어요.",
+      },
     },
     parts: [
       part("p1", "준비하기", ["download", "install", "git", "restart", "ready"]),

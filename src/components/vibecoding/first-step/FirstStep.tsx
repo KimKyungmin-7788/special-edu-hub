@@ -6,12 +6,13 @@ import { SlideFrame } from "../setup/components/SlideFrame"
 import { StepView } from "../setup/components/StepView"
 import { COURSES, TRACKS, bodyFor, isStepDone, trackSteps } from "./steps"
 import { useFirstStepProgress } from "./useFirstStepProgress"
-import { CompareSlide, CourseSlide, Cover, FinishSlide, GoalSlide, GrowSlide, ImageExamples, PromptBox, ResultShot, StartSlide } from "./Slides"
+import { CompareSlide, CourseSlide, Cover, FinishSlide, GoalSlide, GrowSlide, ImageExamples, LocalSlide, PromptBox, ResultShot, StartSlide } from "./Slides"
 
-/** 화면 순서: 표지 → 목표 → 시작(유료 요금제 확인) → 1~3부 단계 */
+/** 화면 순서: 표지 → 들어가며(목표·로컬 개발) → 시작(유료 요금제 확인) → 1~3부 단계 */
 type Page =
   | { kind: "cover"; id: null; label: string }
   | { kind: "goal"; id: string; label: string }
+  | { kind: "local"; id: string; label: string }
   | { kind: "start"; id: string; label: string }
   | { kind: "step"; id: string; label: string; step: number }
 
@@ -39,7 +40,7 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
   const STEPS = trackSteps(track)
   const PAGES: Page[] = [
     { kind: "cover", id: null, label: "표지" },
-    ...(track.goal ? [{ kind: "goal", id: "goal", label: "목표" } as Page] : []),
+    ...(track.goal ? [{ kind: "goal", id: "goal", label: "목표" } as Page, { kind: "local", id: "local", label: "로컬 개발" } as Page] : []),
     ...(track.askPlan ? [{ kind: "start", id: "start", label: "시작" } as Page] : []),
     ...STEPS.map((s, step): Page => ({ kind: "step", id: s.id, label: s.short, step })),
   ]
@@ -107,6 +108,8 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
     )
   } else if (current.kind === "goal") {
     content = <GoalSlide goal={track.goal!} onNext={() => go(page + 1)} />
+  } else if (current.kind === "local") {
+    content = <LocalSlide goal={track.goal!} onPrev={() => go(page - 1)} onNext={() => go(page + 1)} />
   } else if (current.kind === "start") {
     content = (
       <StartSlide

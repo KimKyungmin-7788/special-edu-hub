@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from "react"
-import { ArrowRight, Check, Copy, Download, ExternalLink, ListChecks, Monitor, RotateCcw, Sparkles, X } from "lucide-react"
+import { ArrowLeft, ArrowRight, Check, Copy, Download, ExternalLink, ListChecks, Monitor, RotateCcw, Sparkles, X } from "lucide-react"
 import { Modal } from "@/components/ui/Modal"
 import { StepNav } from "../setup/components/StepView"
+import { PointIcon } from "../setup/components/WhyView"
 import { cn } from "@/lib/utils"
 import { COURSES, GROW_TIPS, IMAGE_EXAMPLES, NEXT_NOTICE, PLAN_LINK, type Course, type FsStep, type Track, type TrackGoal } from "./steps"
 
@@ -108,46 +109,106 @@ export function Cover({ track, total, resume, onStart, onReset }: { track: Track
   )
 }
 
-/** 표지 다음: 학습 목표와 오늘 처음 만나는 말 */
-export function GoalSlide({ goal, onNext }: { goal: TrackGoal; onNext: () => void }) {
+/** 들어가며 두 쪽의 틀: '왜 바이브코딩인가?'(WhyView)와 같은 머리·버튼 */
+function IntroFrame({ no, title, lead, onPrev, onNext, children }: { no: number; title: string; lead: string; onPrev?: () => void; onNext: () => void; children: ReactNode }) {
   return (
-    <div className="flex h-full flex-col gap-8 bg-hero px-6 py-10 lg:flex-row lg:items-center lg:gap-12 lg:px-16">
-      <section aria-labelledby="goal-title" className="flex flex-1 flex-col">
-        <span className="self-start whitespace-nowrap rounded-full bg-card px-3 py-1 text-sm font-semibold text-primary shadow-sm">이 연수의 목표</span>
-        <h1 id="goal-title" className="mt-4 text-3xl font-bold leading-tight tracking-tight break-keep text-hero-foreground lg:text-4xl">
-          {goal.headline}
-        </h1>
-        <p className="mt-4 text-lg leading-relaxed break-keep text-hero-muted">{goal.lead}</p>
-        <ol className="mt-6 flex flex-col gap-2.5">
-          {goal.goals.map((g, i) => (
-            <li key={g} className="flex items-start gap-3 rounded-xl bg-card px-4 py-3 shadow-sm">
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{i + 1}</span>
-              <span className="pt-0.5 text-lg font-semibold leading-snug break-keep">{g}</span>
-            </li>
-          ))}
-        </ol>
+    <div className="flex h-full flex-col justify-center bg-hero px-6 py-8 lg:px-16 lg:py-8">
+      <p className="text-base font-semibold text-hero-accent">
+        들어가며 <span className="whitespace-nowrap text-hero-muted">{no} / 2</span>
+      </p>
+      <h1 className="mt-2 text-3xl font-bold leading-tight tracking-tight break-keep text-hero-foreground lg:text-[2.5rem]">{title}</h1>
+      <p className="mt-2 text-lg leading-relaxed break-keep text-hero-muted">{lead}</p>
+      <div className="mt-6">{children}</div>
+      <div className="mt-6 flex gap-3">
+        {onPrev && (
+          <button
+            type="button"
+            onClick={onPrev}
+            className="inline-flex h-12 items-center gap-1.5 whitespace-nowrap rounded-2xl bg-card px-5 text-base font-medium shadow-sm transition-all duration-200 hover:shadow-md active:scale-95"
+          >
+            <ArrowLeft aria-hidden className="size-4" />
+            이전
+          </button>
+        )}
         <button
           type="button"
           onClick={onNext}
-          className="mt-8 inline-flex h-14 items-center gap-2 self-start whitespace-nowrap rounded-2xl bg-cta px-8 text-lg font-semibold text-cta-foreground shadow-sm transition-all duration-200 hover:shadow-md active:scale-95"
+          className="inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-2xl bg-cta px-7 text-base font-semibold text-cta-foreground shadow-sm transition-all duration-200 hover:shadow-md active:scale-95"
         >
-          시작하기
+          다음
           <ArrowRight aria-hidden className="size-5" />
         </button>
-      </section>
-
-      <section aria-labelledby="goal-terms" className="flex flex-col lg:w-[480px] lg:shrink-0">
-        <h2 id="goal-terms" className="text-xl font-bold text-hero-foreground">오늘 처음 만나는 말</h2>
-        <dl className="mt-4 flex flex-col gap-2.5">
-          {goal.terms.map((t) => (
-            <div key={t.word} className="rounded-xl bg-card px-4 py-3 shadow-sm">
-              <dt className="font-bold text-primary">{t.word}</dt>
-              <dd className="mt-1 leading-relaxed break-keep text-foreground">{t.meaning}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      </div>
     </div>
+  )
+}
+
+/** 들어가며 1: 오늘 할 일(아이콘 카드)과 바이브코딩·로컬 개발의 뜻 */
+export function GoalSlide({ goal, onNext }: { goal: TrackGoal; onNext: () => void }) {
+  return (
+    <IntroFrame no={1} title={goal.headline} lead={goal.lead} onNext={onNext}>
+      <p className="text-base font-bold text-hero-foreground">오늘 해 볼 일</p>
+      <ol className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-3">
+        {goal.goals.map((g, i) => (
+          <li key={g.title} className="flex gap-4 rounded-2xl bg-card p-5 shadow-sm">
+            <PointIcon icon={g.icon} size="lg" />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-hero-accent">{i + 1}</p>
+              <p className="text-xl font-bold leading-snug break-keep">{g.title}</p>
+              {g.desc && <p className="mt-1 leading-relaxed break-keep text-muted-foreground">{g.desc}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+      <dl className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+        {goal.defines.map((d) => (
+          <div key={d.term} className="rounded-2xl bg-brand-muted px-6 py-5">
+            <dt className="text-base font-semibold text-hero-accent">{d.term}란?</dt>
+            <dd className="mt-1 text-xl font-bold leading-snug break-keep text-brand-muted-foreground">{d.text}</dd>
+            {d.origin && <dd className="mt-1.5 text-sm break-keep text-hero-muted">{d.origin}</dd>}
+          </div>
+        ))}
+      </dl>
+    </IntroFrame>
+  )
+}
+
+/** 들어가며 2: 채팅창과 내 PC(로컬 개발) 비교 */
+export function LocalSlide({ goal, onPrev, onNext }: { goal: TrackGoal; onPrev: () => void; onNext: () => void }) {
+  const c = goal.compare
+  return (
+    <IntroFrame no={2} title={c.title} lead={c.lead} onPrev={onPrev} onNext={onNext}>
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+        <section className="rounded-2xl bg-card/70 p-6">
+          <p className="text-lg font-bold text-muted-foreground">{c.before.label}</p>
+          <p className="text-sm text-muted-foreground">{c.before.tools}</p>
+          <ul className="mt-4 space-y-3">
+            {c.before.points.map((p) => (
+              <li key={p.title} className="flex items-center gap-3">
+                <PointIcon icon={p.icon} tone="muted" />
+                <span className="text-lg break-keep text-foreground/80">{p.title}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className="rounded-2xl bg-card p-6 shadow-md ring-2 ring-primary">
+          <p className="text-lg font-bold text-primary">{c.after.label}</p>
+          <p className="text-sm text-muted-foreground">{c.after.tools}</p>
+          <ul className="mt-4 space-y-3">
+            {c.after.points.map((p) => (
+              <li key={p.title} className="flex items-center gap-3">
+                <PointIcon icon={p.icon} />
+                <span className="min-w-0">
+                  <span className="block text-lg font-bold break-keep">{p.title}</span>
+                  {p.desc && <span className="block break-keep text-muted-foreground">{p.desc}</span>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+      <p className="mt-5 text-center text-xl font-bold break-keep text-hero-foreground">{c.closing}</p>
+    </IntroFrame>
   )
 }
 
@@ -391,11 +452,10 @@ function ImageCopy({ src, alt }: { src: string; alt: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle")
   const file = src.split("/").pop()
   return (
-    <div>
-      <span className="text-sm font-bold text-brand-muted-foreground">① 레퍼런스 그림</span>
-      <div className="mt-2 flex items-center gap-4 rounded-lg bg-card p-2.5 ring-1 ring-border">
-        <img src={src} alt={alt} className="h-16 w-26 shrink-0 rounded-md bg-card object-contain ring-1 ring-border" />
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <img src={src} alt={alt} className="h-12 w-20 shrink-0 rounded-md bg-card object-contain ring-1 ring-border" />
+      <span className="whitespace-nowrap text-sm font-bold text-brand-muted-foreground">① 레퍼런스 그림</span>
+      <div className="ml-auto flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={async () => {
@@ -421,8 +481,7 @@ function ImageCopy({ src, alt }: { src: string; alt: string }) {
             <Download aria-hidden className="size-4" />
             내려받기
           </a>
-          {state === "failed" && <span role="status" className="text-sm text-muted-foreground">복사가 안 되면 내려받아서 넣어요.</span>}
-        </div>
+          {state === "failed" && <span role="status" className="w-full text-sm text-muted-foreground">복사가 안 되면 내려받아서 넣어요.</span>}
       </div>
     </div>
   )

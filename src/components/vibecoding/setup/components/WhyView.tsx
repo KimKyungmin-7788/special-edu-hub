@@ -99,7 +99,7 @@ export function WhyView({
   )
 }
 
-function PointIcon({
+export function PointIcon({
   icon,
   tone = "primary",
   size = "md",
