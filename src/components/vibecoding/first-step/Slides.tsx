@@ -248,28 +248,31 @@ export function WhyLocalSlide({ why, onNext, total }: { why: TrackWhy; onNext: (
 export function EnvsSlide({ envs, no, total, onPrev, onNext }: { envs: TrackEnvs; no: number; total: number; onPrev: () => void; onNext: () => void }) {
   return (
     <IntroFrame no={no} total={total} title={envs.headline} lead={envs.lead} onPrev={onPrev} onNext={onNext}>
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {envs.items.map((e) => (
-          <li key={e.name} className={cn("flex flex-col rounded-2xl bg-card p-5", e.today ? "shadow-md ring-2 ring-primary" : "bg-card/70")}>
-            <span className="flex items-center justify-between gap-2">
-              <span className={cn("text-xl font-bold whitespace-nowrap", e.today ? "text-primary" : "text-foreground")}>{e.name}</span>
-              {e.today && <span className="whitespace-nowrap rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">오늘</span>}
-            </span>
-            <span className="mt-0.5 text-sm text-muted-foreground break-keep">{e.place}</span>
-            <span className="mt-3 text-sm break-keep text-foreground/80">{e.tools}</span>
-            <dl className="mt-3 space-y-2 border-t pt-3 text-[15px]">
-              <div>
-                <dt className="text-xs font-semibold text-hero-accent">잘 맞는 일</dt>
-                <dd className="break-keep">{e.good}</dd>
-              </div>
-              <div>
-                <dt className="text-xs font-semibold text-muted-foreground">한계</dt>
-                <dd className="break-keep text-muted-foreground">{e.limit}</dd>
-              </div>
-            </dl>
-          </li>
-        ))}
-      </ul>
+      <div className="overflow-x-auto rounded-2xl bg-card shadow-sm">
+        <table className="w-full min-w-[720px] border-collapse text-left text-[15px]">
+          <thead>
+            <tr className="border-b text-sm text-muted-foreground">
+              {["방식", "작업 장소", "대표 도구", "잘 맞는 일", "한계"].map((h) => (
+                <th key={h} scope="col" className="whitespace-nowrap px-4 py-3 font-semibold">{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {envs.items.map((e) => (
+              <tr key={e.name} className={cn("border-b last:border-b-0", e.today && "bg-brand-soft outline-2 -outline-offset-2 outline-primary")}>
+                <th scope="row" className={cn("whitespace-nowrap px-4 py-3 text-base font-bold", e.today ? "text-primary" : "text-foreground")}>
+                  {e.name}
+                  {e.today && <span className="ml-2 rounded-full bg-primary px-2 py-0.5 align-middle text-xs font-bold text-primary-foreground">오늘</span>}
+                </th>
+                <td className={cn("whitespace-nowrap px-4 py-3", e.today && "font-semibold")}>{e.place}</td>
+                <td className="px-4 py-3 break-keep text-foreground/80">{e.tools}</td>
+                <td className={cn("px-4 py-3 break-keep", e.today && "font-semibold")}>{e.good}</td>
+                <td className="px-4 py-3 break-keep text-muted-foreground">{e.limit}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p className="mt-5 text-center text-xl font-bold break-keep text-hero-foreground">{envs.closing}</p>
     </IntroFrame>
   )
