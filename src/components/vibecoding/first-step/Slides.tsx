@@ -113,14 +113,15 @@ export function Cover({ track, total, resume, onStart, onReset }: { track: Track
 /** 들어가며 두 쪽의 틀: '왜 바이브코딩인가?'(WhyView)와 같은 머리·버튼 */
 function IntroFrame({ no, total = 2, title, lead, onPrev, onNext, children }: { no: number; total?: number; title: string; lead: string; onPrev?: () => void; onNext: () => void; children: ReactNode }) {
   return (
-    <div className="flex h-full flex-col justify-center bg-hero px-6 py-8 lg:px-16 lg:py-8">
+    <div className="flex h-full flex-col bg-hero px-6 py-8 lg:px-16 lg:pt-10 lg:pb-8">
       <p className="text-base font-semibold text-hero-accent">
         들어가며 <span className="whitespace-nowrap text-hero-muted">{no} / {total}</span>
       </p>
       <h1 className="mt-2 text-3xl font-bold leading-tight tracking-tight break-keep text-hero-foreground lg:text-[2.5rem]">{title}</h1>
       <p className="mt-2 text-lg leading-relaxed break-keep text-hero-muted">{lead}</p>
       <div className="mt-6">{children}</div>
-      <div className="mt-6 flex gap-3">
+      {/* 이전·다음은 쪽마다 같은 자리(오른쪽 아래)에 둬요. 따라 하기 단계의 이동 버튼과 같은 자리예요 */}
+      <div className="mt-6 flex justify-end gap-3 pt-2 lg:-mr-6 lg:mt-auto">
         {onPrev && (
           <button
             type="button"

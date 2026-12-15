@@ -266,6 +266,12 @@ export function StepView({
               </p>
             )}
 
+          </section>
+
+          <HelpPrompt key={step.id} items={body.help} where={helpWhere} ask={ask} />
+
+          {/* 이전·다음은 할 일 개수와 상관없이 늘 오른쪽 아래 같은 자리에 둬요 */}
+          <div className="rounded-2xl border bg-card px-5 pb-4 shadow-sm lg:mt-auto lg:px-4 [&>nav]:mt-0 [&>nav]:border-t-0">
             <StepNav
               allDone={allDone}
               prevLabel={prevLabel}
@@ -273,9 +279,7 @@ export function StepView({
               onPrev={onPrev}
               onNext={onNext}
             />
-          </section>
-
-          <HelpPrompt key={step.id} items={body.help} where={helpWhere} ask={ask} />
+          </div>
         </div>
       )}
     </div>
