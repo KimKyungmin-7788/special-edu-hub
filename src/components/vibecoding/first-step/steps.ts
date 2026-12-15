@@ -910,7 +910,7 @@ export const TRACKS: Record<"first" | "handoff", Track> = {
     },
     envs: {
       headline: "바이브코딩, 어디에서 만들까요?",
-      lead: "말로 AI에게 만들게 하는 방법은 같아요. 코드가 어디에 있고 어디서 실행되느냐에 따라 네 가지로 나뉘어요.",
+      lead: "바이브코딩은 작업 환경에 따라 4가지로 나눌 수 있어요.",
       items: [
         { name: "채팅창 개발", place: "대화창 안", tools: "Claude 아티팩트 · ChatGPT · 제미나이 캔버스", good: "한 화면짜리 게임·퀴즈, 시안 확인", limit: "커지면 고치고 관리하기 어려워요" },
         { name: "앱 빌더", place: "업체의 웹사이트", tools: "Lovable · Bolt · v0 · Replit", good: "설치 없이 로그인·저장까지 있는 앱", limit: "요금과 기능이 업체에 묶이기 쉬워요" },
