@@ -1,3 +1,4 @@
+import { PenCheck } from "@/components/ui/PenCheck"
 import {
   ArrowLeft,
   ArrowRight,
@@ -190,6 +191,7 @@ export function StepView({
             <ol className="mt-3 space-y-2">
               {body.checks.map((c, i) => {
                 const on = !!checks[c.id]
+                const firstOpen = body.checks.findIndex((x) => !checks[x.id])
                 return (
                   <li key={c.id}>
                     <div
@@ -210,22 +212,7 @@ export function StepView({
                           (on ? "" : "hover:bg-accent")
                         }
                       >
-                        <span
-                          className={
-                            "flex size-6 shrink-0 items-center justify-center rounded-md border-2 transition-colors " +
-                            (on
-                              ? "border-primary bg-primary text-primary-foreground"
-                              : "border-muted-foreground/40 bg-background group-hover:border-primary")
-                          }
-                        >
-                          {on && (
-                            <Check
-                              aria-hidden
-                              className="size-4"
-                              strokeWidth={3}
-                            />
-                          )}
-                        </span>
+                        <PenCheck on={on} nudge={i === firstOpen} />
                         <span
                           className={
                             "min-w-0 flex-1 " +
@@ -250,10 +237,12 @@ export function StepView({
                         {!c.ask && (
                           <span
                             className={
-                              "shrink-0 text-xs " +
+                              "shrink-0 whitespace-nowrap text-xs " +
                               (on
                                 ? "font-semibold text-primary"
-                                : "text-muted-foreground")
+                                : i === firstOpen
+                                  ? "font-semibold text-pen"
+                                  : "text-muted-foreground")
                             }
                           >
                             {on ? "완료" : "눌러서 체크"}

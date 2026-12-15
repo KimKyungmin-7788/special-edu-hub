@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react"
 import { ArrowLeft, ArrowRight, Check, Copy, Download, ExternalLink, ListChecks, Monitor, RotateCcw, Sparkles, X } from "lucide-react"
 import { Modal } from "@/components/ui/Modal"
 import { StepNav } from "../setup/components/StepView"
+import { PenCheck } from "@/components/ui/PenCheck"
 import { PointIcon, withIran } from "../setup/components/WhyView"
 import { cn } from "@/lib/utils"
 import { COURSES, GROW_TIPS, IMAGE_EXAMPLES, NEXT_CLASS, NEXT_NOTICE, PLAN_LINK, type Course, type FsStep, type Track, type TrackGoal } from "./steps"
@@ -157,20 +158,22 @@ export function GoalSlide({ goal, onNext }: { goal: TrackGoal; onNext: () => voi
   const [seen, setSeen] = useState<Record<number, boolean>>({})
   return (
     <IntroFrame no={1} title={goal.headline} lead={goal.lead} onNext={onNext}>
-      <p className="text-base font-bold text-hero-foreground">오늘 해 볼 일을 살펴보세요</p>
+      <p className="text-base font-bold text-hero-foreground">오늘 해 볼 일을 살펴보고 하나씩 체크하세요</p>
       <ol className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-3">
         {goal.goals.map((g, i) => {
           const on = !!seen[i]
+          const firstOpen = goal.goals.findIndex((_, k) => !seen[k])
           return (
             <li key={g.title}>
               <button
                 type="button"
-                aria-pressed={on}
+                role="checkbox"
+                aria-checked={on}
                 onClick={() => {
                   setSeen((v) => ({ ...v, [i]: !on }))
                   if (!on) speak(g.title)
                 }}
-                className={`flex h-full w-full gap-4 rounded-2xl bg-card p-5 text-left shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.98] ${on ? "ring-2 ring-primary" : ""}`}
+                className="flex h-full w-full gap-4 rounded-2xl bg-card p-5 text-left shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.98]"
               >
                 <span className="hidden sm:block">
                   <PointIcon icon={g.icon} size="lg" />
@@ -180,11 +183,9 @@ export function GoalSlide({ goal, onNext }: { goal: TrackGoal; onNext: () => voi
                   <span className="block text-xl font-bold leading-snug break-keep">{g.title}</span>
                   {g.desc && <span className="mt-1 block leading-relaxed break-keep text-muted-foreground">{g.desc}</span>}
                 </span>
-                <span
-                  aria-hidden
-                  className={`flex size-8 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`}
-                >
-                  {on && <Check className="size-5" />}
+                <span className="flex shrink-0 flex-col items-center gap-1.5">
+                  <PenCheck on={on} nudge={i === firstOpen} className="size-8" />
+                  <span className={`whitespace-nowrap text-xs font-semibold ${on ? "text-primary" : i === firstOpen ? "text-pen" : "text-muted-foreground"}`}>{on ? "확인" : "체크"}</span>
                 </span>
               </button>
             </li>

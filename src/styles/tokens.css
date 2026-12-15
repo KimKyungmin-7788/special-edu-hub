@@ -90,6 +90,8 @@
 
   --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
+  /* 빨간 펜 체크(연수 체크박스, PenCheck) */
+  --pen: #d92d20;
 
   --border: #e5e5e8;
   --input: #e5e5e8;

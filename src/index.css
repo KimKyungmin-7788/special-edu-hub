@@ -39,6 +39,7 @@
 
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-pen: var(--pen);
 
   --color-border: var(--border);
   --color-input: var(--input);
@@ -301,4 +302,44 @@
   .pledge-box[data-on="true"] { animation: none; }
   .pledge-box path { transition: none; }
   .pledge-heart { display: none; }
+}
+
+/* 빨간 펜 체크: 네모 칸에 펜으로 긋듯 체크가 그려진다(PenCheck). 아직 안 한 첫 칸은 살짝 깜박여 눌러 보게 한다 */
+.pen-box {
+  position: relative;
+}
+.pen-box svg {
+  position: absolute;
+  left: -12%;
+  top: -55%;
+  width: 150%;
+  height: 150%;
+  overflow: visible;
+  pointer-events: none;
+}
+.pen-box path {
+  fill: none;
+  stroke: var(--pen);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition: stroke-dashoffset 0.38s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+.pen-box[data-on="true"] path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+.pen-box[data-nudge="true"] {
+  animation: pen-nudge 1.6s ease-in-out infinite;
+}
+@keyframes pen-nudge {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pen) 0%, transparent); }
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--pen) 22%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pen-box path { transition: none; }
+  .pen-box[data-nudge="true"] { animation: none; }
 }
