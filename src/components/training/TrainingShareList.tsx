@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils"
 import { avatarTone, AVATAR_PHOTO } from "@/lib/avatarTone"
 import { getTalkCounts } from "@/lib/trainingTalks"
 import { getTrainingStats } from "@/lib/trainingStats"
-import { TrainingDetail } from "@/components/training/TrainingDetail"
+import { PostDetail, TrainingDetail } from "@/components/training/TrainingDetail"
 
 const KIND_ICON: Record<TrainingLinkKind, LucideIcon> = { slides: Presentation, video: PlayCircle, file: FileText, link: Link2 }
 
@@ -171,7 +171,7 @@ function StageRows({ courses, posts }: { courses: TrainingCourse[]; posts: Board
         </div>
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {open.map((p) => <FixedCard key={p.slug} course={c} page={p} step={step(p)} talk={talkLine(`${c.slug}/${p.slug}`)} stat={statLine(`${c.slug}/${p.slug}`)} />)}
-          {mine.map((post) => <Card key={post.id} post={post} step={step()} />)}
+          {mine.map((post) => <Card key={post.id} post={post} step={step()} course={c} />)}
           {soon.map((p) => <li key={p.slug} className="flex min-h-28 flex-col justify-center gap-1.5 rounded-xl border border-dashed p-4">
             <span className="text-sm font-bold text-primary">{step(p)}</span>
             <span className="text-base font-semibold leading-snug break-keep text-foreground/80">{p.short ?? p.label}</span>
@@ -179,7 +179,7 @@ function StageRows({ courses, posts }: { courses: TrainingCourse[]; posts: Board
           </li>)}
           {(c.privateSlots ?? []).map((x) => {
             const post = posts.find((p) => p.id === x.postId)
-            return post ? <Card key={x.postId} post={post} step={step()} /> : <li key={x.postId} className="flex min-h-28 flex-col justify-center gap-1.5 rounded-xl border border-dashed p-4">
+            return post ? <Card key={x.postId} post={post} step={step()} course={c} /> : <li key={x.postId} className="flex min-h-28 flex-col justify-center gap-1.5 rounded-xl border border-dashed p-4">
               <span className="text-sm font-bold text-primary">{step()}</span>
               <span className="text-base font-semibold leading-snug break-keep text-foreground/80">{x.label}</span>
               <span className="w-fit whitespace-nowrap rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground">비공개</span>
@@ -219,11 +219,15 @@ function Cover({ post, compact = false }: { post: BoardPost; compact?: boolean }
   const Icon = KIND_ICON[post.links?.[0]?.kind as TrainingLinkKind] ?? BookOpen
   const info = materialInfo(post)
   if (post.cover_url) return <img src={post.cover_url} alt="" loading="lazy" className="aspect-video w-full object-cover" />
-  return <div aria-hidden className={cn("flex aspect-video w-full flex-col justify-between bg-hero-foreground text-primary-foreground", compact ? "items-center justify-center p-2" : "gap-3 p-5")}>
-    {compact ? <Icon className="size-6" /> : <>
-      <span className="text-xs text-primary-foreground/80">{info?.heading ?? postKinds(post)[0]?.label ?? "함께 여는 연수"}</span>
-      <span className="line-clamp-3 text-2xl leading-snug font-bold tracking-tight break-keep">{post.title}</span>
-      {info ? <span className="flex flex-wrap items-center gap-1.5 text-xs">{info.topics.map((topic, i) => <span key={topic} className="inline-flex items-center gap-1.5">{i > 0 && <ArrowRight className="size-3" />}<span className="rounded border border-primary-foreground/30 px-1.5 py-0.5">{topic}</span></span>)}</span> : <Icon className="ml-auto size-6" />}
+  // 기본 연수 카드와 같은 연한 표지: 작은 윗줄 + 큰 제목 + (있으면) 자료 화면
+  return <div aria-hidden className={cn("flex aspect-video w-full flex-col justify-between bg-brand-soft", compact ? "items-center justify-center p-2 text-primary" : "gap-3 p-5")}>
+    {compact ? <Icon className="size-6" /> : info?.card ? <>
+      <span><span className="block text-sm font-bold break-keep text-primary">{info.card.hook}</span><span className="mt-1 block text-2xl leading-snug font-bold break-keep text-foreground sm:text-3xl">{info.card.title}</span></span>
+      <span className="grid grid-cols-2 gap-2"><img src={info.card.shot} alt="" loading="lazy" className="aspect-[16/10] w-full rounded-md border bg-card object-cover object-top" /></span>
+    </> : <>
+      <span className="text-sm font-bold text-primary">{postKinds(post)[0]?.label ?? "함께 여는 연수"}</span>
+      <span className="line-clamp-3 text-2xl leading-snug font-bold tracking-tight break-keep text-foreground">{post.title}</span>
+      <Icon className="ml-auto size-6 text-primary" />
     </>}
   </div>
 }
@@ -236,12 +240,14 @@ function Kinds({ post }: { post: BoardPost }) {
   </span>
 }
 
-function Card({ post, step }: { post: BoardPost; step?: string }) {
+function Card({ post, step, course }: { post: BoardPost; step?: string; course?: TrainingCourse }) {
   const to = boardPostPath("training", post.id)
   const info = materialInfo(post)
   const author = post.author?.nickname || "사용자"
+  const [detail, setDetail] = useState(false)
   return <li className="flex flex-col overflow-hidden rounded-xl border bg-card transition-colors hover:border-brand-line">
-    <Link to={to} tabIndex={-1} aria-hidden><Cover post={post} /></Link>
+    {detail && <PostDetail post={post} eyebrow={course ? `${course.title}${step ? ` · ${step}` : ""}` : training.share.title} tags={<><Kinds post={post} />{info && <span className="rounded bg-brand-soft px-2 py-1 text-xs text-primary">{info.badge}</span>}</>} cover={info?.card ? <img src={info.card.shot} alt="" className="w-full rounded-lg border bg-card shadow-sm" /> : <div className="overflow-hidden rounded-lg border shadow-sm"><Cover post={post} /></div>} summary={info?.summary} onClose={() => setDetail(false)} />}
+    <button type="button" tabIndex={-1} aria-hidden onClick={() => setDetail(true)} className="text-left"><Cover post={post} /></button>
     <div className="flex flex-1 flex-col p-4">
       {step && <span className="mb-2 text-sm font-bold text-primary">{step}</span>}
       <div className="flex flex-wrap items-center gap-1.5">{post.pinned && <Pin className="size-3.5 text-primary" aria-label="고정" />}<Kinds post={post} />{info && <span className="rounded bg-brand-soft px-2 py-1 text-xs text-primary">{info.badge}</span>}</div>
@@ -252,7 +258,7 @@ function Card({ post, step }: { post: BoardPost; step?: string }) {
           {post.author?.avatar_url ? <img src={post.author.avatar_url} alt="" loading="lazy" className="size-full object-cover" /> : author[0]}
         </span>{author}
       </ProfileTrigger></div>
-      <div className="mt-auto pt-4"><Link to={to} className="flex items-center justify-between rounded-lg bg-primary px-4 py-3 text-base font-bold text-primary-foreground transition-opacity hover:opacity-90">자세히 보기<ArrowRight className="size-5" aria-hidden /></Link></div>
+      <div className="mt-auto pt-4"><button type="button" onClick={() => setDetail(true)} className="flex w-full items-center justify-between rounded-lg bg-primary px-4 py-3 text-base font-bold text-primary-foreground transition-opacity hover:opacity-90">자세히 보기<ArrowRight className="size-5" aria-hidden /></button></div>
     </div>
   </li>
 }

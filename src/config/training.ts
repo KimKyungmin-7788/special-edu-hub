@@ -173,4 +173,6 @@ export const setupMaterial = {
   topics: ["GitHub", "Supabase", "Vercel"],
   badge: "Windows",
   summary: "3장 · 8단계로 차근차근 따라 해요.",
+  /** 카드 표지: 기본 연수 카드와 같은 모양(윗줄·큰 제목·자료 화면) */
+  card: { hook: "3가지 필수 플랫폼을 내 AI에 연결하는", title: "최소한의 환경구축", shot: "/captures/setup/platforms.jpg" },
 }

@@ -1,12 +1,16 @@
-import { useEffect } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 import { Link } from "react-router-dom"
-import { ArrowRight, X } from "lucide-react"
+import { ArrowRight, ExternalLink, X } from "lucide-react"
 import { soonLabel, trainingPath, type TrainingCourse, type TrainingPage } from "@/config/training"
 import { TRACKS, type Track } from "@/components/vibecoding/first-step/steps"
 import { useTrainingTalks, type Talk } from "@/lib/trainingTalks"
 import { relativeTime } from "@/lib/time"
 import { TrainingEngage } from "@/components/training/TrainingEngage"
 import { KIND_TONE, kindLabel } from "@/components/training/TalkDrawer"
+import { boardPostPath, type BoardPost } from "@/lib/board"
+import { getComments, type Comment } from "@/lib/comments"
+import { plainMentions } from "@/lib/mentions"
+import { cn } from "@/lib/utils"
 
 /** 연수 이 브라우저에서 마지막으로 보던 화면 id(useFirstStepProgress 와 같은 저장 이름). 없으면 null */
 function savedLast(track: Track): string | null {
@@ -28,17 +32,6 @@ export function TrainingDetail({ course, page, step, onClose }: { course: Traini
   const { talks } = useTrainingTalks(trackKey)
   const base = trainingPath(course.slug, page.slug)
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose()
-    window.addEventListener("keydown", onKey)
-    const prev = document.body.style.overflow
-    document.body.style.overflow = "hidden"
-    return () => {
-      window.removeEventListener("keydown", onKey)
-      document.body.style.overflow = prev
-    }
-  }, [onClose])
-
   const first = track ? (track.why ? "why" : track.goal ? "goal" : track.askPlan ? "start" : track.parts[0]?.steps[0]) : null
   const last = track ? savedLast(track) : null
   const startTo = `${base}?step=${last ?? first ?? ""}`
@@ -49,18 +42,8 @@ export function TrainingDetail({ course, page, step, onClose }: { course: Traini
   const shot = page.cover?.shots[0] ?? track?.showcase[0]?.image
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center lg:p-8" role="dialog" aria-modal="true" aria-label={`${page.label} 자세히 보기`}>
-      <button type="button" aria-label="닫기" onClick={onClose} className="absolute inset-0 bg-foreground/40" />
-      <div className="relative flex h-full w-full flex-col bg-card shadow-2xl lg:h-auto lg:max-h-[88svh] lg:max-w-5xl lg:rounded-2xl">
-        <header className="flex items-center justify-between border-b px-5 py-3 lg:px-8">
-          <span className="text-sm text-muted-foreground">{step ? `${course.title} · ${step}` : course.title}</span>
-          <button type="button" onClick={onClose} aria-label="닫기" className="rounded-md p-1 hover:bg-accent">
-            <X aria-hidden className="size-5" />
-          </button>
-        </header>
-        <div className="min-h-0 flex-1 overflow-y-auto lg:grid lg:grid-cols-[1.1fr_1fr] lg:overflow-hidden">
-          {/* 왼쪽: 그림·소개·버튼·목차 */}
-          <div className="lg:overflow-y-auto lg:border-r">
+    <DetailShell label={page.label} eyebrow={step ? `${course.title} · ${step}` : course.title} onClose={onClose}
+      left={<>
             {shot && (
               <div className="border-b bg-brand-soft px-10 py-6">
                 <img src={shot} alt="" className="mx-auto w-full max-w-sm rounded-lg border bg-card shadow-sm" />
@@ -109,10 +92,8 @@ export function TrainingDetail({ course, page, step, onClose }: { course: Traini
                 </section>
               )}
             </div>
-          </div>
-
-          {/* 오른쪽: 후기·질문 */}
-          <div className="border-t p-5 lg:overflow-y-auto lg:border-t-0 lg:px-8 lg:py-6">
+      </>}
+      right={<>
             <TalkList title="후기" items={reviews} replies={replies} empty="아직 후기가 없어요." first />
             <TalkList title="질문" note="어려웠어요 포함" items={asks} replies={replies} empty="아직 질문이 없어요." />
             {tops.length > 0 && (
@@ -121,10 +102,119 @@ export function TrainingDetail({ course, page, step, onClose }: { course: Traini
                 <ArrowRight aria-hidden className="size-4" />
               </Link>
             )}
-          </div>
+      </>}
+    />
+  )
+}
+
+/** 자세히 보기 창의 틀: 가운데 큰 창(넓은 화면 왼쪽 소개·오른쪽 반응, 휴대폰 전체). Esc·바깥 누르면 닫힘 */
+function DetailShell({ label, eyebrow, onClose, left, right }: { label: string; eyebrow: string; onClose: () => void; left: ReactNode; right: ReactNode }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose()
+    window.addEventListener("keydown", onKey)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    return () => {
+      window.removeEventListener("keydown", onKey)
+      document.body.style.overflow = prev
+    }
+  }, [onClose])
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center lg:p-8" role="dialog" aria-modal="true" aria-label={`${label} 자세히 보기`}>
+      <button type="button" aria-label="닫기" onClick={onClose} className="absolute inset-0 bg-foreground/40" />
+      <div className="relative flex h-full w-full flex-col bg-card shadow-2xl lg:h-auto lg:max-h-[88svh] lg:max-w-5xl lg:rounded-2xl">
+        <header className="flex items-center justify-between border-b px-5 py-3 lg:px-8">
+          <span className="text-sm text-muted-foreground">{eyebrow}</span>
+          <button type="button" onClick={onClose} aria-label="닫기" className="rounded-md p-1 hover:bg-accent">
+            <X aria-hidden className="size-5" />
+          </button>
+        </header>
+        <div className="min-h-0 flex-1 overflow-y-auto lg:grid lg:grid-cols-[1.1fr_1fr] lg:overflow-hidden">
+          {/* 왼쪽: 그림·소개·버튼 */}
+          <div className="lg:overflow-y-auto lg:border-r">{left}</div>
+          {/* 오른쪽: 후기·질문 또는 댓글 */}
+          <div className="border-t p-5 lg:overflow-y-auto lg:border-t-0 lg:px-8 lg:py-6">{right}</div>
         </div>
       </div>
     </div>
+  )
+}
+
+/**
+ * 회원이 올린 연수 글 카드의 [자세히 보기] → 기본 연수와 같은 창.
+ * [학습 시작하기]는 첫 연수 자료(새 탭), 좋아요·댓글 쓰기는 글 화면에서. 오른쪽은 최근 댓글 3개.
+ */
+export function PostDetail({ post, eyebrow, cover, tags, summary, onClose }: { post: BoardPost; eyebrow: string; cover?: ReactNode; tags?: ReactNode; summary?: string; onClose: () => void }) {
+  const [comments, setComments] = useState<Comment[] | null>(null)
+  useEffect(() => {
+    getComments({ kind: "post", id: post.id }).then(setComments, () => setComments([]))
+  }, [post.id])
+  const to = boardPostPath("training", post.id)
+  const start = post.links?.[0]
+  const tops = (comments ?? []).filter((c) => !c.parentId).reverse()
+  const replies = (id: string) => (comments ?? []).filter((c) => c.parentId === id).length
+  const count = post.comments[0]?.count ?? 0
+
+  return (
+    <DetailShell label={post.title} eyebrow={eyebrow} onClose={onClose}
+      left={<>
+        {cover && <div className="border-b bg-brand-soft px-10 py-6"><div className="mx-auto w-full max-w-sm">{cover}</div></div>}
+        <div className="p-5 lg:px-8 lg:py-6">
+          {tags && <div className="flex flex-wrap gap-1.5">{tags}</div>}
+          <h2 className={cn("text-2xl font-bold leading-snug break-keep lg:text-3xl", tags && "mt-3")}>{post.title}</h2>
+          {summary && <p className="mt-2 text-base text-muted-foreground break-keep lg:text-lg">{summary}</p>}
+          <p className="mt-4 text-sm text-muted-foreground">
+            {post.author?.nickname ?? "회원"} · 조회 {post.view_count.toLocaleString()} · 좋아요 {post.like_count.toLocaleString()} · 댓글 {count.toLocaleString()}
+          </p>
+          {start ? (
+            <a
+              href={start.url}
+              target="_blank"
+              rel="noopener"
+              className="mt-4 flex h-14 items-center justify-center gap-2 rounded-2xl bg-cta text-lg font-bold text-cta-foreground shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.98]"
+            >
+              학습 시작하기
+              <ExternalLink aria-hidden className="size-5" />
+            </a>
+          ) : null}
+          <Link to={to} className="mt-3 flex h-12 items-center justify-center gap-2 rounded-2xl border text-base font-semibold hover:bg-accent">
+            글 보기 · 좋아요 · 댓글 남기기
+            <ArrowRight aria-hidden className="size-4" />
+          </Link>
+        </div>
+      </>}
+      right={<>
+        <section>
+          <h3 className="text-lg font-bold">
+            댓글 <span className="text-primary tabular-nums">{count}</span>
+          </h3>
+          {comments === null ? (
+            <p className="mt-2 border-t py-3 text-sm text-muted-foreground">불러오는 중이에요.</p>
+          ) : tops.length === 0 ? (
+            <p className="mt-2 border-t py-3 text-sm text-muted-foreground">아직 댓글이 없어요.</p>
+          ) : (
+            <ul className="mt-2">
+              {tops.slice(0, 3).map((c) => (
+                <li key={c.id} className="border-t py-3">
+                  <p className="line-clamp-3 text-[15px] leading-relaxed break-keep">{plainMentions(c.body)}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {c.author.nickname ?? "회원"} · {relativeTime(c.createdAt)}
+                    {replies(c.id) > 0 && ` · 답글 ${replies(c.id)}`}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        {tops.length > 0 && (
+          <Link to={to} className="mt-1 flex items-center gap-1 border-t py-3 text-sm font-bold text-primary hover:underline">
+            댓글 모두 보기 ({count})
+            <ArrowRight aria-hidden className="size-4" />
+          </Link>
+        )}
+      </>}
+    />
   )
 }
 
