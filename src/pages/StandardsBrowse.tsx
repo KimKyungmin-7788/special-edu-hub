@@ -2,10 +2,12 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "react-router-dom"
 import { Search } from "lucide-react"
 import { SubjectSidebar } from "@/components/app/SubjectSidebar"
+import { StandardsGapMap } from "@/components/app/StandardsGapMap"
 import { AppCardList } from "@/components/home/AppCardList"
 import { PracticeCard } from "@/components/practice/PracticeCard"
 import { PenCheck } from "@/components/ui/PenCheck"
 import { getApps, type App } from "@/lib/apps"
+import { useAuth } from "@/lib/auth"
 import { getPractices, type Practice } from "@/lib/practices"
 import {
   loadStandardsLite,
@@ -30,18 +32,27 @@ const EMPTY: Linked = { apps: [], practices: [] }
 export function StandardsBrowse() {
   usePageTitle("성취기준으로 찾기")
   const [params, setParams] = useSearchParams()
+  const { profile, isStaff } = useAuth()
+  // 빈칸 지도는 인증 교사·운영진에게만(화면 안내용, 담긴 숫자는 공개 자료에서 센 것)
+  const canSeeMap = Boolean(profile?.isTeacherVerified) || isStaff
+  const showMap = canSeeMap && params.get("view") === "map"
   const [standards, setStandards] = useState<StandardLite[] | null>(null)
   const [apps, setApps] = useState<App[]>([])
   const [practices, setPractices] = useState<Practice[]>([])
   const [failed, setFailed] = useState(false)
+  const [linkReady, setLinkReady] = useState(false)
 
   useEffect(() => {
     let alive = true
     loadStandardsLite()
       .then((m) => alive && setStandards([...m.values()]))
       .catch(() => alive && setFailed(true))
-    getApps().then((d) => alive && setApps(d))
-    getPractices().then((d) => alive && setPractices(d))
+    Promise.all([getApps(), getPractices()]).then(([a, p]) => {
+      if (!alive) return
+      setApps(a)
+      setPractices(p)
+      setLinkReady(true)
+    })
     return () => {
       alive = false
     }
@@ -137,7 +148,47 @@ export function StandardsBrowse() {
         <SubjectSidebar />
 
         <section className="min-w-0 flex-1">
-          <h1 className="text-2xl font-semibold tracking-tight">성취기준으로 찾기</h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl font-semibold tracking-tight">성취기준으로 찾기</h1>
+            {canSeeMap && (
+              <div className="flex gap-1" role="group" aria-label="보기">
+                {[
+                  { v: null, label: "목록" },
+                  { v: "map", label: "빈칸 지도" },
+                ].map((o) => {
+                  const on = (o.v === "map") === showMap
+                  return (
+                    <button
+                      key={o.label}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => update({ view: o.v })}
+                      className={cn(
+                        "shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-sm transition-colors",
+                        on
+                          ? "border-foreground bg-accent font-semibold text-accent-foreground"
+                          : "border-border text-muted-foreground hover:bg-accent hover:text-foreground",
+                      )}
+                    >
+                      {o.label}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+
+          {showMap ? (
+            standards && linkReady ? (
+              <StandardsGapMap
+                standards={standards}
+                hasLinked={(c) => countOf(c).apps.length + countOf(c).practices.length > 0}
+              />
+            ) : (
+              <p className="py-10 text-sm text-muted-foreground">불러오는 중…</p>
+            )
+          ) : (
+          <>
 
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <div className="flex gap-1" role="group" aria-label="학교급">
@@ -264,6 +315,8 @@ export function StandardsBrowse() {
                 )
               })}
             </ul>
+          )}
+          </>
           )}
         </section>
       </div>

@@ -27,6 +27,7 @@ export function WritePage() {
   const { categoryId } = useParams<{ categoryId: string }>()
   const [params] = useSearchParams()
   const isSeedling = params.get("room") === "seedling"
+  const initialCode = params.get("code")
   const category = categoryId ? getCategory(categoryId) : undefined
   usePageTitle(isSeedling ? "새싹자료 등록" : category ? `${category.name} 글쓰기` : "글쓰기")
   const { user, loading: authLoading } = useAuth()
@@ -102,7 +103,7 @@ export function WritePage() {
       )}
 
       {state.kind === "ready" && categoryId && (
-        <WriteForm isSeedling={isSeedling} categoryId={categoryId} defaultAuthorName={state.authorName} />
+        <WriteForm isSeedling={isSeedling} categoryId={categoryId} defaultAuthorName={state.authorName} initialCodes={initialCode ? [initialCode] : []} />
       )}
     </div>
   )

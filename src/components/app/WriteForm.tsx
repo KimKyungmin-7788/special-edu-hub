@@ -98,6 +98,7 @@ export function WriteForm({
   isSeedling: seedlingMode = false,
   app,
   moveToGeneral = false,
+  initialCodes = [],
 }: {
   categoryId: string
   defaultAuthorName?: string
@@ -106,6 +107,8 @@ export function WriteForm({
   app?: App
   /** 새싹자료를 일반 자료방으로 옮기기: 일반 자료 칸으로 보여 주고, 저장하면 새싹 구분을 푼다. */
   moveToGeneral?: boolean
+  /** 새 글에 미리 골라 둘 성취기준 코드(빈칸 지도의 '이 성취기준으로 자료 올리기'에서 ?code=) */
+  initialCodes?: string[]
 }) {
   const navigate = useNavigate()
   const isEdit = app != null
@@ -183,7 +186,7 @@ export function WriteForm({
       })
   }, [app])
   const [summary, setSummary] = useState(app?.summary ?? "")
-  const [achievementCodes, setAchievementCodes] = useState<string[]>(app?.achievementCodes ?? [])
+  const [achievementCodes, setAchievementCodes] = useState<string[]>(app?.achievementCodes ?? initialCodes)
   const [finderOpen, setFinderOpen] = useState(false)
   const [manualOpen, setManualOpen] = useState(false)
   const [intent, setIntent] = useState(app?.educationalIntent ?? "")
