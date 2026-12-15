@@ -25,6 +25,7 @@ const TARGET_LABEL: Record<Report["targetType"], string> = {
   app: "앱",
   comment: "댓글",
   post: "게시글",
+  talk: "연수 질문·후기",
 }
 
 export function AdminReportQueue() {
