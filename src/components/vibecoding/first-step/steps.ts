@@ -820,7 +820,7 @@ export interface IntroPoint {
   desc?: string
 }
 
-/** 표지 다음 '들어가며' 두 쪽: 목표·뜻(1) → 채팅창과 내 PC 비교(2). '왜 바이브코딩인가?' 연수와 같은 서식 */
+/** 들어가며의 학습 목표·뜻 쪽. '왜 바이브코딩인가?' 연수와 같은 서식 */
 export interface TrackGoal {
   headline: string
   lead: string
@@ -828,13 +828,6 @@ export interface TrackGoal {
   /** 뜻 상자 아래 강조 띠 */
   key: string
   defines: { term: string; text: string; origin?: string; pros?: string[] }[]
-  compare: {
-    title: string
-    lead: string
-    before: { label: string; tools: string; points: IntroPoint[] }
-    after: { label: string; tools: string; points: IntroPoint[] }
-    closing: string
-  }
 }
 
 /** 들어가며 맨 앞: 교육자료는 왜 로컬 개발인가(당위성). 교육자료의 특성 → 로컬 개발이 채우는 방식 */
@@ -936,30 +929,6 @@ export const TRACKS: Record<"first" | "handoff", Track> = {
           pros: ["만든 앱이 내 파일로 남아요", "언제든 같은 폴더를 열어 이어서 고쳐요", "인터넷 없이 교실 PC·태블릿에서 열어요"],
         },
       ],
-      compare: {
-        title: "채팅창을 넘어, 내 PC 폴더에서",
-        lead: "같은 Claude라도 어디에서 만드느냐에 따라 코드가 남는 곳이 달라요.",
-        before: {
-          label: "채팅창에서 만들 때",
-          tools: "Claude 채팅 · 제미나이",
-          points: [
-            { icon: "chat", title: "코드가 대화 속에만 있어요" },
-            { icon: "history", title: "고칠 때마다 다시 복사해 붙여 넣어요" },
-            { icon: "share", title: "파일로 만들어 옮기는 일은 내가 해요" },
-          ],
-        },
-        after: {
-          label: "Claude Code로 내 PC에서 만들 때",
-          tools: "로컬 개발",
-          points: [
-            { icon: "history", title: "버전을 올리며 아이디어를 계속 키워 가요", desc: "처음 만든 앱에 기능을 하나씩 더하며 우리 반에 맞게 넓혀 가요." },
-            { icon: "folder", title: "코드가 내 폴더에 파일로 남아요", desc: "인터넷 없이 열고, 다음에 같은 폴더에서 이어서 고쳐요." },
-            { icon: "robot", title: "AI가 파일을 직접 만들고 고쳐요", desc: "나는 말로 부탁하고, 결과를 눌러 보며 고칠 곳을 말해요." },
-            { icon: "idea", title: "그림을 붙여 원하는 모양을 보여 줘요", desc: "레퍼런스 그림이 있으면 생각한 모양에 가깝게 나와요." },
-          ],
-        },
-        closing: "오늘은 그 첫 파일, '10 만들기'를 내 폴더에 만들어요.",
-      },
     },
     parts: [
       part("p1", "준비하기", ["download", "install", "git", "restart", "ready"]),

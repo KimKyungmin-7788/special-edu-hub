@@ -278,45 +278,6 @@ export function EnvsSlide({ envs, no, total, onPrev, onNext }: { envs: TrackEnvs
   )
 }
 
-/** 들어가며 2: 채팅창과 내 PC(로컬 개발) 비교 */
-export function LocalSlide({ goal, onPrev, onNext, no = 2, total = 2 }: { goal: TrackGoal; onPrev: () => void; onNext: () => void; no?: number; total?: number }) {
-  const c = goal.compare
-  return (
-    <IntroFrame no={no} total={total} title={c.title} lead={c.lead} onPrev={onPrev} onNext={onNext}>
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-        <section className="rounded-2xl bg-card/70 p-6">
-          <p className="text-lg font-bold text-muted-foreground">{c.before.label}</p>
-          <p className="text-sm text-muted-foreground">{c.before.tools}</p>
-          <ul className="mt-4 space-y-3">
-            {c.before.points.map((p) => (
-              <li key={p.title} className="flex items-center gap-3">
-                <PointIcon icon={p.icon} tone="muted" />
-                <span className="text-lg break-keep text-foreground/80">{p.title}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section className="rounded-2xl bg-card p-6 shadow-md ring-2 ring-primary">
-          <p className="text-lg font-bold text-primary">{c.after.label}</p>
-          <p className="text-sm text-muted-foreground">{c.after.tools}</p>
-          <ul className="mt-4 space-y-3">
-            {c.after.points.map((p) => (
-              <li key={p.title} className="flex items-center gap-3">
-                <PointIcon icon={p.icon} />
-                <span className="min-w-0">
-                  <span className="block text-lg font-bold break-keep">{p.title}</span>
-                  {p.desc && <span className="block break-keep text-muted-foreground">{p.desc}</span>}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
-      <p className="mt-5 text-center text-xl font-bold break-keep text-hero-foreground">{c.closing}</p>
-    </IntroFrame>
-  )
-}
-
 /** 시작: 유료 요금제를 쓰는지 묻기 */
 export function StartSlide({ plan, onYes, onNo }: { plan: "yes" | "no" | null; onYes: () => void; onNo: () => void }) {
   return (
