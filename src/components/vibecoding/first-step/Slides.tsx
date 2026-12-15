@@ -5,7 +5,7 @@ import { StepNav } from "../setup/components/StepView"
 import { PenCheck } from "@/components/ui/PenCheck"
 import { PointIcon, withIran } from "../setup/components/WhyView"
 import { cn } from "@/lib/utils"
-import { COURSES, GROW_TIPS, IMAGE_EXAMPLES, NEXT_CLASS, NEXT_NOTICE, PLAN_LINK, type Course, type FsStep, type Track, type TrackGoal } from "./steps"
+import { COURSES, GROW_TIPS, IMAGE_EXAMPLES, NEXT_CLASS, NEXT_NOTICE, PLAN_LINK, type Course, type FsStep, type Track, type TrackGoal, type TrackWhy } from "./steps"
 
 interface NavProps {
   /** 단계 번호(1부터) */
@@ -111,11 +111,11 @@ export function Cover({ track, total, resume, onStart, onReset }: { track: Track
 }
 
 /** 들어가며 두 쪽의 틀: '왜 바이브코딩인가?'(WhyView)와 같은 머리·버튼 */
-function IntroFrame({ no, title, lead, onPrev, onNext, children }: { no: number; title: string; lead: string; onPrev?: () => void; onNext: () => void; children: ReactNode }) {
+function IntroFrame({ no, total = 2, title, lead, onPrev, onNext, children }: { no: number; total?: number; title: string; lead: string; onPrev?: () => void; onNext: () => void; children: ReactNode }) {
   return (
     <div className="flex h-full flex-col justify-center bg-hero px-6 py-8 lg:px-16 lg:py-8">
       <p className="text-base font-semibold text-hero-accent">
-        들어가며 <span className="whitespace-nowrap text-hero-muted">{no} / 2</span>
+        들어가며 <span className="whitespace-nowrap text-hero-muted">{no} / {total}</span>
       </p>
       <h1 className="mt-2 text-3xl font-bold leading-tight tracking-tight break-keep text-hero-foreground lg:text-[2.5rem]">{title}</h1>
       <p className="mt-2 text-lg leading-relaxed break-keep text-hero-muted">{lead}</p>
@@ -154,10 +154,10 @@ function speak(text: string) {
 }
 
 /** 들어가며 1: 오늘 해 볼 일(누르면 체크하고 제목을 읽어 줌), 강조 띠, 바이브코딩·로컬 개발의 뜻 */
-export function GoalSlide({ goal, onNext }: { goal: TrackGoal; onNext: () => void }) {
+export function GoalSlide({ goal, onNext, onPrev, no = 1, total = 2 }: { goal: TrackGoal; onNext: () => void; onPrev?: () => void; no?: number; total?: number }) {
   const [seen, setSeen] = useState<Record<number, boolean>>({})
   return (
-    <IntroFrame no={1} title={goal.headline} lead={goal.lead} onNext={onNext}>
+    <IntroFrame no={no} total={total} title={goal.headline} lead={goal.lead} onPrev={onPrev} onNext={onNext}>
       <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-hero-foreground">
         <span className="whitespace-nowrap text-xl font-bold">학습 목표</span>
         <span className="text-base text-hero-muted">하나씩 체크하며 확인해 보세요</span>
@@ -222,11 +222,33 @@ export function GoalSlide({ goal, onNext }: { goal: TrackGoal; onNext: () => voi
   )
 }
 
+/** 들어가며 맨 앞: 교육자료는 왜 로컬 개발인가 — 교육자료의 특성마다 로컬 개발이 채우는 것 */
+export function WhyLocalSlide({ why, onNext, total }: { why: TrackWhy; onNext: () => void; total: number }) {
+  return (
+    <IntroFrame no={1} total={total} title={why.headline} lead={why.lead} onNext={onNext}>
+      <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        {why.rows.map((r) => (
+          <li key={r.title} className="flex items-start gap-4 rounded-2xl bg-card p-5 shadow-sm">
+            <PointIcon icon={r.icon} />
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold text-hero-accent break-keep">{r.trait}</span>
+              <span className="mt-0.5 block text-xl font-bold leading-snug break-keep">{r.title}</span>
+              <span className="mt-1 block leading-relaxed break-keep text-muted-foreground">{r.text}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 rounded-2xl bg-primary px-6 py-4 text-xl font-bold leading-snug break-keep text-primary-foreground">{why.key}</p>
+      <p className="mt-3 text-sm leading-relaxed break-keep text-hero-muted">{why.note}</p>
+    </IntroFrame>
+  )
+}
+
 /** 들어가며 2: 채팅창과 내 PC(로컬 개발) 비교 */
-export function LocalSlide({ goal, onPrev, onNext }: { goal: TrackGoal; onPrev: () => void; onNext: () => void }) {
+export function LocalSlide({ goal, onPrev, onNext, no = 2, total = 2 }: { goal: TrackGoal; onPrev: () => void; onNext: () => void; no?: number; total?: number }) {
   const c = goal.compare
   return (
-    <IntroFrame no={2} title={c.title} lead={c.lead} onPrev={onPrev} onNext={onNext}>
+    <IntroFrame no={no} total={total} title={c.title} lead={c.lead} onPrev={onPrev} onNext={onNext}>
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
         <section className="rounded-2xl bg-card/70 p-6">
           <p className="text-lg font-bold text-muted-foreground">{c.before.label}</p>

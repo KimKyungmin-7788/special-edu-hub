@@ -39,7 +39,7 @@ export function TrainingDetail({ course, page, step, onClose }: { course: Traini
     }
   }, [onClose])
 
-  const first = track ? (track.goal ? "goal" : track.askPlan ? "start" : track.parts[0]?.steps[0]) : null
+  const first = track ? (track.why ? "why" : track.goal ? "goal" : track.askPlan ? "start" : track.parts[0]?.steps[0]) : null
   const last = track ? savedLast(track) : null
   const startTo = `${base}?step=${last ?? first ?? ""}`
   const tops = talks.filter((t) => !t.parentId).sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.createdAt.localeCompare(a.createdAt))

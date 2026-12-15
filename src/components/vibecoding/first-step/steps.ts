@@ -837,6 +837,17 @@ export interface TrackGoal {
   }
 }
 
+/** 들어가며 맨 앞: 교육자료는 왜 로컬 개발인가(당위성). 교육자료의 특성 → 로컬 개발이 채우는 방식 */
+export interface TrackWhy {
+  headline: string
+  lead: string
+  rows: { icon: IntroPoint["icon"]; trait: string; title: string; text: string }[]
+  /** 결론 띠 */
+  key: string
+  /** 로컬이 정답이 아닌 때·주의 */
+  note: string
+}
+
 /** 한 연수: 표지·부(목차 묶음)·저장 이름. 부의 steps 는 STEPS 의 id 를 순서대로 */
 export interface Track {
   slug: string
@@ -848,6 +859,8 @@ export interface Track {
   /** 표지 다음에 유료 요금제를 묻는지 */
   askPlan: boolean
   showcase: ShowcaseApp[]
+  /** 들어가며 맨 앞의 '왜 로컬 개발인가' */
+  why?: TrackWhy
   /** 표지 다음에 보여 주는 학습 목표와 오늘 처음 만나는 말 */
   goal?: TrackGoal
   parts: Chapter[]
@@ -873,6 +886,18 @@ export const TRACKS: Record<"first" | "handoff", Track> = {
     storageKey: "first-step:v2",
     askPlan: true,
     showcase: [TEN_APP],
+    why: {
+      headline: "교육자료는 왜 로컬 개발일까요?",
+      lead: "교육자료는 그림을 보며 만들고, 학생에 맞춰 여러 번 고치고, 다음 학기에도 다시 써요.",
+      rows: [
+        { icon: "folder", trait: "그림과 화면이 학습을 이끌어요", title: "원본을 잃지 않아요", text: "레퍼런스 그림이 폴더에 파일로 남아, 열 번째 고칠 때도 같은 원본과 견줘요." },
+        { icon: "fix", trait: "학생의 조작은 예상하기 어려워요", title: "고치는 한 바퀴가 짧아요", text: "AI가 실행·수정·재확인을 이어서 하고, 나는 눌러 보며 터치와 속도만 살펴요." },
+        { icon: "shield", trait: "학생 수준마다 조금씩 달라야 해요", title: "망가져도 되돌릴 수 있어요", text: "저장해 둔 시점으로 되돌릴 수 있어, 학생에 맞춘 시도를 부담 없이 해요." },
+        { icon: "history", trait: "한 번 쓰고 끝나지 않아요", title: "자료가 내 것으로 쌓여요", text: "다음 학기에 같은 폴더를 열어 이어서 고치고, 새 단원용으로 바꿔요." },
+      ],
+      key: "그림이 있고, 여러 번 고치며 계속 쓸 교육자료라면 로컬 개발이 가장 알맞아요.",
+      note: "내일 한 번 쓸 한 화면 퀴즈는 채팅창이 더 빨라요. AI가 읽은 파일은 AI 회사 서버로 가니, 학생 이름·사진·평가 기록은 폴더에 넣지 않아요.",
+    },
     goal: {
       headline: "Claude Code로 첫 로컬 개발을 해 봐요",
       lead: "코딩을 몰라도 말로 부탁하면, AI가 내 컴퓨터 폴더에 앱 파일을 직접 만들어요.",

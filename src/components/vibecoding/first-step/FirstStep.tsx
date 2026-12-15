@@ -9,11 +9,12 @@ import { useFirstStepProgress } from "./useFirstStepProgress"
 import { TalkButton, TalkDrawer } from "@/components/training/TalkDrawer"
 import { useTrainingTalks } from "@/lib/trainingTalks"
 import { incrementTrainingView } from "@/lib/trainingStats"
-import { CompareSlide, CourseSlide, Cover, FinishSlide, GoalSlide, GrowSlide, ImageExamples, LocalSlide, NextSlide, PromptBox, ResultShot, StartSlide } from "./Slides"
+import { CompareSlide, CourseSlide, Cover, FinishSlide, WhyLocalSlide, GoalSlide, GrowSlide, ImageExamples, LocalSlide, NextSlide, PromptBox, ResultShot, StartSlide } from "./Slides"
 
 /** 화면 순서: 표지 → 들어가며(목표·로컬 개발) → 시작(유료 요금제 확인) → 1~3부 단계 */
 type Page =
   | { kind: "cover"; id: null; label: string }
+  | { kind: "why"; id: string; label: string }
   | { kind: "goal"; id: string; label: string }
   | { kind: "local"; id: string; label: string }
   | { kind: "start"; id: string; label: string }
@@ -43,6 +44,7 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
   const STEPS = trackSteps(track)
   const PAGES: Page[] = [
     { kind: "cover", id: null, label: "표지" },
+    ...(track.why ? [{ kind: "why", id: "why", label: "왜 로컬 개발" } as Page] : []),
     ...(track.goal ? [{ kind: "goal", id: "goal", label: "목표" } as Page, { kind: "local", id: "local", label: "로컬 개발" } as Page] : []),
     ...(track.askPlan ? [{ kind: "start", id: "start", label: "시작" } as Page] : []),
     ...STEPS.map((s, step): Page => ({ kind: "step", id: s.id, label: s.short, step })),
@@ -122,6 +124,8 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
   const isLast = page === PAGES.length - 1
   const nextLabel = isLast ? (track.next?.label ?? "연수 목록") : PAGES[page + 1].label
 
+  // 들어가며 쪽 수(왜 로컬 개발 · 목표 · 로컬 개발 비교)
+  const introTotal = (track.why ? 1 : 0) + (track.goal ? 2 : 0)
   let content
   if (current.kind === "cover") {
     content = (
@@ -139,9 +143,11 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
       />
     )
   } else if (current.kind === "goal") {
-    content = <GoalSlide goal={track.goal!} onNext={() => go(page + 1)} />
+    content = <GoalSlide goal={track.goal!} onNext={() => go(page + 1)} onPrev={track.why ? () => go(page - 1) : undefined} no={track.why ? 2 : 1} total={introTotal} />
+  } else if (current.kind === "why") {
+    content = <WhyLocalSlide why={track.why!} total={introTotal} onNext={() => go(page + 1)} />
   } else if (current.kind === "local") {
-    content = <LocalSlide goal={track.goal!} onPrev={() => go(page - 1)} onNext={() => go(page + 1)} />
+    content = <LocalSlide goal={track.goal!} onPrev={() => go(page - 1)} onNext={() => go(page + 1)} no={track.why ? 3 : 2} total={introTotal} />
   } else if (current.kind === "start") {
     content = (
       <StartSlide
