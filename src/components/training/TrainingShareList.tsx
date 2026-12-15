@@ -252,7 +252,7 @@ function Card({ post, step }: { post: BoardPost; step?: string }) {
           {post.author?.avatar_url ? <img src={post.author.avatar_url} alt="" loading="lazy" className="size-full object-cover" /> : author[0]}
         </span>{author}
       </ProfileTrigger></div>
-      <div className="mt-auto pt-4"><Link to={to} className="flex items-center justify-between rounded-lg bg-primary px-4 py-3 text-base font-bold text-primary-foreground transition-opacity hover:opacity-90">학습하기<ArrowRight className="size-5" aria-hidden /></Link></div>
+      <div className="mt-auto pt-4"><Link to={to} className="flex items-center justify-between rounded-lg bg-primary px-4 py-3 text-base font-bold text-primary-foreground transition-opacity hover:opacity-90">자세히 보기<ArrowRight className="size-5" aria-hidden /></Link></div>
     </div>
   </li>
 }
