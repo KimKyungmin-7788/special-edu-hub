@@ -18,7 +18,7 @@ function savedLast(track: Track): string | null {
 }
 
 /**
- * 연수 목록 카드의 [학습하기] → 오른쪽 상세 창(넓은 화면 480px, 휴대폰 전체).
+ * 연수 목록 카드의 [자세히 보기] → 가운데 큰 창(넓은 화면 왼쪽 소개·오른쪽 후기/질문, 휴대폰 전체).
  * 그림·소개·조회수·좋아요·공유·[학습 시작하기]·목차·후기·질문. 질문·후기는 읽기만(쓰기는 연수 안 창에서).
  * [학습 시작하기]는 표지를 건너뛰고 첫 화면으로, 하던 곳이 있으면 그 화면으로 바로 들어간다.
  */
@@ -49,66 +49,71 @@ export function TrainingDetail({ course, page, step, onClose }: { course: Traini
   const shot = page.cover?.shots[0] ?? track?.showcase[0]?.image
 
   return (
-    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={`${page.label} 자세히 보기`}>
-      <button type="button" aria-label="닫기" onClick={onClose} className="absolute inset-0 bg-foreground/25" />
-      <aside className="absolute inset-0 flex flex-col bg-card shadow-2xl lg:left-auto lg:w-[480px]">
-        <header className="flex items-center justify-between border-b px-5 py-3">
-          <span className="text-sm text-muted-foreground">연수 자세히 보기</span>
+    <div className="fixed inset-0 z-50 flex items-center justify-center lg:p-8" role="dialog" aria-modal="true" aria-label={`${page.label} 자세히 보기`}>
+      <button type="button" aria-label="닫기" onClick={onClose} className="absolute inset-0 bg-foreground/40" />
+      <div className="relative flex h-full w-full flex-col bg-card shadow-2xl lg:h-auto lg:max-h-[88svh] lg:max-w-5xl lg:rounded-2xl">
+        <header className="flex items-center justify-between border-b px-5 py-3 lg:px-8">
+          <span className="text-sm text-muted-foreground">{step ? `${course.title} · ${step}` : course.title}</span>
           <button type="button" onClick={onClose} aria-label="닫기" className="rounded-md p-1 hover:bg-accent">
             <X aria-hidden className="size-5" />
           </button>
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          {shot && (
-            <div className="border-b bg-brand-soft px-10 py-6">
-              <img src={shot} alt="" className="mx-auto w-full max-w-xs rounded-lg border bg-card shadow-sm" />
-            </div>
-          )}
-          <div className="p-5">
-            {step && <p className="text-sm font-bold text-primary">{course.title} · {step}</p>}
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {page.fresh && <span className="whitespace-nowrap rounded bg-cta px-2 py-1 text-xs font-bold text-cta-foreground">새 연수</span>}
-              <span className="whitespace-nowrap rounded bg-brand-soft px-2 py-1 text-xs text-primary">기본 연수</span>
-              <span className="whitespace-nowrap rounded bg-muted px-2 py-1 text-xs text-muted-foreground">HTML 슬라이드</span>
-            </div>
-            <h2 className="mt-3 text-2xl font-bold leading-snug break-keep">{page.label}</h2>
-            {track && <p className="mt-1.5 text-base text-muted-foreground break-keep">{track.subtitle}</p>}
-
-            <div className="mt-4">
-              <TrainingEngage track={trackKey} title={page.label} compact />
-            </div>
-
-            {page.status === "active" ? (
-              <Link
-                to={startTo}
-                className="mt-4 flex h-14 items-center justify-center gap-2 rounded-2xl bg-cta text-lg font-bold text-cta-foreground shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.98]"
-              >
-                {last ? "이어서 학습하기" : "학습 시작하기"}
-                <ArrowRight aria-hidden className="size-5" />
-              </Link>
-            ) : (
-              <p className="mt-4 rounded-md bg-muted px-3 py-3 text-center text-sm text-muted-foreground">{soonLabel(page.release)}</p>
+        <div className="min-h-0 flex-1 overflow-y-auto lg:grid lg:grid-cols-[1.1fr_1fr] lg:overflow-hidden">
+          {/* 왼쪽: 그림·소개·버튼·목차 */}
+          <div className="lg:overflow-y-auto lg:border-r">
+            {shot && (
+              <div className="border-b bg-brand-soft px-10 py-6">
+                <img src={shot} alt="" className="mx-auto w-full max-w-sm rounded-lg border bg-card shadow-sm" />
+              </div>
             )}
+            <div className="p-5 lg:px-8 lg:py-6">
+              <div className="flex flex-wrap gap-1.5">
+                {page.fresh && <span className="whitespace-nowrap rounded bg-cta px-2 py-1 text-xs font-bold text-cta-foreground">새 연수</span>}
+                <span className="whitespace-nowrap rounded bg-brand-soft px-2 py-1 text-xs text-primary">기본 연수</span>
+                <span className="whitespace-nowrap rounded bg-muted px-2 py-1 text-xs text-muted-foreground">HTML 슬라이드</span>
+              </div>
+              <h2 className="mt-3 text-2xl font-bold leading-snug break-keep lg:text-3xl">{page.label}</h2>
+              {track && <p className="mt-2 text-base text-muted-foreground break-keep lg:text-lg">{track.subtitle}</p>}
 
-            {track && (
-              <section className="mt-7">
-                <h3 className="text-base font-bold">
-                  이런 걸 배워요{" "}
-                  <span className="text-sm font-normal text-muted-foreground">
+              <div className="mt-5">
+                <TrainingEngage track={trackKey} title={page.label} compact />
+              </div>
+
+              {page.status === "active" ? (
+                <Link
+                  to={startTo}
+                  className="mt-4 flex h-14 items-center justify-center gap-2 rounded-2xl bg-cta text-lg font-bold text-cta-foreground shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.98]"
+                >
+                  {last ? "이어서 학습하기" : "학습 시작하기"}
+                  <ArrowRight aria-hidden className="size-5" />
+                </Link>
+              ) : (
+                <p className="mt-4 rounded-md bg-muted px-3 py-3 text-center text-sm text-muted-foreground">{soonLabel(page.release)}</p>
+              )}
+
+              {track && (
+                <section className="mt-7">
+                  <h3 className="text-lg font-bold">이런 걸 배워요</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">
                     Windows 기준 · Claude 유료 요금제 · {track.parts.length}부 {track.parts.reduce((n, x) => n + x.steps.length, 0)}단계
-                  </span>
-                </h3>
-                <ol className="mt-2 space-y-1.5 text-[15px]">
-                  {track.parts.map((x, i) => (
-                    <li key={x.id}>
-                      <b className="text-primary">{i + 1}부</b> {x.title} <span className="text-muted-foreground">· {x.steps.length}단계</span>
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            )}
+                  </p>
+                  <ol className="mt-3 space-y-2 text-base">
+                    {track.parts.map((x, i) => (
+                      <li key={x.id} className="flex items-baseline gap-2">
+                        <b className="whitespace-nowrap text-primary">{i + 1}부</b>
+                        <span>{x.title}</span>
+                        <span className="whitespace-nowrap text-sm text-muted-foreground">{x.steps.length}단계</span>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              )}
+            </div>
+          </div>
 
-            <TalkList title="후기" items={reviews} replies={replies} empty="아직 후기가 없어요." />
+          {/* 오른쪽: 후기·질문 */}
+          <div className="border-t p-5 lg:overflow-y-auto lg:border-t-0 lg:px-8 lg:py-6">
+            <TalkList title="후기" items={reviews} replies={replies} empty="아직 후기가 없어요." first />
             <TalkList title="질문" note="어려웠어요 포함" items={asks} replies={replies} empty="아직 질문이 없어요." />
             {tops.length > 0 && (
               <Link to={`${base}?talk=all`} className="mt-1 flex items-center gap-1 border-t py-3 text-sm font-bold text-primary hover:underline">
@@ -118,15 +123,15 @@ export function TrainingDetail({ course, page, step, onClose }: { course: Traini
             )}
           </div>
         </div>
-      </aside>
+      </div>
     </div>
   )
 }
 
-function TalkList({ title, note, items, replies, empty }: { title: string; note?: string; items: Talk[]; replies: (id: string) => number; empty: string }) {
+function TalkList({ title, note, items, replies, empty, first = false }: { title: string; note?: string; items: Talk[]; replies: (id: string) => number; empty: string; first?: boolean }) {
   return (
-    <section className="mt-7">
-      <h3 className="text-base font-bold">
+    <section className={first ? "" : "mt-7"}>
+      <h3 className="text-lg font-bold">
         {title} <span className="text-primary tabular-nums">{items.length}</span>
         {note && <span className="ml-1 text-sm font-normal text-muted-foreground">{note}</span>}
       </h3>
