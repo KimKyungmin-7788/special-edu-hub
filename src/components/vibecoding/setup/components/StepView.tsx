@@ -40,6 +40,8 @@ interface Props {
   forceDense?: boolean
   /** 그림 대신 왼쪽 칸에 넣을 내용(AI 첫걸음 연수의 그림 예시 등) */
   extra?: ReactNode
+  /** '막혔나요?' 아래 [다른 선생님께 묻기] */
+  ask?: { count: number; onClick: () => void }
 }
 
 export function StepView({
@@ -57,6 +59,7 @@ export function StepView({
   onNext,
   forceDense = false,
   extra,
+  ask,
 }: Props) {
   const total = body?.checks.length ?? 0
   const doneCount = body ? body.checks.filter((c) => checks[c.id]).length : 0
@@ -272,7 +275,7 @@ export function StepView({
             />
           </section>
 
-          <HelpPrompt key={step.id} items={body.help} where={helpWhere} />
+          <HelpPrompt key={step.id} items={body.help} where={helpWhere} ask={ask} />
         </div>
       )}
     </div>

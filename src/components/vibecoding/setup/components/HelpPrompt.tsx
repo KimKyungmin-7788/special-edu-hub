@@ -5,9 +5,12 @@ import type { StepHelp } from "../steps"
 export function HelpPrompt({
   items,
   where,
+  ask,
 }: {
   items: StepHelp[]
   where: string
+  /** 연수 질문·후기 창으로 가는 [다른 선생님께 묻기](이 단계 질문 수) */
+  ask?: { count: number; onClick: () => void }
 }) {
   const [active, setActive] = useState(0)
   const [copied, setCopied] = useState(false)
@@ -77,6 +80,16 @@ export function HelpPrompt({
           </button>
         </div>
       </div>
+      {ask && (
+        <button
+          type="button"
+          onClick={ask.onClick}
+          className="mt-3 flex w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-brand-line bg-brand-soft px-4 py-2.5 text-sm font-bold text-primary hover:bg-brand-muted"
+        >
+          <span className="whitespace-nowrap">다른 선생님께 묻기</span>
+          {ask.count > 0 && <span className="whitespace-nowrap font-medium text-muted-foreground">· 이 단계 질문 {ask.count}</span>}
+        </button>
+      )}
     </section>
   )
 }

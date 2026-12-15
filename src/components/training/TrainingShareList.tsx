@@ -12,6 +12,7 @@ import { ProfileTrigger } from "@/components/profile/ProfileTrigger"
 import { relativeTime } from "@/lib/time"
 import { cn } from "@/lib/utils"
 import { avatarTone, AVATAR_PHOTO } from "@/lib/avatarTone"
+import { getTalkCounts } from "@/lib/trainingTalks"
 
 const KIND_ICON: Record<TrainingLinkKind, LucideIcon> = { slides: Presentation, video: PlayCircle, file: FileText, link: Link2 }
 
@@ -138,6 +139,13 @@ export function TrainingShareList() {
 
 /** 단계마다 한 줄: 왼쪽에 단계 번호·이름, 오른쪽에 그 단계 연수를 순서대로(열린 연수 → 올린 연수 → 공개예정) */
 function StageRows({ courses, posts }: { courses: TrainingCourse[]; posts: BoardPost[] }) {
+  const [talks, setTalks] = useState<Awaited<ReturnType<typeof getTalkCounts>>>({})
+  useEffect(() => { getTalkCounts().then(setTalks) }, [])
+  const talkLine = (track: string) => {
+    const t = talks[track]
+    if (!t || t.question + t.hard + t.review === 0) return undefined
+    return `질문 ${t.question} · 어려웠어요 ${t.hard} · 후기 ${t.review}`
+  }
   return <div className="divide-y border-t">
     {courses.map((c) => {
       const slotIds = (c.privateSlots ?? []).map((x) => x.postId)
@@ -155,18 +163,18 @@ function StageRows({ courses, posts }: { courses: TrainingCourse[]; posts: Board
           <p className="mt-1 text-sm break-keep text-muted-foreground">{c.description}</p>
         </div>
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {open.map((p) => <FixedCard key={p.slug} course={c} page={p} step={step(p)} />)}
+          {open.map((p) => <FixedCard key={p.slug} course={c} page={p} step={step(p)} talk={talkLine(`${c.slug}/${p.slug}`)} />)}
           {mine.map((post) => <Card key={post.id} post={post} step={step()} />)}
           {soon.map((p) => <li key={p.slug} className="flex min-h-28 flex-col justify-center gap-1.5 rounded-xl border border-dashed p-4">
-            <span className="text-xs font-semibold text-primary">{step(p)}</span>
-            <span className="font-semibold leading-snug break-keep text-foreground/80">{p.short ?? p.label}</span>
+            <span className="text-sm font-bold text-primary">{step(p)}</span>
+            <span className="text-base font-semibold leading-snug break-keep text-foreground/80">{p.short ?? p.label}</span>
             <span className="w-fit whitespace-nowrap rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground">{soonLabel(p.release)}</span>
           </li>)}
           {(c.privateSlots ?? []).map((x) => {
             const post = posts.find((p) => p.id === x.postId)
             return post ? <Card key={x.postId} post={post} step={step()} /> : <li key={x.postId} className="flex min-h-28 flex-col justify-center gap-1.5 rounded-xl border border-dashed p-4">
-              <span className="text-xs font-semibold text-primary">{step()}</span>
-              <span className="font-semibold leading-snug break-keep text-foreground/80">{x.label}</span>
+              <span className="text-sm font-bold text-primary">{step()}</span>
+              <span className="text-base font-semibold leading-snug break-keep text-foreground/80">{x.label}</span>
               <span className="w-fit whitespace-nowrap rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground">비공개</span>
             </li>
           })}
@@ -176,14 +184,14 @@ function StageRows({ courses, posts }: { courses: TrainingCourse[]; posts: Board
   </div>
 }
 
-function FixedCard({ course, page, step }: { course: TrainingCourse; page: TrainingPage; step?: string }) {
+function FixedCard({ course, page, step, talk }: { course: TrainingCourse; page: TrainingPage; step?: string; talk?: string }) {
   const open = page.status === "active"
   return <li className="flex flex-col overflow-hidden rounded-xl border bg-card">
     {page.cover
       ? <div className="flex aspect-video flex-col justify-between gap-3 bg-brand-soft p-5"><span className="text-xs text-primary">{page.cover.flow}</span><span className="max-w-[15em] text-xl leading-snug font-bold break-keep text-foreground sm:text-2xl">{page.label}</span><span className={cn("grid gap-2", page.cover.shots.length === 1 ? "grid-cols-2" : "grid-cols-3")}>{page.cover.shots.map((s) => <img key={s} src={s} alt="" loading="lazy" className="aspect-[16/10] w-full rounded-md border bg-card object-cover object-top" />)}</span></div>
       : <div className="flex aspect-video flex-col justify-between bg-brand-soft p-5 text-brand-muted-foreground"><span className="text-xs">{course.eyebrow}</span><span className="text-xl leading-snug font-bold break-keep">{page.label}</span><Presentation className="ml-auto size-6" aria-hidden /></div>}
-    <div className="flex flex-1 flex-col p-4">{step && <span className="mb-2 text-xs font-semibold text-primary">{step}</span>}<div className="mb-2 flex flex-wrap gap-1.5">{page.fresh && <span className="whitespace-nowrap rounded bg-cta px-2 py-1 text-xs font-bold text-cta-foreground">새 연수</span>}<span className="rounded bg-brand-soft px-2 py-1 text-xs text-primary">기본 연수</span><span className="rounded bg-muted px-2 py-1 text-xs text-muted-foreground">{page.slug === "survey" ? "설문" : "HTML 슬라이드"}</span></div><h3 className="mb-4 font-semibold leading-snug break-keep">{page.label}</h3><p className="mb-4 text-xs text-muted-foreground">{training.title} · 무료</p>
-      {open ? <Link to={trainingPath(course.slug, page.slug)} className="mt-auto flex items-center justify-between rounded-md border px-3 py-2 text-sm font-semibold text-primary hover:bg-brand-soft">연수 보기<ArrowRight className="size-4" aria-hidden /></Link> : <p className="mt-auto rounded-md bg-muted px-3 py-2 text-center text-sm text-muted-foreground">{soonLabel(page.release)}</p>}
+    <div className="flex flex-1 flex-col p-4">{step && <span className="mb-2 text-sm font-bold text-primary">{step}</span>}<div className="mb-2 flex flex-wrap gap-1.5">{page.fresh && <span className="whitespace-nowrap rounded bg-cta px-2 py-1 text-xs font-bold text-cta-foreground">새 연수</span>}<span className="rounded bg-brand-soft px-2 py-1 text-xs text-primary">기본 연수</span><span className="rounded bg-muted px-2 py-1 text-xs text-muted-foreground">{page.slug === "survey" ? "설문" : "HTML 슬라이드"}</span></div><h3 className="mb-2 text-lg font-bold leading-snug break-keep">{page.label}</h3><p className="mb-4 text-sm text-muted-foreground">{training.title} · 무료</p>{talk && <p className="mb-3 text-sm font-semibold text-primary">{talk}</p>}
+      {open ? <Link to={trainingPath(course.slug, page.slug)} className="mt-auto flex items-center justify-between rounded-lg bg-primary px-4 py-3 text-base font-bold text-primary-foreground transition-opacity hover:opacity-90">학습하기<ArrowRight className="size-5" aria-hidden /></Link> : <p className="mt-auto rounded-md bg-muted px-3 py-2 text-center text-sm text-muted-foreground">{soonLabel(page.release)}</p>}
     </div>
   </li>
 }
@@ -226,16 +234,16 @@ function Card({ post, step }: { post: BoardPost; step?: string }) {
   return <li className="flex flex-col overflow-hidden rounded-xl border bg-card transition-colors hover:border-brand-line">
     <Link to={to} tabIndex={-1} aria-hidden><Cover post={post} /></Link>
     <div className="flex flex-1 flex-col p-4">
-      {step && <span className="mb-2 text-xs font-semibold text-primary">{step}</span>}
+      {step && <span className="mb-2 text-sm font-bold text-primary">{step}</span>}
       <div className="flex flex-wrap items-center gap-1.5">{post.pinned && <Pin className="size-3.5 text-primary" aria-label="고정" />}<Kinds post={post} />{info && <span className="rounded bg-brand-soft px-2 py-1 text-xs text-primary">{info.badge}</span>}</div>
-      <Link to={to} className="mt-2 block font-bold leading-snug break-keep hover:text-primary">{post.title}</Link>
+      <Link to={to} className="mt-2 block text-lg font-bold leading-snug break-keep hover:text-primary">{post.title}</Link>
       {info && <p className="mt-2 text-xs text-muted-foreground">{info.summary}</p>}
       <div className="mt-4 text-sm"><ProfileTrigger userId={post.author_id} className="gap-2">
         <span aria-hidden className={cn("flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full border text-xs", post.author?.avatar_url ? AVATAR_PHOTO : avatarTone(author))}>
           {post.author?.avatar_url ? <img src={post.author.avatar_url} alt="" loading="lazy" className="size-full object-cover" /> : author[0]}
         </span>{author}
       </ProfileTrigger></div>
-      <div className="mt-auto pt-4"><Link to={to} className="flex items-center justify-between rounded-md border px-3 py-2.5 text-sm font-semibold text-primary hover:bg-brand-soft">연수 보기<ArrowRight className="size-4" aria-hidden /></Link></div>
+      <div className="mt-auto pt-4"><Link to={to} className="flex items-center justify-between rounded-lg bg-primary px-4 py-3 text-base font-bold text-primary-foreground transition-opacity hover:opacity-90">학습하기<ArrowRight className="size-5" aria-hidden /></Link></div>
     </div>
   </li>
 }

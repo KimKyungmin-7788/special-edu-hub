@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
-import { ArrowLeft, ArrowRight } from "lucide-react"
+import { ArrowLeft, ArrowRight, MessageCircleQuestion } from "lucide-react"
 import { Sidebar } from "../setup/components/Sidebar"
 import { SlideFrame } from "../setup/components/SlideFrame"
 import { StepView } from "../setup/components/StepView"
 import { COURSES, TRACKS, bodyFor, isStepDone, trackSteps } from "./steps"
 import { useFirstStepProgress } from "./useFirstStepProgress"
+import { TalkButton, TalkDrawer } from "@/components/training/TalkDrawer"
+import { useTrainingTalks } from "@/lib/trainingTalks"
 import { CompareSlide, CourseSlide, Cover, FinishSlide, GoalSlide, GrowSlide, ImageExamples, LocalSlide, NextSlide, PromptBox, ResultShot, StartSlide } from "./Slides"
 
 /** 화면 순서: 표지 → 들어가며(목표·로컬 개발) → 시작(유료 요금제 확인) → 1~3부 단계 */
@@ -59,6 +61,29 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
   // 주소에 단계가 없으면 표지부터. 표지의 [시작하기]는 마지막으로 보던 곳으로 이어 줘요.
   const page = fromUrl >= 0 ? fromUrl : 0
   const current = PAGES[page]
+
+  // 질문·후기 창(91). 알림으로 오면 ?talk=<글 id> 로 바로 열어요
+  const talkTrack = `vibecoding/${track.slug}`
+  const { talks, reload: reloadTalks } = useTrainingTalks(talkTrack)
+  const talkFocus = params.get("talk")
+  const [talkOpen, setTalkOpen] = useState(!!talkFocus)
+  const talkStep = current.kind === "step" ? { id: current.id, label: `${current.step + 1}단계` } : null
+  const topCount = talks.filter((t) => !t.parentId).length
+  const stepAsk = talkStep
+    ? { count: talks.filter((t) => !t.parentId && t.step === talkStep.id && t.kind !== "review").length, onClick: () => setTalkOpen(true) }
+    : undefined
+  const talkUi = (
+    <TalkDrawer
+      open={talkOpen}
+      onClose={() => setTalkOpen(false)}
+      track={talkTrack}
+      trackTitle={track.short}
+      step={talkStep}
+      talks={talks}
+      onChanged={reloadTalks}
+      focusId={talkFocus}
+    />
+  )
 
   const { setLast } = p
   useEffect(() => {
@@ -151,6 +176,7 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
           nextLabel={nextLabel}
           onPrev={nav.onPrev}
           onNext={nav.onNext}
+          ask={stepAsk}
           extra={
             step.imageExamples ? <ImageExamples />
             : step.prompt ? <PromptBox text={step.prompt} image={step.promptImage} />
@@ -182,6 +208,8 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
           </span>
         </header>
         <main className="flex-1">{content}</main>
+        <TalkButton count={topCount} onClick={() => setTalkOpen(true)} />
+        {talkUi}
       </div>
     )
   }
@@ -226,6 +254,15 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
               <div className="flex flex-1 items-center justify-end gap-1">
                 <button
                   type="button"
+                  onClick={() => setTalkOpen(true)}
+                  className="mr-3 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3.5 py-1 text-sm font-bold text-primary-foreground hover:opacity-90"
+                >
+                  <MessageCircleQuestion aria-hidden className="size-4" />
+                  질문·후기
+                  {topCount > 0 && <span className="rounded-full bg-primary-foreground px-1.5 text-xs text-primary tabular-nums">{topCount}</span>}
+                </button>
+                <button
+                  type="button"
                   onClick={() => go(page - 1)}
                   disabled={page === 0}
                   aria-label="이전 화면"
@@ -252,6 +289,7 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
           {content}
         </SlideFrame>
       </div>
+      {talkUi}
     </div>
   )
 }
