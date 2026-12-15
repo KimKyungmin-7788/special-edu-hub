@@ -19,6 +19,8 @@ export type TrainingPage = {
   release?: string
   /** 연수 목록 카드 표지: 흐름 한 줄과 표지 아래에 늘어놓을 그림(public 기준 경로) */
   cover?: { flow: string; shots: string[] }
+  /** 연수 목록 카드에만 쓰는 제목: 작은 윗줄(왜 들어야 하는지) + 큰 제목. 없으면 label */
+  card?: { hook: string; title: string }
   /** 연수 목록 카드에 '새 연수' 꼬리표 */
   fresh?: boolean
 }
@@ -51,7 +53,7 @@ export const training = {
       pages: [
         // 2026-12-14 01 단계를 연수 4개로 다시 짬(기초 익히기·다양한 방법 익히기·교과별 활용은 빼고 새 2~4번째로).
         // 2026-12-15 사용자 요청: 모든 연수는 교사인증 회원만 본다(everyone 뺌, 회원 연수 글도 TrainingPage 에서 막음)
-        { slug: "first-step", label: "바이브코딩 로컬 개발 시작하기", short: "로컬 개발 시작하기", status: "active", cover: { flow: "준비하기 → 첫 앱 만들기", shots: ["/captures/first-step/make-ten.jpg"] } },
+        { slug: "first-step", label: "바이브코딩 로컬 개발 시작하기", short: "로컬 개발 시작하기", card: { hook: "수업자료 만들기에 가장 잘 맞는 바이브코딩", title: "로컬 개발 시작하기" }, status: "active", cover: { flow: "준비하기 → 첫 앱 만들기", shots: ["/captures/first-step/make-ten.jpg"] } },
         // 2026-12-14 사용자가 다시 만들기로 함 — 화면(/training/vibecoding/handoff)은 남겨 두고 목록에서는 공개예정
         { slug: "handoff", label: "채팅으로 기획하고 인계 문서로 만들기", status: "soon" },
         // 3번째는 목록에는 보이고, 공개하면 교사인증 회원만 본다(everyone 없음)
