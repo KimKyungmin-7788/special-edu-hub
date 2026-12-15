@@ -68,6 +68,10 @@ export const training = {
       description: "GitHub · Supabase · Vercel · 하네스",
       pages: [
         { slug: "setup", label: "환경구축", status: "soon" },
+        // 2026-12-15 사용자 요청: 2~4번째 새로. 연수 돌아보기(설문)는 맨 끝으로
+        { slug: "firebase-cloudflare", label: "파이어베이스, 클라우드플레어 이용해보기", status: "soon" },
+        { slug: "harness", label: "하네스 엔지니어링 기초", status: "soon" },
+        { slug: "github-collab", label: "깃허브 협업의 기초", status: "soon" },
         { slug: "survey", label: "연수 돌아보기", status: "soon" },
       ],
     },
