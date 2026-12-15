@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { Link, useSearchParams } from "react-router-dom"
 import { ArrowDown, ArrowRight, BookOpen, FileText, Heart, LayoutGrid, Link2, List, Plus, MessageSquare, PenLine, Pin, PlayCircle, Presentation, Search, type LucideIcon } from "lucide-react"
-import { isTrainingStage, setupMaterial, soonLabel, training, trainingPath, type TrainingCourse, type TrainingPage } from "@/config/training"
+import { isTrainingStage, setupMaterial, soonLabel, training, type TrainingCourse, type TrainingPage } from "@/config/training"
 import { useAuth } from "@/lib/auth"
 import { projects } from "@/config/projects"
 import { countActive } from "@/lib/projects"
@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils"
 import { avatarTone, AVATAR_PHOTO } from "@/lib/avatarTone"
 import { getTalkCounts } from "@/lib/trainingTalks"
 import { getTrainingStats } from "@/lib/trainingStats"
+import { TrainingDetail } from "@/components/training/TrainingDetail"
 
 const KIND_ICON: Record<TrainingLinkKind, LucideIcon> = { slides: Presentation, video: PlayCircle, file: FileText, link: Link2 }
 
@@ -192,12 +193,14 @@ function StageRows({ courses, posts }: { courses: TrainingCourse[]; posts: Board
 
 function FixedCard({ course, page, step, talk, stat }: { course: TrainingCourse; page: TrainingPage; step?: string; talk?: string; stat?: string }) {
   const open = page.status === "active"
+  const [detail, setDetail] = useState(false)
   return <li className="flex flex-col overflow-hidden rounded-xl border bg-card">
+    {detail && <TrainingDetail course={course} page={page} step={step} onClose={() => setDetail(false)} />}
     {page.cover
       ? <div className="flex aspect-video flex-col justify-between gap-3 bg-brand-soft p-5"><span className="text-xs text-primary">{page.cover.flow}</span><span className="max-w-[15em] text-xl leading-snug font-bold break-keep text-foreground sm:text-2xl">{page.label}</span><span className={cn("grid gap-2", page.cover.shots.length === 1 ? "grid-cols-2" : "grid-cols-3")}>{page.cover.shots.map((s) => <img key={s} src={s} alt="" loading="lazy" className="aspect-[16/10] w-full rounded-md border bg-card object-cover object-top" />)}</span></div>
       : <div className="flex aspect-video flex-col justify-between bg-brand-soft p-5 text-brand-muted-foreground"><span className="text-xs">{course.eyebrow}</span><span className="text-xl leading-snug font-bold break-keep">{page.label}</span><Presentation className="ml-auto size-6" aria-hidden /></div>}
     <div className="flex flex-1 flex-col p-4">{step && <span className="mb-2 text-sm font-bold text-primary">{step}</span>}<div className="mb-2 flex flex-wrap gap-1.5">{page.fresh && <span className="whitespace-nowrap rounded bg-cta px-2 py-1 text-xs font-bold text-cta-foreground">새 연수</span>}<span className="rounded bg-brand-soft px-2 py-1 text-xs text-primary">기본 연수</span><span className="rounded bg-muted px-2 py-1 text-xs text-muted-foreground">{page.slug === "survey" ? "설문" : "HTML 슬라이드"}</span></div><h3 className="mb-2 text-lg font-bold leading-snug break-keep">{page.label}</h3><p className="mb-4 text-sm text-muted-foreground">{training.title} · 무료{stat && <span className="whitespace-nowrap"> · {stat}</span>}</p>{talk && <p className="mb-3 text-sm font-semibold text-primary">{talk}</p>}
-      {open ? <Link to={trainingPath(course.slug, page.slug)} className="mt-auto flex items-center justify-between rounded-lg bg-primary px-4 py-3 text-base font-bold text-primary-foreground transition-opacity hover:opacity-90">학습하기<ArrowRight className="size-5" aria-hidden /></Link> : <p className="mt-auto rounded-md bg-muted px-3 py-2 text-center text-sm text-muted-foreground">{soonLabel(page.release)}</p>}
+      {open ? <button type="button" onClick={() => setDetail(true)} className="mt-auto flex items-center justify-between rounded-lg bg-primary px-4 py-3 text-base font-bold text-primary-foreground transition-opacity hover:opacity-90">학습하기<ArrowRight className="size-5" aria-hidden /></button> : <p className="mt-auto rounded-md bg-muted px-3 py-2 text-center text-sm text-muted-foreground">{soonLabel(page.release)}</p>}
     </div>
   </li>
 }

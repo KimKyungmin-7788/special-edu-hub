@@ -12,12 +12,12 @@ import {
 } from "@/lib/trainingTalks"
 
 /** 꼬리표 색: 궁금해요 초록, 어려웠어요 빨간 펜, 후기 회색 */
-const KIND_TONE: Record<TalkKind, string> = {
+export const KIND_TONE: Record<TalkKind, string> = {
   question: "bg-brand-soft text-primary",
   hard: "bg-pen/10 text-pen",
   review: "bg-muted text-foreground",
 }
-const kindLabel = (k: TalkKind) => TALK_KINDS.find((x) => x.kind === k)!.label
+export const kindLabel = (k: TalkKind) => TALK_KINDS.find((x) => x.kind === k)!.label
 
 export type TalkStep = { id: string; label: string }
 

@@ -8,7 +8,6 @@ import { COURSES, TRACKS, bodyFor, isStepDone, trackSteps } from "./steps"
 import { useFirstStepProgress } from "./useFirstStepProgress"
 import { TalkButton, TalkDrawer } from "@/components/training/TalkDrawer"
 import { useTrainingTalks } from "@/lib/trainingTalks"
-import { TrainingEngage } from "@/components/training/TrainingEngage"
 import { incrementTrainingView } from "@/lib/trainingStats"
 import { CompareSlide, CourseSlide, Cover, FinishSlide, GoalSlide, GrowSlide, ImageExamples, LocalSlide, NextSlide, PromptBox, ResultShot, StartSlide } from "./Slides"
 
@@ -71,8 +70,10 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
     void incrementTrainingView(talkTrack)
   }, [talkTrack])
   const { talks, reload: reloadTalks } = useTrainingTalks(talkTrack)
-  const talkFocus = params.get("talk")
-  const [talkOpen, setTalkOpen] = useState(!!talkFocus)
+  const talkParam = params.get("talk")
+  // ?talk=all 은 창만 열고, 글 id 면 그 글을 펼쳐요
+  const talkFocus = talkParam && talkParam !== "all" ? talkParam : null
+  const [talkOpen, setTalkOpen] = useState(!!talkParam)
   const talkStep = current.kind === "step" ? { id: current.id, label: `${current.step + 1}단계` } : null
   const topCount = talks.filter((t) => !t.parentId).length
   const stepAsk = talkStep
@@ -128,7 +129,6 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
         track={track}
         total={STEPS.length}
         resume={fromSaved > START}
-        engage={<TrainingEngage track={talkTrack} title={track.title} />}
         onReset={() => {
           if (window.confirm("체크한 단계와 고른 코스, 적은 내용을 모두 지우고 처음부터 다시 할까요?")) p.reset()
         }}

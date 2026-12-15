@@ -5,10 +5,10 @@ import { getTrainingStats, isTrainingLiked, setTrainingLike, type TrainingStat }
 import { cn } from "@/lib/utils"
 
 /**
- * 연수 표지의 [좋아요 n] [공유] 조회 n (95). 좋아요는 교사인증 회원만(DB 가 강제).
+ * 연수 상세 창의 [좋아요 n] [공유] 조회 n (95). 좋아요는 교사인증 회원만(DB 가 강제).
  * 공유는 휴대폰 등 공유 창이 있으면 띄우고, 없으면 연수 첫 주소를 복사한다.
  */
-export function TrainingEngage({ track, title }: { track: string; title: string }) {
+export function TrainingEngage({ track, title, compact = false }: { track: string; title: string; compact?: boolean }) {
   const { user, profile } = useAuth()
   const [stat, setStat] = useState<TrainingStat | null>(null)
   const [liked, setLiked] = useState(false)
@@ -58,7 +58,9 @@ export function TrainingEngage({ track, title }: { track: string; title: string 
     }
   }
 
-  const btn = "inline-flex h-14 items-center gap-2 whitespace-nowrap rounded-2xl border border-border bg-card px-5 text-base font-semibold shadow-sm transition-colors hover:bg-accent"
+  const btn = compact
+    ? "inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-card px-3.5 text-sm font-semibold transition-colors hover:bg-accent"
+    : "inline-flex h-14 items-center gap-2 whitespace-nowrap rounded-2xl border border-border bg-card px-5 text-base font-semibold shadow-sm transition-colors hover:bg-accent"
   return (
     <div className="flex flex-wrap items-center gap-3">
       <button
@@ -77,7 +79,7 @@ export function TrainingEngage({ track, title }: { track: string; title: string 
         {copied ? "링크 복사됨" : "공유"}
       </button>
       {stat && (
-        <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm text-hero-muted">
+        <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap text-sm", compact ? "text-muted-foreground" : "text-hero-muted")}>
           <Eye aria-hidden className="size-4" />
           조회 <span className="tabular-nums">{stat.views.toLocaleString("ko-KR")}</span>
         </span>
