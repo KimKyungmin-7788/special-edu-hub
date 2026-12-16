@@ -287,7 +287,10 @@ export function StartSlide({ tool, onPick }: { tool: Tool | null; onPick: (t: To
   return (
     <div className="flex h-full flex-col items-center justify-center gap-8 bg-hero px-6 py-12 text-center">
       <div>
-        <h1 className="text-3xl font-bold leading-snug break-keep text-hero-foreground lg:text-5xl">이 연수는 ChatGPT나 Claude 유료 버전이 필요해요</h1>
+        <h1 className="text-3xl font-bold leading-snug break-keep text-hero-foreground lg:text-5xl">
+          이 연수는 ChatGPT나 Claude{" "}
+          <span className="text-primary underline decoration-[3px] underline-offset-8">유료 버전</span>이 필요해요
+        </h1>
         <p className="mt-4 text-2xl font-bold break-keep text-hero-accent lg:text-3xl">어떤 AI를 사용 중이신가요?</p>
       </div>
       <div className="grid w-full max-w-3xl grid-cols-1 gap-4 sm:grid-cols-2">
@@ -306,7 +309,7 @@ export function StartSlide({ tool, onPick }: { tool: Tool | null; onPick: (t: To
               <span className="min-w-0 flex-1">
                 <span className="block text-2xl font-bold tracking-tight group-hover:text-primary">{c.service}</span>
                 <span className="mt-1 block text-sm text-muted-foreground">
-                  <span className="whitespace-nowrap">{c.plan}</span> · <span className="whitespace-nowrap">{TOOL_NAME[c.tool]}로 시작</span>
+                  <span className="whitespace-nowrap font-bold text-foreground">{c.plan}</span> · <span className="whitespace-nowrap">{TOOL_NAME[c.tool]}로 시작</span>
                 </span>
               </span>
               <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform duration-200 motion-safe:group-hover:translate-x-1">
