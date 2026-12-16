@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react"
-import { ArrowLeft, ArrowRight, Check, Copy, Download, ExternalLink, ListChecks, Monitor, RotateCcw, Sparkles, X } from "lucide-react"
+import { ArrowLeft, ArrowRight, Check, Copy, Download, ExternalLink, ListChecks, MessageCircleQuestion, Monitor, RotateCcw, Sparkles, X } from "lucide-react"
 import { Modal } from "@/components/ui/Modal"
 import { StepNav } from "../setup/components/StepView"
 import { PenCheck } from "@/components/ui/PenCheck"
@@ -83,9 +83,28 @@ export function Cover({ track, tool, total, resume, onStart, onReset }: { track:
       </div>
 
       <section aria-labelledby="cover-goal" className="flex flex-col justify-center px-6 pb-10 lg:w-[540px] lg:shrink-0 lg:pb-0 lg:pl-0 lg:pr-16">
-        <h2 id="cover-goal" className="text-xl font-bold leading-snug text-hero-foreground">
-          연수가 끝나면 이런 앱이 <span className="text-primary">하나</span> 생겨요
-        </h2>
+        <h2 id="cover-goal" className="text-2xl font-bold text-hero-foreground">완성 앱</h2>
+        {track.showcase.length === 1 ? (
+          track.showcase.map((c) => (
+            <div key={c.title} className="mt-4 overflow-hidden rounded-2xl bg-card shadow-sm">
+              <img src={c.image} alt={`${c.title} 화면`} className="aspect-[16/10] w-full border-b object-cover" />
+              <div className="p-5">
+                <p className="text-xl font-bold leading-snug break-keep">{c.title}</p>
+                {c.desc && <p className="mt-2 leading-relaxed break-keep text-muted-foreground">{c.desc}</p>}
+                <a
+                  href={c.demo}
+                  target="_blank"
+                  rel="noopener"
+                  className="mt-4 inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-primary px-5 text-base font-semibold text-primary transition-colors hover:bg-brand-soft"
+                >
+                  완성 앱 열어 보기
+                  <ExternalLink aria-hidden className="size-4" />
+                  <span className="sr-only">(새 탭)</span>
+                </a>
+              </div>
+            </div>
+          ))
+        ) : (
         <ul className="mt-5 flex flex-col gap-3">
           {track.showcase.map((c) => (
             <li key={c.title} className="flex items-center gap-4 rounded-2xl bg-card p-3 shadow-sm">
@@ -108,6 +127,7 @@ export function Cover({ track, tool, total, resume, onStart, onReset }: { track:
             </li>
           ))}
         </ul>
+        )}
       </section>
     </div>
   )
@@ -162,10 +182,7 @@ export function GoalSlide({ goal, onNext, onPrev, no = 1, total = 2 }: { goal: T
   const [seen, setSeen] = useState<Record<number, boolean>>({})
   return (
     <IntroFrame no={no} total={total} title={goal.headline} lead={goal.lead} onPrev={onPrev} onNext={onNext}>
-      <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-hero-foreground">
-        <span className="whitespace-nowrap text-xl font-bold">학습 목표</span>
-        <span className="text-base text-hero-muted">하나씩 체크하며 확인해 보세요</span>
-      </p>
+      <p className="text-base text-hero-muted">하나씩 체크하며 확인해 보세요</p>
       <ol className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-3">
         {goal.goals.map((g, i) => {
           const on = !!seen[i]
@@ -243,7 +260,7 @@ export function WhyLocalSlide({ why, no, total, onPrev, onNext }: { why: TrackWh
         ))}
       </ul>
       <p className="mt-4 rounded-2xl bg-primary px-6 py-4 text-xl font-bold leading-snug break-keep text-primary-foreground">{why.key}</p>
-      <p className="mt-3 text-sm leading-relaxed break-keep text-hero-muted">{why.note}</p>
+      <p className="mt-3 flex items-start gap-2 text-base leading-relaxed break-keep text-hero-foreground"><span className="shrink-0 whitespace-nowrap rounded bg-card px-2 py-0.5 text-sm font-bold text-pen">주의</span>{why.note}</p>
     </IntroFrame>
   )
 }
@@ -256,7 +273,7 @@ export function EnvsSlide({ envs, no, total, onPrev, onNext }: { envs: TrackEnvs
         <table className="w-full min-w-[720px] border-collapse text-left text-[15px]">
           <thead>
             <tr className="border-b text-sm text-muted-foreground">
-              {["방식", "작업 장소", "대표 도구", "잘 맞는 일", "한계"].map((h) => (
+              {["방식", "파일 위치", "대표 도구", "알맞은 자료", "불편한 점"].map((h) => (
                 <th key={h} scope="col" className="whitespace-nowrap px-4 py-3 font-semibold">{h}</th>
               ))}
             </tr>
@@ -537,9 +554,52 @@ export function PromptBox({ text, image }: { text: string; image?: { src: string
             <span aria-live="polite">{copied ? "복사했어요" : "프롬프트 복사"}</span>
           </button>
         </div>
-        <p className="whitespace-pre-line rounded-lg bg-card px-4 py-3 text-[15px] leading-relaxed break-keep ring-1 ring-border">{text}</p>
+        <div className="rounded-lg bg-card px-4 py-3 text-[15px] leading-relaxed break-keep ring-1 ring-border">
+          <PromptText text={text} />
+        </div>
       </div>
     </div>
+  )
+}
+
+/** 첫 결과 아래 안내: 초기 버전을 다듬고 고쳐 보기, 막히면 질문·후기 */
+export function PolishNote({ onTalk }: { onTalk: () => void }) {
+  return (
+    <div className="mt-3 flex shrink-0 flex-col gap-3 rounded-xl bg-brand-soft p-4 ring-1 ring-brand-line">
+      <div>
+        <p className="font-bold text-primary">초기 버전</p>
+        <p className="mt-1 leading-relaxed break-keep">처음 나온 앱은 <strong className="font-bold">초기 버전</strong>이에요. 마음에 들 때까지 AI에게 다듬어 달라고 하고, 오류를 고쳐 보세요.</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-brand-line pt-3">
+        <p className="min-w-0 grow basis-56 leading-relaxed break-keep">잘 안 되거나 궁금한 점은 <strong className="whitespace-nowrap font-bold">질문·후기</strong>에 남겨 주세요.</p>
+        <button
+          type="button"
+          onClick={onTalk}
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground hover:opacity-90"
+        >
+          <MessageCircleQuestion aria-hidden className="size-4" />
+          질문·후기 남기기
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/** 프롬프트를 마크다운처럼 보여 줘요: # 제목, ## 소제목, - 목록, 1. 번호. 복사는 원문 그대로 */
+function PromptText({ text }: { text: string }) {
+  return (
+    <>
+      {text.split("\n").map((line, i) => {
+        const t = line.trim()
+        if (!t) return <div key={i} className="h-2" aria-hidden />
+        if (t.startsWith("## ")) return <p key={i} className="mt-2 border-t border-border pt-2 font-bold text-primary first:mt-0 first:border-t-0 first:pt-0">{t.slice(3)}</p>
+        if (t.startsWith("# ")) return <p key={i} className="text-lg font-bold">{t.slice(2)}</p>
+        const num = t.match(/^(\d+)\.\s(.*)$/)
+        if (num) return <p key={i} className="flex gap-2 pl-1"><span className="shrink-0 font-semibold text-primary">{num[1]}.</span><span>{num[2]}</span></p>
+        if (t.startsWith("- ")) return <p key={i} className="flex gap-2 pl-1"><span aria-hidden className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-primary" /><span>{t.slice(2)}</span></p>
+        return <p key={i}>{t}</p>
+      })}
+    </>
   )
 }
 
@@ -587,8 +647,8 @@ function ImageCopy({ src, alt }: { src: string; alt: string }) {
 export function ResultShot({ src, caption }: { src: string; caption: string }) {
   return (
     <figure className="flex min-h-0 flex-col">
-      <figcaption className="mb-2 text-sm font-bold text-brand-muted-foreground">{caption}</figcaption>
-      <img src={src} alt="" className="max-h-[22rem] w-full rounded-xl border object-contain object-top" />
+      <figcaption className="mb-2 shrink-0 text-sm font-bold text-brand-muted-foreground">{caption}</figcaption>
+      <img src={src} alt="" className="min-h-40 max-h-[22rem] max-w-full min-w-0 shrink self-start rounded-xl border object-contain" />
     </figure>
   )
 }

@@ -50,6 +50,8 @@ export interface FsStep {
   promptImage?: { src: string; alt: string }
   /** 왼쪽 칸에 '이렇게 열리면 성공' 그림 */
   result?: { src: string; caption: string }
+  /** 결과 그림 아래에 '초기 버전 다듬기 + 질문·후기' 안내를 붙여요 */
+  polish?: boolean
 }
 
 /** ChatGPT(Codex)를 고르면 단계에서 바꿔 보여 줄 것. 체크 id 는 Claude 쪽과 같게 둬서 진행 표시를 함께 써요 */
@@ -127,16 +129,42 @@ const CODE_TAB: StepGuide = {
   markScale: 0.55,
 }
 
-/** 1번째 연수에서 복사해 보내는 첫 프롬프트. 한 파일로 끝나서 폴더에서 바로 확인할 수 있다. 2026-12-14 빈 폴더에서 레퍼런스 그림(make-ten-ref.png)과 이 문장 그대로 claude -p 로 만들어 본 결과가 public/examples/first-step/make-ten */
-const TEN_PROMPT = `첨부한 그림처럼 특수학급 수학 시간에 쓸 '10 만들기' 놀이를 index.html 파일 하나로 만들어 줘.
-- 나무 쟁반의 10칸(위 5칸, 아래 5칸)에 문제마다 1~9개의 사과가 먼저 들어 있어.
-- 빈칸을 누르면 귤이 '톡' 소리와 함께 통통 튀며 들어가고, 다시 누르면 빠져.
-- 쟁반 아래 식(사과 수 + 귤 수 = 10)의 귤 수는 넣을 때마다 바로 바뀌어.
-- 10칸이 다 차면 쟁반이 반짝이고 '딩동댕' 소리와 함께 "10이 되었어요!"가 떠. [다음 문제] 버튼이 나와.
-- 맨 위 별 5개는 문제를 풀 때마다 하나씩 노랗게 채워져. 5문제를 풀면 끝 화면에 큰 별과 [다시 하기] 버튼을 보여 줘.
+/** 1번째 연수에서 복사해 보내는 첫 프롬프트. 한 파일로 끝나서 폴더에서 바로 확인할 수 있다. 2026-12-16 숫자 카드 방식으로 바꿈. 빈 폴더에서 레퍼런스 그림(make-ten-ref.png)과 이 문장 그대로 claude -p 로 만들어 본 결과가 public/examples/first-step/make-ten */
+const TEN_PROMPT = `# 10 만들기 수학 놀이
+첨부한 그림처럼 특수학급 수학 시간에 쓸 놀이를 index.html 파일 하나로 만들어 줘.
+
+## 학습 목표
+- 더해서 10이 되는 두 수를 찾는다.
+
+## 화면
+- 나무 쟁반 10칸(위 5칸, 아래 5칸)에 사과가 1~9개 먼저 들어 있어.
+- 쟁반 아래에 식 "사과 수 + □ = 10"이 있어.
+- 식 아래에 숫자 카드 1~9가 한 줄로 있어. 태블릿에서 손가락으로 누르기 좋게 크게.
+
+## 푸는 순서
+1. 학생이 쟁반을 보고 □에 들어갈 수를 숫자 카드로 골라.
+2. 고른 수만큼 귤이 하나씩 '톡' 소리와 함께 쟁반에 들어가.
+3. 10칸이 딱 차면 쟁반이 반짝이고 '딩동댕' 소리와 함께 "4와 6을 더하면 10"처럼 두 수를 보여 줘. [다음 문제] 버튼이 나와.
+
+## 틀렸을 때
+- 모자라면: 남은 빈칸이 깜박이고 "몇 개 더 필요할까요?"를 보여 줘.
+- 넘치면: 남는 귤은 쟁반 밖에 놓이고 "너무 많아요"를 보여 줘.
+- 잠시 뒤 귤이 빠지고 다시 고를 수 있어.
+
+## 도움 줄이기
+- 1~3번 문제: 쟁반을 보며 풀어.
+- 4~5번 문제: 쟁반을 가리고 식만 보고 골라. 고르면 쟁반이 열려 맞았는지 확인해.
+
+## 끝 화면
+- 맨 위 별 5개는 문제를 풀 때마다 하나씩 노랗게 채워져.
+- 5문제를 풀면 찾은 두 수(예: 4와 6, 7과 3)를 모아 보여 주고 [다시 하기] 버튼을 둬.
+
+## 만드는 방법
 - 사과와 귤은 그림 파일 없이 코드(SVG)로 귀엽게 그려 줘.
-- 소리는 Web Audio로 만들고, 구석에 소리 끄기 버튼을 둬. 이모지는 쓰지 마.
+- 소리는 Web Audio로 만들고, 구석에 소리 끄기 버튼을 둬.
+- 이모지는 쓰지 마.
 - 인터넷 없이 열리도록 다른 파일이나 외부 주소는 쓰지 마.
+
 다 만들면 파일이 어느 폴더에 생겼는지 알려 줘.`
 
 /** 앱 창 전체에서 Code 탭 위치(대화·세션 목록은 흐리게 가림) */
@@ -693,7 +721,7 @@ export const STEPS: FsStep[] = [
     prompt: TEN_PROMPT,
     promptImage: {
       src: "/captures/first-step/make-ten-ref.png",
-      alt: "10 만들기 레퍼런스 그림: 나무 쟁반 10칸에 사과 4개와 귤 3개, 아래에 4 + 3 = 10 식과 다음 문제 버튼",
+      alt: "10 만들기 레퍼런스 그림: 나무 쟁반 10칸에 사과 4개와 빈칸 6개, 아래에 4 + □ = 10 식과 숫자 카드 1~9",
     },
     body: {
       lead: [
@@ -720,11 +748,12 @@ export const STEPS: FsStep[] = [
     id: "files",
     short: "폴더에서 확인",
     title: "폴더에서 만든 파일을 열어 봐요",
-    result: { src: "/captures/first-step/make-ten.jpg", caption: "빈칸을 눌러 귤이 들어가면 성공이에요. 모양은 조금 달라도 괜찮아요." },
+    result: { src: "/captures/first-step/make-ten.jpg", caption: "숫자 카드를 고르면 그 수만큼 귤이 들어가요. 모양은 조금 달라도 괜찮아요." },
+    polish: true,
     body: {
       lead: [
         "앞에서 만든 폴더를 파일 탐색기로 열면 **index.html** 파일이 생겨 있어요. **이 파일이 방금 만든 앱**이에요.",
-        "두 번 누르면 인터넷 창으로 열려요. 빈칸을 눌러 귤을 채우고, **10이 되면 소리가 나는지** 확인해요.",
+        "두 번 누르면 인터넷 창으로 열려요. **맞는 수와 틀린 수를 하나씩 골라 보고**, 알맞게 반응하는지 확인해요.",
       ],
       links: [],
       flow: [
@@ -1095,6 +1124,8 @@ export interface ShowcaseApp {
   image: string
   demo: string
   credit?: string
+  /** 표지 '완성 앱'에 쓰는 한두 줄 설명 */
+  desc?: string
 }
 
 /** 들어가며 쪽의 아이콘 항목. 아이콘은 '왜 바이브코딩인가?'(WhyView)와 같은 묶음 */
@@ -1164,6 +1195,7 @@ export const TEN_APP: ShowcaseApp = {
   title: "10 만들기 과일 쟁반",
   image: "/captures/first-step/make-ten.jpg",
   demo: "/examples/first-step/make-ten/index.html",
+  desc: "쟁반의 사과를 보고 10이 되려면 몇 개가 더 필요한지 숫자 카드로 골라요. 고른 수만큼 귤이 들어가 맞았는지 바로 확인해요. 4번 문제부터는 쟁반을 가리고 식만 보고 풀어요.",
 }
 
 /** 목표 쪽의 '오늘 처음 만나는 말'. Claude·ChatGPT 갈래가 같이 써요 */
@@ -1171,7 +1203,7 @@ const GOAL_DEFINES: TrackGoal["defines"] = [
   { term: "바이브코딩", text: "만들고 싶은 것을 말로 설명하면 AI가 코드를 써 주는 방식이에요.", origin: "2025년 2월, AI 연구자 안드레이 카파시가 처음 붙인 이름이에요." },
   {
     term: "로컬 개발",
-    text: "내 컴퓨터(로컬) 폴더 안에서 앱 파일을 만들고, 고치며 키워 가는 방식이에요.",
+    text: "내 컴퓨터(로컬) 폴더에 앱 파일을 만들고, 그 파일을 고쳐 가며 쓰는 방식이에요.",
     pros: ["만든 앱이 내 파일로 남아요", "언제든 같은 폴더를 열어 이어서 고쳐요", "인터넷 없이 교실 PC·태블릿에서 열어요"],
   },
 ]
@@ -1186,48 +1218,48 @@ export const TRACKS: Record<"first" | "handoff", Track> = {
     askTool: true,
     showcase: [TEN_APP],
     why: {
-      headline: "교육자료는 왜 로컬 개발로 만들까요?",
-      lead: "교육자료는 여러 번 고치며 오래 쓰는 경우가 많아요.",
+      headline: "교육자료를 로컬 개발로 만드는 이유",
+      lead: "교육자료는 한 번 만들고 끝나지 않고, 여러 번 고쳐 가며 오래 써요.",
       rows: [
-        { icon: "folder", trait: "그림이 중요해요", title: "참고 그림을 계속 볼 수 있어요", text: "참고 그림을 폴더에 넣어 두면, 몇 번을 고쳐도 AI가 같은 그림을 보고 맞춰요." },
-        { icon: "fix", trait: "직접 눌러 봐야 알아요", title: "고치기가 빨라요", text: "AI가 직접 실행해 보고 고쳐요. 나는 눌러 보고 고칠 곳만 말하면 돼요." },
-        { icon: "shield", trait: "학생마다 조금씩 달라요", title: "잘못 고쳐도 되돌릴 수 있어요", text: "저장해 둔 때로 돌아갈 수 있어서, 마음 놓고 바꿔 봐요." },
-        { icon: "history", trait: "다음 학기에도 써요", title: "자료가 내 폴더에 남아요", text: "폴더를 다시 열면 이어서 고치고, 새 단원용으로 바꿔 써요." },
+        { icon: "folder", trait: "그림이 중요한 자료", title: "폴더에 넣은 그림을 AI가 계속 참고해요", text: "고칠 때마다 그림을 다시 올리지 않아도 돼요." },
+        { icon: "fix", trait: "직접 눌러 봐야 하는 자료", title: "AI가 직접 실행해 보고 고쳐요", text: "나는 화면을 눌러 보고 고칠 곳만 말해요." },
+        { icon: "shield", trait: "학생에 맞춰 자주 바꾸는 자료", title: "잘못 고쳐도 이전 상태로 되돌려요", text: "저장해 둔 때로 돌아갈 수 있어요." },
+        { icon: "history", trait: "다음 학기에도 쓰는 자료", title: "파일이 내 컴퓨터 폴더에 남아요", text: "같은 폴더를 열어 이어서 고치거나, 다른 단원용으로 바꿔요." },
       ],
-      key: "여러 번 고치며 오래 쓸 교육자료라면 로컬 개발이 잘 맞아요.",
-      note: "한 번 쓰고 말 간단한 퀴즈는 채팅창이 더 빨라요. AI가 읽은 파일은 AI 회사로 보내지니, 학생 이름·사진·성적은 폴더에 넣지 마세요.",
+      key: "여러 번 고쳐 오래 쓸 자료는 로컬 개발, 한 번 쓰고 말 간단한 퀴즈는 채팅창 개발이 알맞아요.",
+      note: "AI가 읽은 파일은 AI 회사 서버로 보내져요. 학생 이름·사진·성적이 든 파일은 작업 폴더에 넣지 않아요.",
     },
     envs: {
-      headline: "바이브코딩, 어디에서 만들까요?",
-      lead: "바이브코딩은 작업 환경에 따라 4가지로 나눌 수 있어요.",
+      headline: "바이브코딩 작업 환경 4가지",
+      lead: "AI가 만든 파일을 어디에 두고 작업하는지에 따라 나눠요.",
       items: [
-        { name: "채팅창 개발", place: "대화창 안", tools: "Claude 아티팩트 · ChatGPT · 제미나이 캔버스", good: "한 화면짜리 게임·퀴즈, 시안 확인", limit: "커지면 고치고 관리하기 어려워요" },
-        { name: "앱 빌더", place: "업체의 웹사이트", tools: "Lovable · Bolt · v0 · Replit", good: "설치 없이 로그인·저장까지 있는 앱", limit: "요금과 기능이 업체에 묶이기 쉬워요" },
-        { name: "로컬 개발", place: "내 컴퓨터 폴더", tools: "Claude Code · Codex · Cursor", good: "오래 키울 앱, 그림·파일이 많은 앱", limit: "설치가 필요하고 컴퓨터가 켜져 있어야 해요", today: true },
-        { name: "클라우드 개발", place: "AI 회사의 원격 컴퓨터", tools: "Claude Code 웹 · Codex 클라우드", good: "오래 걸리는 작업, 밖에서 폰으로 지시", limit: "깃허브 연결이 필요하고 내 PC 파일은 못 봐요" },
+        { name: "채팅창 개발", place: "대화창 안", tools: "Claude 아티팩트 · ChatGPT 캔버스 · 제미나이 캔버스", good: "한 화면짜리 게임·퀴즈", limit: "내용이 많아지면 고치기 어려워요" },
+        { name: "앱 빌더", place: "업체 웹사이트", tools: "Lovable · Bolt · v0 · Replit", good: "로그인·저장이 필요한 앱", limit: "요금을 계속 내야 하고, 다른 곳으로 옮기기 어려워요" },
+        { name: "로컬 개발", place: "내 컴퓨터 폴더", tools: "Claude Code · Codex · Cursor", good: "여러 번 고쳐 쓸 자료, 그림 파일이 많은 자료", limit: "프로그램을 설치해야 해요", today: true },
+        { name: "클라우드 개발", place: "AI 회사의 컴퓨터", tools: "Claude Code 웹 · Codex 클라우드", good: "오래 걸리는 작업, 휴대폰으로 맡기기", limit: "깃허브 연결이 필요하고, 내 컴퓨터 파일은 못 써요" },
       ],
-      closing: "오늘은 교육자료 개발에 가장 최적화된 로컬 개발로 첫 앱을 만들어요.",
+      closing: "이 연수에서는 로컬 개발로 첫 앱을 만들어요.",
     },
     goal: {
-      headline: "Claude Code로 첫 로컬 개발을 해 봐요",
-      lead: "코딩을 몰라도 말로 부탁하면, AI가 내 컴퓨터 폴더에 앱 파일을 직접 만들어요.",
+      headline: "학습 목표",
+      lead: "Claude Code로 내 컴퓨터 폴더에 첫 앱을 만들어요.",
       goals: [
-        { icon: "robot", title: "Claude Code 준비하기", desc: "Claude 앱을 설치하고 Code 탭이 열리게 해요." },
-        { icon: "folder", title: "작업 폴더 연결하기", desc: "내 컴퓨터에 폴더를 만들어 Code 탭에 연결해요." },
-        { icon: "idea", title: "첫 앱 만들어 보기", desc: "그림과 프롬프트로 '10 만들기'를 만들고 직접 해 봐요." },
+        { icon: "robot", title: "Claude Code 준비하기", desc: "Claude 앱을 설치하고 Code 탭을 열어요." },
+        { icon: "folder", title: "작업 폴더 연결하기", desc: "내 컴퓨터에 폴더를 만들고 Code 탭에서 열어요." },
+        { icon: "idea", title: "첫 앱 만들기", desc: "그림과 프롬프트로 '10 만들기' 앱을 만들고 실행해요." },
       ],
-      key: "로컬 개발을 해야 내가 원하는 교육자료를 꾸준히 만들어 낼 수 있어요.",
+      key: "연수가 끝나면 내 컴퓨터에 '10 만들기' 앱 폴더가 하나 생겨요.",
       defines: GOAL_DEFINES,
     },
     goalCodex: {
-      headline: "Codex로 첫 로컬 개발을 해 봐요",
-      lead: "코딩을 몰라도 말로 부탁하면, AI가 내 컴퓨터 폴더에 앱 파일을 직접 만들어요.",
+      headline: "학습 목표",
+      lead: "Codex로 내 컴퓨터 폴더에 첫 앱을 만들어요.",
       goals: [
-        { icon: "robot", title: "Codex 준비하기", desc: "ChatGPT 앱을 설치하고 Codex 화면이 열리게 해요." },
-        { icon: "folder", title: "작업 폴더 연결하기", desc: "내 컴퓨터에 폴더를 만들어 Codex에 연결해요." },
-        { icon: "idea", title: "첫 앱 만들어 보기", desc: "그림과 프롬프트로 '10 만들기'를 만들고 직접 해 봐요." },
+        { icon: "robot", title: "Codex 준비하기", desc: "ChatGPT 앱을 설치하고 Codex 화면을 열어요." },
+        { icon: "folder", title: "작업 폴더 연결하기", desc: "내 컴퓨터에 폴더를 만들고 Codex에서 열어요." },
+        { icon: "idea", title: "첫 앱 만들기", desc: "그림과 프롬프트로 '10 만들기' 앱을 만들고 실행해요." },
       ],
-      key: "로컬 개발을 해야 내가 원하는 교육자료를 꾸준히 만들어 낼 수 있어요.",
+      key: "연수가 끝나면 내 컴퓨터에 '10 만들기' 앱 폴더가 하나 생겨요.",
       defines: GOAL_DEFINES,
     },
     parts: [

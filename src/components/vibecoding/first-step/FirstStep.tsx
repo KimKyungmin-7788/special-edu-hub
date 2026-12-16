@@ -10,7 +10,7 @@ import { TOOL_NAME } from "../setup/steps"
 import { TalkButton, TalkDrawer } from "@/components/training/TalkDrawer"
 import { useTrainingTalks } from "@/lib/trainingTalks"
 import { incrementTrainingView } from "@/lib/trainingStats"
-import { CompareSlide, CourseSlide, Cover, FinishSlide, WhyLocalSlide, EnvsSlide, GoalSlide, GrowSlide, ImageExamples, NextSlide, PromptBox, ResultShot, StartSlide } from "./Slides"
+import { CompareSlide, CourseSlide, Cover, FinishSlide, WhyLocalSlide, EnvsSlide, GoalSlide, GrowSlide, ImageExamples, NextSlide, PolishNote, PromptBox, ResultShot, StartSlide } from "./Slides"
 
 /** 화면 순서: 표지 → 시작(쓰는 AI 고르기) → 들어가며(네 가지 환경·왜 로컬 개발·목표) → 1~3부 단계 */
 type Page =
@@ -51,7 +51,7 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
     ...(track.askTool ? [{ kind: "start", id: "start", label: "AI 고르기" } as Page] : []),
     ...(track.envs ? [{ kind: "envs", id: "envs", label: "네 가지 환경" } as Page] : []),
     ...(track.why ? [{ kind: "why", id: "why", label: "왜 로컬 개발" } as Page] : []),
-    ...(track.goal ? [{ kind: "goal", id: "goal", label: "목표" } as Page] : []),
+    ...(track.goal ? [{ kind: "goal", id: "goal", label: "학습 목표" } as Page] : []),
     ...STEPS.map((s, step): Page => ({ kind: "step", id: s.id, label: s.short, step })),
   ]
   // 표지 다음 첫 화면(AI 고르기, 없으면 들어가며)
@@ -201,7 +201,10 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
           extra={
             step.imageExamples ? <ImageExamples />
             : step.prompt ? <PromptBox text={step.prompt} image={step.promptImage} />
-            : step.result ? <ResultShot {...step.result} />
+            : step.result ? <>
+                <ResultShot {...step.result} />
+                {step.polish && <PolishNote onTalk={() => setTalkOpen(true)} />}
+              </>
             : undefined
           }
         />
