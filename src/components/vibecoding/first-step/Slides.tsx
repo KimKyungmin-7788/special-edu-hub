@@ -5,7 +5,10 @@ import { StepNav } from "../setup/components/StepView"
 import { PenCheck } from "@/components/ui/PenCheck"
 import { PointIcon, withIran } from "../setup/components/WhyView"
 import { cn } from "@/lib/utils"
-import { COURSES, GROW_TIPS, IMAGE_EXAMPLES, NEXT_CLASS, NEXT_NOTICE, PLAN_LINK, type Course, type FsStep, type Track, type TrackEnvs, type TrackGoal, type TrackWhy } from "./steps"
+import { vibecoding } from "@/config/vibecoding"
+import { TOOL_NAME, type Tool } from "../setup/steps"
+import { CHOICES } from "../setup/components/Landing"
+import { COURSES, GROW_TIPS, IMAGE_EXAMPLES, NEXT_CLASS, NEXT_NOTICE, type Course, type FsStep, type Track, type TrackEnvs, type TrackGoal, type TrackWhy } from "./steps"
 
 interface NavProps {
   /** 단계 번호(1부터) */
@@ -35,7 +38,7 @@ function Shell({ nav, title, allDone = false, children }: { nav: NavProps; title
 }
 
 /** 맨 앞 표지 */
-export function Cover({ track, total, resume, onStart, onReset }: { track: Track; total: number; resume: boolean; onStart: () => void; onReset: () => void }) {
+export function Cover({ track, tool, total, resume, onStart, onReset }: { track: Track; tool?: Tool | null; total: number; resume: boolean; onStart: () => void; onReset: () => void }) {
   return (
     <div className="flex h-full flex-col bg-hero lg:flex-row">
       <div className="flex flex-1 flex-col justify-center px-6 py-10 lg:pl-20 lg:pr-10">
@@ -49,7 +52,7 @@ export function Cover({ track, total, resume, onStart, onReset }: { track: Track
           </li>
           <li className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-card px-4 py-2 shadow-sm">
             <Sparkles aria-hidden className="size-4 text-primary" />
-            Claude 유료 요금제
+            {!track.askTool ? "Claude 유료 요금제" : tool ? `${tool === "codex" ? "ChatGPT" : "Claude"} 유료 요금제` : "ChatGPT·Claude 유료 요금제"}
           </li>
           <li className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-card px-4 py-2 shadow-sm">
             <ListChecks aria-hidden className="size-4 text-primary" />
@@ -279,49 +282,50 @@ export function EnvsSlide({ envs, no, total, onPrev, onNext }: { envs: TrackEnvs
   )
 }
 
-/** 시작: 유료 요금제를 쓰는지 묻기 */
-export function StartSlide({ plan, onYes, onNo }: { plan: "yes" | "no" | null; onYes: () => void; onNo: () => void }) {
+/** 시작: 쓰는 AI 고르기. 고르면 단계 안내가 그 도구에 맞게 바뀌어요('바이브코딩 최소한의 환경구축'과 같은 두 갈래) */
+export function StartSlide({ tool, onPick }: { tool: Tool | null; onPick: (t: Tool) => void }) {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-8 bg-hero px-6 py-12 text-center">
-      <h1 className="text-3xl font-bold leading-snug break-keep text-hero-foreground lg:text-5xl">Claude 유료 요금제(Pro 이상)를 쓰고 있나요?</h1>
-      <div className="flex flex-wrap justify-center gap-3">
-        <button
-          type="button"
-          onClick={onYes}
-          className="inline-flex h-14 items-center gap-2 whitespace-nowrap rounded-2xl bg-cta px-8 text-lg font-semibold text-cta-foreground shadow-sm hover:shadow-md"
-        >
-          네, 쓰고 있어요
-          <ArrowRight aria-hidden className="size-5" />
-        </button>
-        <button
-          type="button"
-          onClick={onNo}
-          aria-pressed={plan === "no"}
-          className={cn(
-            "inline-flex h-14 items-center whitespace-nowrap rounded-2xl border-2 bg-card px-8 text-lg font-semibold hover:bg-accent",
-            plan === "no" ? "border-foreground" : "border-brand-line",
-          )}
-        >
-          아니요
-        </button>
+      <div>
+        <h1 className="text-3xl font-bold leading-snug break-keep text-hero-foreground lg:text-5xl">이 연수는 ChatGPT나 Claude 유료 버전이 필요해요</h1>
+        <p className="mt-4 text-2xl font-bold break-keep text-hero-accent lg:text-3xl">어떤 AI를 사용 중이신가요?</p>
       </div>
-      {plan === "no" && (
-        <div role="status" className="flex max-w-xl flex-col items-center gap-3 rounded-2xl bg-card px-6 py-5 shadow-sm">
-          <p className="text-lg leading-relaxed break-keep">
-            이 연수에서 쓰는 Code 탭은 유료 요금제에서만 열려요. 요금제를 바꾼 뒤 [네]를 눌러 이어서 해요.
-          </p>
-          <a
-            href={PLAN_LINK.href}
-            target="_blank"
-            rel="noopener"
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90"
-          >
-            {PLAN_LINK.label}
-            <ExternalLink aria-hidden className="size-4" />
-            <span className="sr-only">(새 탭)</span>
-          </a>
-        </div>
-      )}
+      <div className="grid w-full max-w-3xl grid-cols-1 gap-4 sm:grid-cols-2">
+        {CHOICES.map((c) => (
+          <div key={c.tool} className="flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={() => onPick(c.tool)}
+              aria-pressed={tool === c.tool}
+              className={cn(
+                "group flex items-center gap-4 rounded-2xl border-2 bg-card px-5 py-4 text-left shadow-sm transition duration-200 hover:border-primary hover:shadow-lg active:scale-95 motion-safe:hover:-translate-y-1",
+                tool === c.tool ? "border-primary" : "border-transparent",
+              )}
+            >
+              <img src={`${vibecoding.assetBase}logos/${c.tool === "codex" ? "chatgpt" : "claude"}.png`} alt="" className="size-12 shrink-0 rounded-xl bg-background object-contain ring-1 ring-brand-line" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-2xl font-bold tracking-tight group-hover:text-primary">{c.service}</span>
+                <span className="mt-1 block text-sm text-muted-foreground">
+                  <span className="whitespace-nowrap">{c.plan}</span> · <span className="whitespace-nowrap">{TOOL_NAME[c.tool]}로 시작</span>
+                </span>
+              </span>
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform duration-200 motion-safe:group-hover:translate-x-1">
+                {tool === c.tool ? <Check aria-hidden className="size-5" /> : <ArrowRight aria-hidden className="size-5" />}
+              </span>
+            </button>
+            <a
+              href={c.pricing}
+              target="_blank"
+              rel="noopener"
+              className="inline-flex items-center justify-center gap-1 text-sm text-hero-muted underline-offset-4 hover:text-hero-foreground hover:underline"
+            >
+              아직 구독 전이에요 · {c.service} 요금제 보기
+              <ExternalLink aria-hidden className="size-3.5" />
+              <span className="sr-only">(새 탭)</span>
+            </a>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

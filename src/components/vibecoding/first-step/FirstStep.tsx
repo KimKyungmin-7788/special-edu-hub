@@ -6,12 +6,13 @@ import { SlideFrame } from "../setup/components/SlideFrame"
 import { StepView } from "../setup/components/StepView"
 import { COURSES, TRACKS, bodyFor, isStepDone, trackSteps } from "./steps"
 import { useFirstStepProgress } from "./useFirstStepProgress"
+import { TOOL_NAME } from "../setup/steps"
 import { TalkButton, TalkDrawer } from "@/components/training/TalkDrawer"
 import { useTrainingTalks } from "@/lib/trainingTalks"
 import { incrementTrainingView } from "@/lib/trainingStats"
 import { CompareSlide, CourseSlide, Cover, FinishSlide, WhyLocalSlide, EnvsSlide, GoalSlide, GrowSlide, ImageExamples, NextSlide, PromptBox, ResultShot, StartSlide } from "./Slides"
 
-/** 화면 순서: 표지 → 들어가며(목표·로컬 개발) → 시작(유료 요금제 확인) → 1~3부 단계 */
+/** 화면 순서: 표지 → 시작(쓰는 AI 고르기) → 들어가며(네 가지 환경·왜 로컬 개발·목표) → 1~3부 단계 */
 type Page =
   | { kind: "cover"; id: null; label: string }
   | { kind: "why"; id: string; label: string }
@@ -41,21 +42,23 @@ function useWide() {
  */
 export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
   const track = TRACKS[trackId]
-  const STEPS = trackSteps(track)
+  const p = useFirstStepProgress(track.storageKey)
+  const tool = track.askTool ? p.tool : null
+  const STEPS = trackSteps(track, tool)
+  const goal = tool === "codex" && track.goalCodex ? track.goalCodex : track.goal
   const PAGES: Page[] = [
     { kind: "cover", id: null, label: "표지" },
+    ...(track.askTool ? [{ kind: "start", id: "start", label: "AI 고르기" } as Page] : []),
     ...(track.envs ? [{ kind: "envs", id: "envs", label: "네 가지 환경" } as Page] : []),
     ...(track.why ? [{ kind: "why", id: "why", label: "왜 로컬 개발" } as Page] : []),
     ...(track.goal ? [{ kind: "goal", id: "goal", label: "목표" } as Page] : []),
-    ...(track.askPlan ? [{ kind: "start", id: "start", label: "시작" } as Page] : []),
     ...STEPS.map((s, step): Page => ({ kind: "step", id: s.id, label: s.short, step })),
   ]
-  // 표지 다음 첫 화면(목표, 없으면 요금제 질문)
+  // 표지 다음 첫 화면(AI 고르기, 없으면 들어가며)
   const START = 1
   const firstStep = PAGES.findIndex((x) => x.kind === "step")
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
-  const p = useFirstStepProgress(track.storageKey)
   const wide = useWide()
   const [tocOpen, setTocOpen] = useState(() => window.innerWidth >= 1920)
 
@@ -63,7 +66,9 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
   const fromUrl = PAGES.findIndex((x) => x.id === stepParam)
   const fromSaved = PAGES.findIndex((x) => x.id === p.last)
   // 주소에 단계가 없으면 표지부터. 표지의 [시작하기]는 마지막으로 보던 곳으로 이어 줘요.
-  const page = fromUrl >= 0 ? fromUrl : 0
+  // AI를 고르기 전에는 목표·단계 대신 고르기 화면을 보여 줘요(고른 AI에 따라 내용이 달라서).
+  const needTool = (i: number) => track.askTool && !tool && (PAGES[i].kind === "goal" || PAGES[i].kind === "step")
+  const page = fromUrl < 0 ? 0 : needTool(fromUrl) ? START : fromUrl
   const current = PAGES[page]
 
   // 질문·후기 창(91). 알림으로 오면 ?talk=<글 id> 로 바로 열어요
@@ -101,7 +106,8 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
   }, [current.id, setLast])
 
   const go = (i: number) => {
-    const target = PAGES[Math.max(0, Math.min(i, PAGES.length - 1))]
+    const at = Math.max(0, Math.min(i, PAGES.length - 1))
+    const target = PAGES[needTool(at) ? START : at]
     setParams(target.id ? { step: target.id } : {})
     if (!wide) window.scrollTo({ top: 0 })
   }
@@ -133,6 +139,7 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
     content = (
       <Cover
         track={track}
+        tool={tool}
         total={STEPS.length}
         resume={fromSaved > START}
         onReset={() => {
@@ -145,20 +152,19 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
       />
     )
   } else if (current.kind === "goal") {
-    content = <GoalSlide goal={track.goal!} onNext={() => go(page + 1)} onPrev={introBefore ? () => go(page - 1) : undefined} no={introBefore + 1} total={introTotal} />
+    content = <GoalSlide goal={goal!} onNext={() => go(page + 1)} onPrev={introBefore ? () => go(page - 1) : undefined} no={introBefore + 1} total={introTotal} />
   } else if (current.kind === "envs") {
-    content = <EnvsSlide envs={track.envs!} no={1} total={introTotal} onNext={() => go(page + 1)} />
+    content = <EnvsSlide envs={track.envs!} no={1} total={introTotal} onPrev={track.askTool ? () => go(page - 1) : undefined} onNext={() => go(page + 1)} />
   } else if (current.kind === "why") {
     content = <WhyLocalSlide why={track.why!} no={track.envs ? 2 : 1} total={introTotal} onPrev={track.envs ? () => go(page - 1) : undefined} onNext={() => go(page + 1)} />
   } else if (current.kind === "start") {
     content = (
       <StartSlide
-        plan={p.plan}
-        onYes={() => {
-          p.setPlan("yes")
-          go(firstStep)
+        tool={tool}
+        onPick={(t) => {
+          p.setTool(t)
+          setParams({ step: PAGES[page + 1].id! })
         }}
-        onNo={() => p.setPlan("no")}
       />
     )
   } else {
@@ -182,7 +188,7 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
           step={{ id: step.id, short: step.short, title: step.title }}
           title={step.title}
           logo={step.logo}
-          helpWhere={step.helpWhere ?? "Claude 앱 채팅"}
+          helpWhere={step.helpWhere ?? (tool === "codex" ? "ChatGPT 앱 채팅" : "Claude 앱 채팅")}
           index={current.step}
           body={bodyFor(step, p.course)}
           checks={p.checks}
@@ -248,7 +254,7 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
         landingIndex={START}
         current={page}
         locked={false}
-        toolName={courseTag}
+        toolName={courseTag ?? (tool ? TOOL_NAME[tool] : null)}
         doneCount={doneCount}
         total={STEPS.length}
         onGo={go}

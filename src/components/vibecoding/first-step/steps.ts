@@ -5,7 +5,7 @@
  * 문구·링크·그림은 이 파일에서만 고친다. 화면은 FirstStep.tsx 가 그린다.
  */
 
-import type { Chapter, StepBody, StepGuide, WhyPoint } from "../setup/steps"
+import type { Chapter, StepBody, StepGuide, Tool, WhyPoint } from "../setup/steps"
 
 export type Course = "A" | "B" | "C"
 
@@ -51,6 +51,9 @@ export interface FsStep {
   /** 왼쪽 칸에 '이렇게 열리면 성공' 그림 */
   result?: { src: string; caption: string }
 }
+
+/** ChatGPT(Codex)를 고르면 단계에서 바꿔 보여 줄 것. 체크 id 는 Claude 쪽과 같게 둬서 진행 표시를 함께 써요 */
+export type CodexStep = Partial<Pick<FsStep, "short" | "title" | "logo" | "helpWhere" | "body">>
 
 /** 완성 앱 예시. 그림은 public/captures/first-step/, 앱은 public/examples/first-step/ */
 export interface CourseInfo {
@@ -111,8 +114,6 @@ export const IMAGE_EXAMPLES: { src: string; title: string }[] = [
 
 /** 코스 C 지도서. file 을 채우면(public/materials/) 내려받기 링크가 생긴다 */
 export const GUIDEBOOK: { file?: string; label: string } = { label: "과학 지도서 한 차시" }
-
-export const PLAN_LINK = { label: "요금제 보기", href: "https://claude.com/pricing" }
 
 export const NEXT_NOTICE = "다음 연수에서는 만든 자료를 링크로 학생에게 나눠 주는 방법(배포)을 함께 해요."
 
@@ -786,13 +787,296 @@ export const STEPS: FsStep[] = [
   },
 ]
 
+/**
+ * ChatGPT(Codex) 갈래. Codex는 ChatGPT 데스크톱 앱 안에 들어 있다(2026-12-16 Mac 앱에서 메뉴 이름 확인).
+ * 앱 받기 링크·프로젝트 만들기 순서는 '바이브코딩 최소한의 환경구축'(setup/steps.ts)의 Codex 갈래와 같게 맞춘다.
+ */
+const GPT_WEB = "ChatGPT 웹 채팅(chatgpt.com)"
+const GPT_APP = "ChatGPT 앱 채팅"
+
+export const CODEX_STEPS: Record<string, CodexStep> = {
+  download: {
+    short: "ChatGPT 앱 받기",
+    title: "ChatGPT 데스크톱 앱을 받아요",
+    logo: "chatgpt",
+    helpWhere: GPT_WEB,
+    body: {
+      lead: ["Codex는 ChatGPT 데스크톱 앱 안에 들어 있어요.", "Codex 쪽에서 [Windows 버전 다운로드]를 눌러 설치 파일을 받아요."],
+      // Windows로 접속하면 [Windows 버전 다운로드] 버튼이 보여요. 새 ChatGPT 앱(9PLM9XGG6VKS) 설치 파일이에요.
+      links: [{ label: "Codex 다운로드", href: "https://chatgpt.com/ko-KR/codex/", note: "받은 파일 이름에 'Classic'이 없는지 확인해요" }],
+      guide: {
+        src: "guides/codex-download-windows.png",
+        alt: "Codex 페이지. 가운데 Windows 버전 다운로드 버튼을 누르면 돼요.",
+        width: 1000,
+        height: 560,
+        highlight: { x: 414, y: 407, w: 172, h: 44 },
+        label: "이것 누르기",
+      },
+      checks: [{ id: "download.1", label: "Windows용 설치 파일을 받았어요" }],
+      help: [
+        {
+          situation: "다운로드가 막혀요",
+          prompt:
+            "ChatGPT 데스크톱 앱 설치 파일을 받으려는데 브라우저가 다운로드를 막아요. Windows 컴퓨터예요. 다운로드를 허용하는 방법을 쉬운 말로 순서대로 알려 주세요.",
+        },
+        {
+          situation: "Classic이 받아졌어요",
+          prompt:
+            "Windows에서 ChatGPT 앱을 받았는데 이름이 'ChatGPT Classic'이에요. Codex가 들어 있는 새 ChatGPT 앱과 무엇이 다른지, 새 앱을 어디서 받으면 되는지 알려 주세요.",
+        },
+        {
+          situation: "학교 PC라 안 받아져요",
+          prompt:
+            "학교 컴퓨터에서 ChatGPT 앱 설치 파일이 받아지지 않아요. Microsoft Store가 막혀 있을 수도 있어요. 정보 담당 선생님께 무엇을 부탁하면 되는지 짧게 정리해 주세요.",
+        },
+      ],
+    },
+  },
+  install: {
+    logo: "chatgpt",
+    helpWhere: GPT_WEB,
+    body: {
+      lead: ["받은 파일을 열어 설치한 뒤, 유료 요금제(Plus 이상) 계정으로 로그인해요."],
+      links: [],
+      flow: [
+        { text: "다운로드 폴더에서 받은 파일을 두 번 눌러요", note: "Microsoft Store 설치 창이 뜨면 그 창의 안내대로 설치해요." },
+        {
+          text: "설치가 끝나면 ChatGPT 앱을 열고 유료 요금제 계정으로 로그인해요",
+          note: "로그인 창이 인터넷 창으로 열리면 거기서 로그인하고 ChatGPT 앱으로 돌아와요.",
+        },
+      ],
+      checks: [
+        { id: "install.1", label: "설치를 마쳤어요" },
+        { id: "install.2", label: "로그인하고 첫 화면을 봤어요" },
+      ],
+      help: [
+        {
+          situation: "설치가 안 돼요",
+          prompt:
+            "ChatGPT 데스크톱 앱을 설치하려는데 잘 안 돼요. 제 컴퓨터는 Windows예요. 화면에 뜬 메시지는 \"[메시지를 그대로 적어 주세요]\"예요. 해결 방법을 순서대로 쉽게 알려 주세요.",
+        },
+        {
+          situation: "학교 PC라 설치가 막혀요",
+          prompt:
+            "학교 컴퓨터에서 프로그램 설치가 관리자 권한 때문에 막혀요. 정보 담당 선생님께 무엇을 부탁하면 되는지 짧게 정리해 주세요.",
+        },
+      ],
+    },
+  },
+  git: {
+    helpWhere: GPT_APP,
+    body: {
+      ...STEPS.find((s) => s.id === "git")!.body!,
+      lead: [
+        "Git은 Codex가 내 폴더에서 바뀐 내용을 기록하고 되돌리게 해 주는 프로그램이에요.",
+        "설치 창에서는 바꿀 것 없이 [Next]만 계속 누르고 마지막에 [Install]을 눌러요.",
+      ],
+    },
+  },
+  restart: {
+    title: "ChatGPT 앱을 완전히 껐다가 다시 켜요",
+    logo: "chatgpt",
+    helpWhere: GPT_APP,
+    body: {
+      lead: ["다시 켜야 ChatGPT 앱이 방금 설치한 Git을 알아봐요."],
+      links: [],
+      flow: [
+        {
+          text: "작업 표시줄 오른쪽 아래 ChatGPT 아이콘을 오른쪽 클릭 → [종료]",
+          note: "아이콘이 안 보이면 ^ 표시를 눌러 숨은 아이콘을 펼쳐요. 그래도 없으면 창의 X를 눌러 닫아요.",
+        },
+        { text: "시작 메뉴에서 ChatGPT를 다시 켜요" },
+      ],
+      checks: [
+        { id: "restart.1", label: "앱을 종료했어요" },
+        { id: "restart.2", label: "앱을 다시 켰어요" },
+      ],
+      help: [
+        {
+          situation: "종료 메뉴가 안 보여요",
+          prompt:
+            "Windows에서 ChatGPT 데스크톱 앱을 완전히 종료하고 싶은데 작업 표시줄에서 종료 메뉴를 못 찾겠어요. 작업 관리자로 끄는 방법까지 쉽게 알려 주세요.",
+        },
+      ],
+    },
+  },
+  ready: {
+    short: "Codex로 바꾸기",
+    title: "Codex 화면으로 바꿔요",
+    logo: "chatgpt",
+    helpWhere: GPT_APP,
+    body: {
+      lead: ["ChatGPT 앱 왼쪽 위 [ChatGPT]를 누르고 [Codex]를 골라요. '무엇을 만들까요?' 화면이 뜨면 준비가 끝났어요."],
+      links: [],
+      guide: {
+        src: "guides/codex-switch.png",
+        alt: "ChatGPT 앱 왼쪽 위. ChatGPT를 누르면 메뉴가 펼쳐지고, 아래쪽에 Codex가 있어요.",
+        width: 470,
+        height: 210,
+        highlight: { x: 14, y: 102, w: 220, h: 52 },
+        label: "Codex",
+        markScale: 0.6,
+        labelSide: "right",
+        caption: "왼쪽 위 [ChatGPT] → [Codex]",
+      },
+      checks: [
+        { id: "ready.1", label: "[Codex]를 골랐어요" },
+        { id: "ready.2", label: "'무엇을 만들까요?' 화면이 떴어요" },
+      ],
+      help: [
+        {
+          situation: "Codex가 안 보여요",
+          prompt:
+            "ChatGPT 데스크톱 앱에 로그인했는데 Codex로 바꾸는 메뉴가 보이지 않아요. 제 컴퓨터는 Windows이고 ChatGPT Plus를 구독했어요. 앱 업데이트, 계정 확인, 다시 로그인하기 중 무엇을 먼저 해 보면 되는지 순서대로 알려 주세요.",
+        },
+      ],
+    },
+  },
+  session: {
+    short: "Codex 새 채팅",
+    title: "Codex에서 새 채팅을 열어요",
+    logo: "chatgpt",
+    helpWhere: GPT_APP,
+    body: {
+      lead: ["Codex에서는 내 컴퓨터의 폴더를 열고, 그 안에 직접 만들어요.", "입력창 아래 권한은 [나 대신 승인] 그대로 둬요. [전체 권한]은 고르지 않아요."],
+      links: [],
+      guide: [
+        {
+          src: "guides/codex-new-chat-codex.png",
+          alt: "Codex 화면 왼쪽 위. 새 채팅을 눌러요.",
+          width: 470,
+          height: 210,
+          highlight: { x: 8, y: 54, w: 200, h: 30 },
+          label: "새 채팅",
+          markScale: 0.6,
+          labelSide: "right",
+          caption: "① 왼쪽 위 [새 채팅]",
+        },
+        {
+          src: "guides/codex-permission.png",
+          alt: "입력창 아래 권한 메뉴. 승인 요청, 나 대신 승인, 전체 권한 세 가지가 있고 나 대신 승인에 체크가 있어요.",
+          width: 700,
+          height: 210,
+          highlight: { x: 42, y: 80, w: 310, h: 42 },
+          label: "그대로 두기",
+          markScale: 0.6,
+          labelSide: "right",
+          caption: "② 권한은 [나 대신 승인]",
+        },
+      ],
+      checks: [
+        { id: "session.1", label: "Codex에서 [새 채팅]을 눌렀어요" },
+        { id: "session.2", label: "권한이 [나 대신 승인]인지 봤어요" },
+      ],
+      help: [
+        {
+          situation: "권한이 뭔지 모르겠어요",
+          prompt:
+            "ChatGPT 앱 Codex 입력창 아래 권한 메뉴의 '승인 요청', '나 대신 승인', '전체 권한'이 각각 무엇인지, 처음 쓰는 교사에게 어느 것이 알맞은지 쉬운 말로 알려 주세요.",
+        },
+      ],
+    },
+  },
+  "folder-make": {
+    helpWhere: GPT_APP,
+    body: {
+      ...STEPS.find((s) => s.id === "folder-make")!.body!,
+      lead: ["이 앱만 담을 빈 폴더를 하나 만들어요. Codex가 만든 파일이 모두 여기에 들어가요."],
+    },
+  },
+  "folder-open": {
+    short: "Codex에서 폴더 열기",
+    title: "Codex에서 그 폴더를 프로젝트로 열어요",
+    logo: "chatgpt",
+    helpWhere: GPT_APP,
+    body: {
+      lead: ["입력창 바로 위의 [프로젝트 선택]으로, 방금 만든 폴더를 프로젝트로 만들어요."],
+      links: [],
+      flow: [
+        { text: "입력창 위 [프로젝트 선택] → 맨 아래 [새 프로젝트]를 눌러요" },
+        { text: "소스 폴더의 [추가]를 누르고 [로컬 디스크 (C:)] → make-ten 를 골라 [폴더 선택]을 눌러요" },
+        { text: "[프로젝트 만들기]를 누르면 연결 끝이에요", note: "왼쪽 목록에 make-ten 프로젝트가 생겨요." },
+      ],
+      guide: [
+        {
+          src: "guides/codex-project-select.png",
+          alt: "입력창 위 프로젝트 선택을 누르면 새 프로젝트 메뉴가 나와요.",
+          width: 434,
+          height: 320,
+          highlight: { x: 80, y: 143, w: 94, h: 24 },
+          label: "새 프로젝트",
+          markScale: 0.6,
+          labelSide: "right",
+          caption: "① [프로젝트 선택] → [새 프로젝트]",
+        },
+        {
+          src: "guides/codex-project-create.png",
+          alt: "프로젝트 만들기 창. 소스 폴더의 추가 버튼으로 폴더를 골라요.",
+          width: 588,
+          height: 398,
+          highlight: { x: 259, y: 228, w: 64, h: 28 },
+          label: "폴더 고르기",
+          markScale: 0.6,
+          labelSide: "right",
+          caption: "② [추가] → [프로젝트 만들기]",
+        },
+      ],
+      checks: [
+        { id: "folder-open.1", label: "[추가]로 make-ten 를 골랐어요" },
+        { id: "folder-open.2", label: "왼쪽 목록에 make-ten 프로젝트가 생겼어요" },
+      ],
+      help: [
+        {
+          situation: "프로젝트 메뉴가 안 보여요",
+          prompt:
+            "Windows의 ChatGPT 앱 Codex에서 [새 채팅] → [프로젝트 선택] → [새 프로젝트]로 내 컴퓨터 폴더를 프로젝트로 만들고 싶은데 잘 안 돼요. 순서대로 알려 주세요.",
+        },
+      ],
+    },
+  },
+  make: {
+    logo: "chatgpt",
+    helpWhere: GPT_APP,
+    body: {
+      lead: [
+        "그림과 프롬프트를 차례로 복사해 Codex 입력창에 붙여 넣고(Ctrl+V) 보내요.",
+        "Codex가 허락을 물으면 읽어 보고 허용해요. 다 만들면 Codex가 알려 줘요.",
+      ],
+      links: [],
+      checks: [
+        { id: "make.0", label: "그림을 입력창에 붙여 넣었어요" },
+        { id: "make.1", label: "프롬프트를 보냈어요" },
+        { id: "make.2", label: "다 만들었다는 답을 받았어요" },
+      ],
+      help: [
+        {
+          situation: "허용해도 되는지 모르겠어요",
+          prompt: "방금 허용해 달라고 한 일이 무엇인지, 내 컴퓨터에 어떤 영향이 있는지 쉬운 말로 설명해 줘.",
+        },
+        { situation: "그림이 안 붙어요", prompt: "ChatGPT 앱 Codex 입력창에 그림 파일을 첨부하는 방법을 알려 줘. 붙여 넣기가 안 되면 왼쪽 아래 + 버튼으로 내려받은 파일을 넣는 방법도 알려 줘." },
+        { situation: "폴더가 아닌 곳에 만들었대요", prompt: "방금 만든 파일을 지금 연 프로젝트 폴더 안에 index.html 로 다시 만들어 줘." },
+      ],
+    },
+  },
+  files: {
+    helpWhere: GPT_APP,
+    body: {
+      ...STEPS.find((s) => s.id === "files")!.body!,
+      flow: [
+        { text: "파일 탐색기 → [내 PC] → [로컬 디스크 (C:)] → make-ten" },
+        { text: "index.html 을 두 번 눌러 열어요", note: "다음에 고칠 때도 Codex 왼쪽 목록에서 make-ten 프로젝트를 누르면 이어서 고쳐요." },
+      ],
+    },
+  },
+}
+
 /** 다음 수업 예고 쪽 */
 export const NEXT_CLASS = {
   lead: "오늘 만든 앱을 인터넷에 올려 나만의 웹 주소를 받아요. 파일을 옮기지 않아도 주소만 있으면 어느 기기에서든 열려요.",
   points: [
     { icon: "cloud", title: "내 폴더의 앱을 인터넷에 올려요", desc: "오늘 만든 make-ten 폴더를 그대로 올려요." },
     { icon: "share", title: "웹 주소와 QR로 나눠 줘요", desc: "학생 태블릿에서 주소를 열거나 QR을 찍으면 바로 시작해요." },
-    { icon: "history", title: "고치면 같은 주소에 바로 반영돼요", desc: "Code 탭에서 고치고 다시 올리면 학생 화면도 새것이 돼요." },
+    { icon: "history", title: "고치면 같은 주소에 바로 반영돼요", desc: "AI에게 고쳐 달라고 하고 다시 올리면 학생 화면도 새것이 돼요." },
   ] as IntroPoint[],
 }
 
@@ -857,8 +1141,8 @@ export interface Track {
   short: string
   subtitle: string
   storageKey: string
-  /** 표지 다음에 유료 요금제를 묻는지 */
-  askPlan: boolean
+  /** 표지 다음에 쓰는 AI(Claude·ChatGPT)를 고르게 하는지 */
+  askTool: boolean
   showcase: ShowcaseApp[]
   /** 들어가며 맨 앞의 '왜 로컬 개발인가' */
   why?: TrackWhy
@@ -866,6 +1150,8 @@ export interface Track {
   envs?: TrackEnvs
   /** 표지 다음에 보여 주는 학습 목표와 오늘 처음 만나는 말 */
   goal?: TrackGoal
+  /** ChatGPT(Codex)를 고르면 쓰는 목표 쪽 */
+  goalCodex?: TrackGoal
   parts: Chapter[]
   /** 마지막 화면의 [다음] — 없으면 연수 목록 */
   next?: { label: string; path: string }
@@ -880,6 +1166,16 @@ export const TEN_APP: ShowcaseApp = {
   demo: "/examples/first-step/make-ten/index.html",
 }
 
+/** 목표 쪽의 '오늘 처음 만나는 말'. Claude·ChatGPT 갈래가 같이 써요 */
+const GOAL_DEFINES: TrackGoal["defines"] = [
+  { term: "바이브코딩", text: "만들고 싶은 것을 말로 설명하면 AI가 코드를 써 주는 방식이에요.", origin: "2025년 2월, AI 연구자 안드레이 카파시가 처음 붙인 이름이에요." },
+  {
+    term: "로컬 개발",
+    text: "내 컴퓨터(로컬) 폴더 안에서 앱 파일을 만들고, 고치며 키워 가는 방식이에요.",
+    pros: ["만든 앱이 내 파일로 남아요", "언제든 같은 폴더를 열어 이어서 고쳐요", "인터넷 없이 교실 PC·태블릿에서 열어요"],
+  },
+]
+
 export const TRACKS: Record<"first" | "handoff", Track> = {
   first: {
     slug: "first-step",
@@ -887,7 +1183,7 @@ export const TRACKS: Record<"first" | "handoff", Track> = {
     short: "로컬 개발 시작하기",
     subtitle: "AI를 나의 수업과 나의 업무로 연결하는 첫걸음",
     storageKey: "first-step:v2",
-    askPlan: true,
+    askTool: true,
     showcase: [TEN_APP],
     why: {
       headline: "교육자료는 왜 로컬 개발로 만들까요?",
@@ -921,14 +1217,18 @@ export const TRACKS: Record<"first" | "handoff", Track> = {
         { icon: "idea", title: "첫 앱 만들어 보기", desc: "그림과 프롬프트로 '10 만들기'를 만들고 직접 해 봐요." },
       ],
       key: "로컬 개발을 해야 내가 원하는 교육자료를 꾸준히 만들어 낼 수 있어요.",
-      defines: [
-        { term: "바이브코딩", text: "만들고 싶은 것을 말로 설명하면 AI가 코드를 써 주는 방식이에요.", origin: "2025년 2월, AI 연구자 안드레이 카파시가 처음 붙인 이름이에요." },
-        {
-          term: "로컬 개발",
-          text: "내 컴퓨터(로컬) 폴더 안에서 앱 파일을 만들고, 고치며 키워 가는 방식이에요.",
-          pros: ["만든 앱이 내 파일로 남아요", "언제든 같은 폴더를 열어 이어서 고쳐요", "인터넷 없이 교실 PC·태블릿에서 열어요"],
-        },
+      defines: GOAL_DEFINES,
+    },
+    goalCodex: {
+      headline: "Codex로 첫 로컬 개발을 해 봐요",
+      lead: "코딩을 몰라도 말로 부탁하면, AI가 내 컴퓨터 폴더에 앱 파일을 직접 만들어요.",
+      goals: [
+        { icon: "robot", title: "Codex 준비하기", desc: "ChatGPT 앱을 설치하고 Codex 화면이 열리게 해요." },
+        { icon: "folder", title: "작업 폴더 연결하기", desc: "내 컴퓨터에 폴더를 만들어 Codex에 연결해요." },
+        { icon: "idea", title: "첫 앱 만들어 보기", desc: "그림과 프롬프트로 '10 만들기'를 만들고 직접 해 봐요." },
       ],
+      key: "로컬 개발을 해야 내가 원하는 교육자료를 꾸준히 만들어 낼 수 있어요.",
+      defines: GOAL_DEFINES,
     },
     parts: [
       part("p1", "준비하기", ["download", "install", "git", "restart", "ready"]),
@@ -942,7 +1242,7 @@ export const TRACKS: Record<"first" | "handoff", Track> = {
     short: "기획과 인계 문서",
     subtitle: "채팅에서 그림과 함께 기획하고, 인계 문서로 Claude Code에서 만들어요",
     storageKey: "handoff:v1",
-    askPlan: false,
+    askTool: false,
     showcase: COURSES,
     parts: [
       part("p1", "채팅에서 기획하기", ["why-folder", "what-to-make", "course", "chat", "request", "answer", "handoff"]),
@@ -952,8 +1252,14 @@ export const TRACKS: Record<"first" | "handoff", Track> = {
   },
 }
 
-/** 연수의 단계를 목차 순서대로 */
-export const trackSteps = (t: Track): FsStep[] => t.parts.flatMap((p) => p.steps.map((id) => STEPS.find((s) => s.id === id)!))
+/** 연수의 단계를 목차 순서대로. ChatGPT(Codex)를 골랐으면 단계마다 codex 내용으로 바꿔요 */
+export const trackSteps = (t: Track, tool: Tool | null = null): FsStep[] =>
+  t.parts.flatMap((p) =>
+    p.steps.map((id) => {
+      const s = STEPS.find((x) => x.id === id)!
+      return tool === "codex" && CODEX_STEPS[id] ? { ...s, ...CODEX_STEPS[id] } : s
+    }),
+  )
 
 /** 코스에 맞춘 내용. 2-2(request)는 고른 코스의 첫 요청문을 복사 문장으로 넣는다 */
 export function bodyFor(step: FsStep, course: Course | null): StepBody | undefined {

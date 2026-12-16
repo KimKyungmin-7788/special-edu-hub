@@ -32,7 +32,7 @@ export function TrainingDetail({ course, page, step, onClose }: { course: Traini
   const { talks } = useTrainingTalks(trackKey)
   const base = trainingPath(course.slug, page.slug)
 
-  const first = track ? (track.why ? "why" : track.goal ? "goal" : track.askPlan ? "start" : track.parts[0]?.steps[0]) : null
+  const first = track ? (track.askTool ? "start" : track.why ? "why" : track.goal ? "goal" : track.parts[0]?.steps[0]) : null
   const last = track ? savedLast(track) : null
   const startTo = `${base}?step=${last ?? first ?? ""}`
   const tops = talks.filter((t) => !t.parentId).sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.createdAt.localeCompare(a.createdAt))
@@ -78,7 +78,7 @@ export function TrainingDetail({ course, page, step, onClose }: { course: Traini
                 <section className="mt-7">
                   <h3 className="text-lg font-bold">이런 걸 배워요</h3>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Windows 기준 · Claude 유료 요금제 · {track.parts.length}부 {track.parts.reduce((n, x) => n + x.steps.length, 0)}단계
+                    Windows 기준 · {track.askTool ? "ChatGPT·Claude" : "Claude"} 유료 요금제 · {track.parts.length}부 {track.parts.reduce((n, x) => n + x.steps.length, 0)}단계
                   </p>
                   <ol className="mt-3 space-y-2 text-base">
                     {track.parts.map((x, i) => (
