@@ -45,6 +45,7 @@ React + Vite / Tailwind CSS + shadcn/ui / Supabase / 배포 Vercel.
 - 한 번에 거대한 코드를 쏟지 말고, 작게 나눠 만들고 확인받는다.
 - 화면을 고친 뒤에는 커밋 전에 `.claude/rules/ui-small-break-check.md`의 줄바꿈·넘침 점검을 휴대폰·넓은 화면 두 크기에서 한다.
 - 다른 세션 작업이 섞인 폴더에서 커밋할 때는 `git commit -- <내 파일>`로 내 파일만 넣고(새 파일은 먼저 `git add <파일>`), 푸시 전에 커밋된 내용만으로 빌드되는지 확인한다(배포 서버는 커밋된 것만 본다).
+- 푸시 뒤 두 배포 주소(special-edu-hub, special-edu-hub-mf6d.vercel.app)에 새 화면이 올라왔는지 확인한다. 화면 글자는 첫 index 파일이 아니라 그 화면 파일(예: `StandardsBrowse-*.js`)에서 찾는다(첫 파일에는 없어 확인이 헛돎).
 - 운영진이 자주 바꿀 내용(소식·공지·안내 문구 등)은 코드 파일이 아니라 운영진 페이지에서 쓰고 고치게 설계한다(사용자는 비개발자라 배포 없이 직접 바꿔야 한다).
 
 ## Supabase 규칙
