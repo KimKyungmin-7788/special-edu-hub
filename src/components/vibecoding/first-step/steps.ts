@@ -161,7 +161,7 @@ export const STEPS: FsStep[] = [
     logo: "claude",
     helpWhere: WEB,
     body: {
-      lead: ["다운로드 쪽에서 Windows용 설치 파일을 받아요."],
+      lead: ["다운로드 쪽에서 **Windows용 설치 파일**을 받아요."],
       links: [{ label: "Claude 다운로드", href: "https://claude.com/download", note: "가운데 Windows용 버튼을 눌러요" }],
       guide: {
         src: "guides/claude-download-windows.png",
@@ -193,12 +193,12 @@ export const STEPS: FsStep[] = [
     logo: "claude",
     helpWhere: WEB,
     body: {
-      lead: ["받은 파일을 열어 설치한 뒤, 유료 요금제 계정으로 로그인해요."],
+      lead: ["받은 파일을 열어 설치한 뒤, **유료 요금제 계정**으로 로그인해요."],
       links: [],
       flow: [
         { text: "다운로드 폴더에서 받은 파일을 두 번 눌러요" },
         {
-          text: "설치가 끝나면 유료 요금제 계정으로 로그인해요",
+          text: "설치가 끝나면 **유료 요금제 계정**으로 로그인해요",
           note: "로그인 창이 인터넷 창으로 열리면 거기서 로그인하고 Claude 앱으로 돌아와요.",
         },
       ],
@@ -227,8 +227,8 @@ export const STEPS: FsStep[] = [
     helpWhere: "Claude 앱 채팅",
     body: {
       lead: [
-        "Git은 Claude가 내 폴더에서 바뀐 내용을 기록하게 해 주는 프로그램이에요.",
-        "설치 창에서는 바꿀 것 없이 [Next]만 계속 누르고 마지막에 [Install]을 눌러요.",
+        "Git은 Claude가 내 폴더에서 **바뀐 내용을 기록**하게 해 주는 프로그램이에요.",
+        "설치 창에서는 바꿀 것 없이 **[Next]만 계속** 누르고 마지막에 **[Install]**을 눌러요.",
       ],
       links: [{ label: "Git 다운로드", href: "https://git-scm.com/downloads/win", note: "맨 위 Click here to download를 눌러요" }],
       guide: {
@@ -265,11 +265,11 @@ export const STEPS: FsStep[] = [
     logo: "claude",
     helpWhere: "Claude 앱 채팅",
     body: {
-      lead: ["다시 켜야 Claude 앱이 방금 설치한 Git을 알아봐요. 창의 X만 누르면 꺼지지 않아요."],
+      lead: ["**다시 켜야** Claude 앱이 방금 설치한 Git을 알아봐요. **창의 X만 누르면 꺼지지 않아요.**"],
       links: [],
       flow: [
         {
-          text: "작업 표시줄 오른쪽 아래 Claude 아이콘을 오른쪽 클릭 → [종료]",
+          text: "작업 표시줄 오른쪽 아래 Claude 아이콘을 오른쪽 클릭 → **[종료]**",
           note: "아이콘이 안 보이면 ^ 표시를 눌러 숨은 아이콘을 펼쳐요.",
         },
         { text: "시작 메뉴에서 Claude를 다시 켜요" },
@@ -294,7 +294,7 @@ export const STEPS: FsStep[] = [
     logo: "claude",
     helpWhere: "Claude 앱 채팅",
     body: {
-      lead: ["Claude 앱 창 맨 왼쪽 위, 말풍선 옆의 </> 모양이 Code 탭이에요. 눌렀을 때 오류 없이 화면이 뜨면 준비가 끝났어요."],
+      lead: ["Claude 앱 창 맨 왼쪽 위, 말풍선 옆의 **</> 모양이 Code 탭**이에요. 눌렀을 때 **오류 없이 화면이 뜨면** 준비가 끝났어요."],
       links: [],
       guide: CODE_TAB_WIDE,
       checks: [
@@ -464,7 +464,7 @@ export const STEPS: FsStep[] = [
     title: "Code 탭에서 새 세션을 열어요",
     logo: "claude",
     body: {
-      lead: ["Code 탭에서는 내 컴퓨터의 폴더를 열고, 그 안에 직접 만들어요."],
+      lead: ["Code 탭에서는 **내 컴퓨터의 폴더**를 열고, 그 안에 직접 만들어요."],
       links: [],
       guide: [
         { ...CODE_TAB, caption: "① 왼쪽 위 </> 누르기" },
@@ -564,7 +564,7 @@ export const STEPS: FsStep[] = [
     body: {
       lead: [
         "복사해 둔 첫 프롬프트를 Code 탭 입력창에 붙여 넣어요.",
-        "Claude가 무언가를 해도 되는지 물으면 읽어 보고 [허용]을 눌러요. 다 만들면 Claude가 알려 줘요.",
+        "Claude가 무언가를 해도 되는지 물으면 읽어 보고 **[허용]**을 눌러요. 다 만들면 Claude가 알려 줘요.",
       ],
       links: [],
       checks: [
@@ -623,13 +623,13 @@ export const STEPS: FsStep[] = [
     short: "새 폴더 만들기",
     title: "내 컴퓨터에 새 폴더를 만들어요",
     body: {
-      lead: ["이 앱만 담을 빈 폴더를 하나 만들어요. Claude가 만든 파일이 모두 여기에 들어가요."],
+      lead: ["이 앱만 담을 **빈 폴더**를 하나 만들어요. Claude가 만든 파일이 모두 여기에 들어가요."],
       links: [],
       flow: [
         { text: "키보드에서 [Windows 로고 키]와 [E]를 함께 눌러 파일 탐색기를 열어요" },
         { text: "왼쪽에서 [내 PC] → [로컬 디스크 (C:)]를 눌러요" },
         { text: "빈 곳을 오른쪽 클릭 → [새로 만들기] → [폴더]를 눌러요" },
-        { text: "이름을 make-ten 로 바꾸고 Enter를 눌러요", note: "이름은 영어와 숫자, - 만 써요. 한글이나 띄어쓰기는 오류가 나기 쉬워요." },
+        { text: "이름을 **make-ten** 로 바꾸고 Enter를 눌러요", note: "이름은 **영어와 숫자, - 만** 써요. 한글이나 띄어쓰기는 오류가 나기 쉬워요." },
       ],
       checks: [
         { id: "folder-make.1", label: "C: 에 새 폴더를 만들었어요" },
@@ -653,13 +653,13 @@ export const STEPS: FsStep[] = [
     title: "Code 탭에서 그 폴더를 열어요",
     logo: "claude",
     body: {
-      lead: ["Code 탭 입력창 바로 아래의 폴더 버튼으로, 방금 만든 폴더를 골라요."],
+      lead: ["Code 탭 입력창 바로 아래의 폴더 버튼으로, **방금 만든 폴더**를 골라요."],
       links: [],
       flow: [
         { text: "입력창 아래 [폴더를 선택하세요]를 눌러요" },
         { text: "펼쳐진 메뉴 맨 아래 [폴더 열기…]를 눌러요" },
         { text: "창이 열리면 [로컬 디스크 (C:)] → make-ten 를 고르고 [폴더 선택]을 눌러요" },
-        { text: "버튼 글자가 make-ten 로 바뀌면 연결 끝이에요" },
+        { text: "**버튼 글자가 make-ten 로 바뀌면** 연결 끝이에요" },
       ],
       guide: {
         src: "guides/claude-folder-menu.png",
@@ -697,8 +697,8 @@ export const STEPS: FsStep[] = [
     },
     body: {
       lead: [
-        "그림과 프롬프트를 차례로 복사해 Code 탭 입력창에 붙여 넣고(Ctrl+V) 보내요.",
-        "Claude가 파일을 만들어도 되는지 물으면 [허용]을 눌러요. 다 만들면 Claude가 알려 줘요.",
+        "**그림과 프롬프트**를 차례로 복사해 Code 탭 입력창에 **붙여 넣고(Ctrl+V)** 보내요.",
+        "Claude가 파일을 만들어도 되는지 물으면 **[허용]**을 눌러요. 다 만들면 Claude가 알려 줘요.",
       ],
       links: [],
       checks: [
@@ -723,8 +723,8 @@ export const STEPS: FsStep[] = [
     result: { src: "/captures/first-step/make-ten.jpg", caption: "빈칸을 눌러 귤이 들어가면 성공이에요. 모양은 조금 달라도 괜찮아요." },
     body: {
       lead: [
-        "앞에서 만든 폴더를 파일 탐색기로 열면 index.html 파일이 생겨 있어요. 이 파일이 방금 만든 앱이에요.",
-        "두 번 누르면 인터넷 창으로 열려요. 빈칸을 눌러 귤을 채우고, 10이 되면 소리가 나는지 확인해요.",
+        "앞에서 만든 폴더를 파일 탐색기로 열면 **index.html** 파일이 생겨 있어요. **이 파일이 방금 만든 앱**이에요.",
+        "두 번 누르면 인터넷 창으로 열려요. 빈칸을 눌러 귤을 채우고, **10이 되면 소리가 나는지** 확인해요.",
       ],
       links: [],
       flow: [
@@ -749,7 +749,7 @@ export const STEPS: FsStep[] = [
     title: "교실 PC와 태블릿에서 써 봐요",
     body: {
       lead: [
-        "만든 앱은 index.html 파일 하나예요. 이 파일만 옮기면 인터넷이 없어도 다른 기기에서 열려요.",
+        "만든 앱은 **index.html 파일 하나**예요. 이 파일만 옮기면 **인터넷이 없어도** 다른 기기에서 열려요.",
         "교실 TV에 띄워 함께 풀거나, 태블릿에 옮겨 학생이 직접 눌러 보게 해요.",
       ],
       links: [],
@@ -836,12 +836,12 @@ export const CODEX_STEPS: Record<string, CodexStep> = {
     logo: "chatgpt",
     helpWhere: GPT_WEB,
     body: {
-      lead: ["받은 파일을 열어 설치한 뒤, 유료 요금제(Plus 이상) 계정으로 로그인해요."],
+      lead: ["받은 파일을 열어 설치한 뒤, **유료 요금제(Plus 이상) 계정**으로 로그인해요."],
       links: [],
       flow: [
         { text: "다운로드 폴더에서 받은 파일을 두 번 눌러요", note: "Microsoft Store 설치 창이 뜨면 그 창의 안내대로 설치해요." },
         {
-          text: "설치가 끝나면 ChatGPT 앱을 열고 유료 요금제 계정으로 로그인해요",
+          text: "설치가 끝나면 ChatGPT 앱을 열고 **유료 요금제 계정**으로 로그인해요",
           note: "로그인 창이 인터넷 창으로 열리면 거기서 로그인하고 ChatGPT 앱으로 돌아와요.",
         },
       ],
@@ -868,8 +868,8 @@ export const CODEX_STEPS: Record<string, CodexStep> = {
     body: {
       ...STEPS.find((s) => s.id === "git")!.body!,
       lead: [
-        "Git은 Codex가 내 폴더에서 바뀐 내용을 기록하고 되돌리게 해 주는 프로그램이에요.",
-        "설치 창에서는 바꿀 것 없이 [Next]만 계속 누르고 마지막에 [Install]을 눌러요.",
+        "Git은 Codex가 내 폴더에서 **바뀐 내용을 기록하고 되돌리게** 해 주는 프로그램이에요.",
+        "설치 창에서는 바꿀 것 없이 **[Next]만 계속** 누르고 마지막에 **[Install]**을 눌러요.",
       ],
     },
   },
@@ -878,11 +878,11 @@ export const CODEX_STEPS: Record<string, CodexStep> = {
     logo: "chatgpt",
     helpWhere: GPT_APP,
     body: {
-      lead: ["다시 켜야 ChatGPT 앱이 방금 설치한 Git을 알아봐요."],
+      lead: ["**다시 켜야** ChatGPT 앱이 방금 설치한 Git을 알아봐요."],
       links: [],
       flow: [
         {
-          text: "작업 표시줄 오른쪽 아래 ChatGPT 아이콘을 오른쪽 클릭 → [종료]",
+          text: "작업 표시줄 오른쪽 아래 ChatGPT 아이콘을 오른쪽 클릭 → **[종료]**",
           note: "아이콘이 안 보이면 ^ 표시를 눌러 숨은 아이콘을 펼쳐요. 그래도 없으면 창의 X를 눌러 닫아요.",
         },
         { text: "시작 메뉴에서 ChatGPT를 다시 켜요" },
@@ -906,7 +906,7 @@ export const CODEX_STEPS: Record<string, CodexStep> = {
     logo: "chatgpt",
     helpWhere: GPT_APP,
     body: {
-      lead: ["ChatGPT 앱 왼쪽 위 [ChatGPT]를 누르고 [Codex]를 골라요. '무엇을 만들까요?' 화면이 뜨면 준비가 끝났어요."],
+      lead: ["ChatGPT 앱 왼쪽 위 [ChatGPT]를 누르고 **[Codex]**를 골라요. **'무엇을 만들까요?' 화면**이 뜨면 준비가 끝났어요."],
       links: [],
       guide: {
         src: "guides/codex-switch.png",
@@ -938,7 +938,7 @@ export const CODEX_STEPS: Record<string, CodexStep> = {
     logo: "chatgpt",
     helpWhere: GPT_APP,
     body: {
-      lead: ["Codex에서는 내 컴퓨터의 폴더를 열고, 그 안에 직접 만들어요.", "입력창 아래 권한은 [나 대신 승인] 그대로 둬요. [전체 권한]은 고르지 않아요."],
+      lead: ["Codex에서는 **내 컴퓨터의 폴더**를 열고, 그 안에 직접 만들어요.", "입력창 아래 권한은 **[나 대신 승인] 그대로** 둬요. **[전체 권한]은 고르지 않아요.**"],
       links: [],
       guide: [
         {
@@ -981,7 +981,7 @@ export const CODEX_STEPS: Record<string, CodexStep> = {
     helpWhere: GPT_APP,
     body: {
       ...STEPS.find((s) => s.id === "folder-make")!.body!,
-      lead: ["이 앱만 담을 빈 폴더를 하나 만들어요. Codex가 만든 파일이 모두 여기에 들어가요."],
+      lead: ["이 앱만 담을 **빈 폴더**를 하나 만들어요. Codex가 만든 파일이 모두 여기에 들어가요."],
     },
   },
   "folder-open": {
@@ -990,12 +990,12 @@ export const CODEX_STEPS: Record<string, CodexStep> = {
     logo: "chatgpt",
     helpWhere: GPT_APP,
     body: {
-      lead: ["입력창 바로 위의 [프로젝트 선택]으로, 방금 만든 폴더를 프로젝트로 만들어요."],
+      lead: ["입력창 바로 위의 **[프로젝트 선택]**으로, 방금 만든 폴더를 **프로젝트로** 만들어요."],
       links: [],
       flow: [
         { text: "입력창 위 [프로젝트 선택] → 맨 아래 [새 프로젝트]를 눌러요" },
         { text: "소스 폴더의 [추가]를 누르고 [로컬 디스크 (C:)] → make-ten 를 골라 [폴더 선택]을 눌러요" },
-        { text: "[프로젝트 만들기]를 누르면 연결 끝이에요", note: "왼쪽 목록에 make-ten 프로젝트가 생겨요." },
+        { text: "**[프로젝트 만들기]**를 누르면 연결 끝이에요", note: "왼쪽 목록에 make-ten 프로젝트가 생겨요." },
       ],
       guide: [
         {
@@ -1039,8 +1039,8 @@ export const CODEX_STEPS: Record<string, CodexStep> = {
     helpWhere: GPT_APP,
     body: {
       lead: [
-        "그림과 프롬프트를 차례로 복사해 Codex 입력창에 붙여 넣고(Ctrl+V) 보내요.",
-        "Codex가 허락을 물으면 읽어 보고 허용해요. 다 만들면 Codex가 알려 줘요.",
+        "**그림과 프롬프트**를 차례로 복사해 Codex 입력창에 **붙여 넣고(Ctrl+V)** 보내요.",
+        "Codex가 허락을 물으면 **읽어 보고 허용해요.** 다 만들면 Codex가 알려 줘요.",
       ],
       links: [],
       checks: [

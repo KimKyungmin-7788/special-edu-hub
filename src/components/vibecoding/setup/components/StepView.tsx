@@ -18,6 +18,24 @@ import { RescueButton } from "./Rescue"
 import { vibecoding } from "@/config/vibecoding"
 import { cn } from "@/lib/utils"
 
+/** 설명 글의 **핵심어**를 굵고 진하게 보여 줘요(짧은 말은 한 줄로). 별표가 없는 글은 그대로예요 */
+export function Marked({ text, className = "text-foreground" }: { text: string; className?: string }) {
+  const parts = text.split(/\*\*(.+?)\*\*/)
+  return (
+    <>
+      {parts.map((part, i) =>
+        i % 2 ? (
+          <strong key={i} className={cn("font-bold", className, part.length <= 10 && "whitespace-nowrap")}>
+            {part}
+          </strong>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  )
+}
+
 interface Props {
   step: Step
   /** {도구}를 채운 제목 */
@@ -92,7 +110,9 @@ export function StepView({
           <>
             <div className="mt-4 space-y-1 text-[15px] leading-relaxed text-foreground/85">
               {body.lead.map((line) => (
-                <p key={line}>{line}</p>
+                <p key={line}>
+                  <Marked text={line} />
+                </p>
               ))}
             </div>
 
@@ -414,7 +434,9 @@ function FlowList({
                   {item.tag}
                 </span>
               )}
-              {item.text}
+              <span>
+                <Marked text={item.text} className="text-primary" />
+              </span>
             </p>
             {item.note && (
               <p
@@ -423,7 +445,7 @@ function FlowList({
                   dense ? "text-xs" : "text-sm",
                 )}
               >
-                {item.note}
+                <Marked text={item.note} />
               </p>
             )}
             {item.copy && (
