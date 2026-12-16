@@ -58,7 +58,7 @@ interface Props {
   forceDense?: boolean
   /** 그림 대신 왼쪽 칸에 넣을 내용(AI 첫걸음 연수의 그림 예시 등) */
   extra?: ReactNode
-  /** '막혔나요?' 아래 [다른 선생님께 묻기] */
+  /** '막혔나요?' 아래 [질문·후기 게시판] 줄 */
   ask?: { count: number; onClick: () => void }
 }
 
