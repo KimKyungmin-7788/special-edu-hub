@@ -223,10 +223,10 @@ export function GoalSlide({ goal, onNext, onPrev, no = 1, total = 2 }: { goal: T
   )
 }
 
-/** 들어가며 맨 앞: 교육자료는 왜 로컬 개발인가 — 교육자료의 특성마다 로컬 개발이 채우는 것 */
-export function WhyLocalSlide({ why, onNext, total }: { why: TrackWhy; onNext: () => void; total: number }) {
+/** 들어가며 2: 교육자료는 왜 로컬 개발인가 — 교육자료의 특성마다 로컬 개발이 채우는 것 */
+export function WhyLocalSlide({ why, no, total, onPrev, onNext }: { why: TrackWhy; no: number; total: number; onPrev?: () => void; onNext: () => void }) {
   return (
-    <IntroFrame no={1} total={total} title={why.headline} lead={why.lead} onNext={onNext}>
+    <IntroFrame no={no} total={total} title={why.headline} lead={why.lead} onPrev={onPrev} onNext={onNext}>
       <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {why.rows.map((r) => (
           <li key={r.title} className="flex items-start gap-4 rounded-2xl bg-card p-5 shadow-sm">
@@ -245,8 +245,8 @@ export function WhyLocalSlide({ why, onNext, total }: { why: TrackWhy; onNext: (
   )
 }
 
-/** 들어가며: 바이브코딩의 네 가지 환경. 오늘 해 볼 방식(로컬 개발)을 강조 */
-export function EnvsSlide({ envs, no, total, onPrev, onNext }: { envs: TrackEnvs; no: number; total: number; onPrev: () => void; onNext: () => void }) {
+/** 들어가며 맨 앞: 바이브코딩의 네 가지 환경. 오늘 해 볼 방식(로컬 개발)을 강조 */
+export function EnvsSlide({ envs, no, total, onPrev, onNext }: { envs: TrackEnvs; no: number; total: number; onPrev?: () => void; onNext: () => void }) {
   return (
     <IntroFrame no={no} total={total} title={envs.headline} lead={envs.lead} onPrev={onPrev} onNext={onNext}>
       <div className="overflow-x-auto rounded-2xl bg-card shadow-sm">

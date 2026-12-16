@@ -44,8 +44,8 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
   const STEPS = trackSteps(track)
   const PAGES: Page[] = [
     { kind: "cover", id: null, label: "표지" },
-    ...(track.why ? [{ kind: "why", id: "why", label: "왜 로컬 개발" } as Page] : []),
     ...(track.envs ? [{ kind: "envs", id: "envs", label: "네 가지 환경" } as Page] : []),
+    ...(track.why ? [{ kind: "why", id: "why", label: "왜 로컬 개발" } as Page] : []),
     ...(track.goal ? [{ kind: "goal", id: "goal", label: "목표" } as Page] : []),
     ...(track.askPlan ? [{ kind: "start", id: "start", label: "시작" } as Page] : []),
     ...STEPS.map((s, step): Page => ({ kind: "step", id: s.id, label: s.short, step })),
@@ -125,7 +125,7 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
   const isLast = page === PAGES.length - 1
   const nextLabel = isLast ? (track.next?.label ?? "연수 목록") : PAGES[page + 1].label
 
-  // 들어가며 쪽 수(왜 로컬 개발 · 목표 · 로컬 개발 비교)
+  // 들어가며 쪽 수(네 가지 환경 · 왜 로컬 개발 · 목표)
   const introTotal = (track.why ? 1 : 0) + (track.envs ? 1 : 0) + (track.goal ? 1 : 0)
   const introBefore = (track.why ? 1 : 0) + (track.envs ? 1 : 0)
   let content
@@ -147,9 +147,9 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
   } else if (current.kind === "goal") {
     content = <GoalSlide goal={track.goal!} onNext={() => go(page + 1)} onPrev={introBefore ? () => go(page - 1) : undefined} no={introBefore + 1} total={introTotal} />
   } else if (current.kind === "envs") {
-    content = <EnvsSlide envs={track.envs!} no={track.why ? 2 : 1} total={introTotal} onPrev={() => go(page - 1)} onNext={() => go(page + 1)} />
+    content = <EnvsSlide envs={track.envs!} no={1} total={introTotal} onNext={() => go(page + 1)} />
   } else if (current.kind === "why") {
-    content = <WhyLocalSlide why={track.why!} total={introTotal} onNext={() => go(page + 1)} />
+    content = <WhyLocalSlide why={track.why!} no={track.envs ? 2 : 1} total={introTotal} onPrev={track.envs ? () => go(page - 1) : undefined} onNext={() => go(page + 1)} />
   } else if (current.kind === "start") {
     content = (
       <StartSlide
