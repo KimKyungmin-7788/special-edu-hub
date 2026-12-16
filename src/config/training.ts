@@ -52,11 +52,11 @@ export const training = {
       // 2026-11-03 사용자 요청: 열린연수방이란? 말고 모두 공개예정으로 잠금(운영진 포함). basics 는 11월 8일 공개 예정. why는 63에서 비공개 회원 연수로 이전
       pages: [
         // 2026-12-14 01 단계를 연수 4개로 다시 짬(기초 익히기·다양한 방법 익히기·교과별 활용은 빼고 새 2~4번째로).
-        // 2026-12-15 사용자 요청: 모든 연수는 교사인증 회원만 본다(everyone 뺌, 회원 연수 글도 TrainingPage 에서 막음)
-        { slug: "first-step", label: "바이브코딩 로컬 개발 시작하기", short: "로컬 개발 시작하기", card: { hook: "수업자료 만들기에 가장 잘 맞는 바이브코딩", title: "로컬 개발 시작하기" }, status: "active", cover: { flow: "준비하기 → 첫 앱 만들기", shots: ["/captures/first-step/make-ten.jpg"] } },
+        // 2026-12-16 사용자 요청: 연수는 로그인한 회원이면 본다(교사인증 없이, TrainingPage 에서 막음)
+        { slug: "first-step", label: "바이브코딩 로컬 개발 시작하기", short: "로컬 개발 시작하기", card: { hook: "수업자료 만들기에 가장 잘 맞는 바이브코딩", title: "로컬 개발 시작하기" }, status: "active", cover: { flow: "준비하기 → 첫 앱 만들기", shots: ["/captures/first-step/local.jpg"] } },
         // 2026-12-14 사용자가 다시 만들기로 함 — 화면(/training/vibecoding/handoff)은 남겨 두고 목록에서는 공개예정
         { slug: "handoff", label: "채팅으로 기획하고 인계 문서로 만들기", status: "soon" },
-        // 3번째는 목록에는 보이고, 공개하면 교사인증 회원만 본다(everyone 없음)
+        // 3번째는 목록에는 보이고, 공개하면 로그인 회원만 본다(everyone 없음)
         { slug: "grill-me", label: "special-grill-me 스킬 설치하기", status: "soon" },
         { slug: "my-idea", label: "내 아이디어로 만들어 보기", status: "soon" },
       ],

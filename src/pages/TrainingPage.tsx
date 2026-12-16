@@ -6,22 +6,21 @@ import { projects } from "@/config/projects"
 import { useAuth } from "@/lib/auth"
 import { usePageTitle } from "@/lib/usePageTitle"
 
-/** 목록은 단계 패널로 탐색한다. 연수 쪽(고정 연수·회원 연수 글)은 교사인증 회원만 본다. */
+/** 목록은 단계 패널로 탐색한다. 연수 쪽(고정 연수·회원 연수 글)은 로그인한 회원이면 본다(2026-12-16, 교사인증 없이). */
 export function TrainingPage() {
   const { pathname } = useLocation()
-  const { user, profile, loading } = useAuth()
+  const { user, loading } = useAuth()
   const inside = (path: string) => pathname === path || pathname.startsWith(`${path}/`)
   const course = training.courses.find((c) => inside(trainingPath(c.slug)))
   const page = course?.pages.find((p) => inside(trainingPath(course.slug, p.slug)))
   const inShare = inside(training.share.path)
   const inProjects = inside(projects.path)
   usePageTitle(course && page ? `${page.label} · ${course.title}` : inShare ? training.share.title : inProjects ? projects.title : training.title)
-  const checking = loading || (!!user && !profile)
   const soon = page?.status === "soon"
     ? { title: page.label, release: page.release }
     : inShare && training.share.status === "soon" ? { title: training.share.title, release: undefined } : null
   const catalogue = pathname === training.basePath || pathname === training.share.path
-  // 회원 연수 글(/training/share/<id>, 슬라이드 포함)도 교사인증 회원만 본다(2026-12-15). 목록과 쓰기 화면은 그대로
+  // 회원 연수 글(/training/share/<id>, 슬라이드 포함)도 로그인 회원만 본다. 목록과 쓰기 화면은 그대로
   const shareItem = inShare && !catalogue && pathname !== `${training.share.path}/write`
   const back = course ? `${training.basePath}?stage=${course.slug}` : training.basePath
   return <div className={`${WIDE_CONTAINER} py-6 lg:py-8`}>
@@ -29,7 +28,7 @@ export function TrainingPage() {
     {soon ? <div role="status" className="rounded-xl border bg-card p-6">
       <p className="text-sm font-semibold text-primary">{soonLabel(soon.release)}</p>
       <h1 className="mt-1 text-xl font-bold">{soon.title}</h1>
-    </div> : (!course && !shareItem) || page?.everyone || profile?.isTeacherVerified ? <Outlet />
-      : checking ? <p role="status">교사인증 상태를 확인하고 있어요…</p> : <TrainingAccessNotice />}
+    </div> : (!course && !shareItem) || page?.everyone || user ? <Outlet />
+      : loading ? <p role="status">로그인 상태를 확인하고 있어요…</p> : <TrainingAccessNotice />}
   </div>
 }
