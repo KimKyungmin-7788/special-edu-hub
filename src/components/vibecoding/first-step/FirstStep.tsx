@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
-import { ArrowLeft, ArrowRight } from "lucide-react"
+import { ArrowLeft, ArrowRight, MessageCircleQuestion } from "lucide-react"
 import { Sidebar } from "../setup/components/Sidebar"
 import { SlideFrame } from "../setup/components/SlideFrame"
 import { StepView } from "../setup/components/StepView"
@@ -291,6 +291,15 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
               <div className="flex flex-1 items-center justify-end gap-1">
                 <button
                   type="button"
+                  onClick={() => openTalk()}
+                  className="mr-3 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-4 py-1.5 text-[15px] font-bold text-primary-foreground hover:opacity-90"
+                >
+                  <MessageCircleQuestion aria-hidden className="size-[18px]" />
+                  질문·후기
+                  {topCount > 0 && <span className="rounded-full bg-primary-foreground px-1.5 text-xs text-primary tabular-nums">{topCount}</span>}
+                </button>
+                <button
+                  type="button"
                   onClick={() => go(page - 1)}
                   disabled={page === 0}
                   aria-label="이전 화면"
@@ -317,7 +326,6 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
           {content}
         </SlideFrame>
       </div>
-      <TalkButton count={topCount} onClick={() => openTalk()} />
       {talkUi}
     </div>
   )

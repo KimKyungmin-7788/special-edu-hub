@@ -21,24 +21,17 @@ export const kindLabel = (k: TalkKind) => TALK_KINDS.find((x) => x.kind === k)!.
 
 export type TalkStep = { id: string; label: string }
 
-/**
- * 연수 화면 오른쪽 아래에 늘 떠 있는 [질문·후기] 버튼(챗봇처럼).
- * 휴대폰은 글자 있는 알약 모양, 넓은 화면은 오른쪽 모서리의 동그란 버튼(슬라이드 [다음] 버튼을 가리지 않게)
- */
+/** 연수 화면 오른쪽 아래에 늘 떠 있는 [질문·후기] 버튼 */
 export function TalkButton({ count, onClick }: { count: number; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label={`질문·후기${count > 0 ? ` ${count}개` : ""}`}
-      title="질문·후기"
-      className="fixed right-4 bottom-4 z-40 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 py-3.5 text-[15px] font-bold text-primary-foreground shadow-lg transition-all duration-200 hover:shadow-xl active:scale-95 lg:right-2.5 lg:bottom-2.5 lg:size-14 lg:justify-center lg:p-0"
+      className="fixed right-4 bottom-4 z-40 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 py-3.5 text-[15px] font-bold text-primary-foreground shadow-lg transition-all duration-200 hover:shadow-xl active:scale-95 lg:right-7 lg:bottom-7"
     >
-      <MessageCircleQuestion aria-hidden className="size-5 lg:size-7" />
-      <span className="lg:sr-only">질문·후기</span>
-      {count > 0 && (
-        <span className="rounded-full bg-primary-foreground px-2 py-px text-[13px] text-primary tabular-nums lg:absolute lg:-top-1 lg:-left-1 lg:px-1.5 lg:ring-2 lg:ring-primary">{count}</span>
-      )}
+      <MessageCircleQuestion aria-hidden className="size-5" />
+      질문·후기
+      {count > 0 && <span className="rounded-full bg-primary-foreground px-2 py-px text-[13px] text-primary tabular-nums">{count}</span>}
     </button>
   )
 }
