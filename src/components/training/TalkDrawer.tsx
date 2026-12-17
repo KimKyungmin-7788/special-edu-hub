@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link, useLocation } from "react-router-dom"
-import { MessageCircleQuestion, X } from "lucide-react"
+import { ChevronRight, MessageCircleQuestion, X } from "lucide-react"
 import { useAuth } from "@/lib/auth"
 import { relativeTime } from "@/lib/time"
 import { ProfileTrigger } from "@/components/profile/ProfileTrigger"
@@ -21,24 +21,31 @@ export const kindLabel = (k: TalkKind) => TALK_KINDS.find((x) => x.kind === k)!.
 
 export type TalkStep = { id: string; label: string }
 
-/** 연수 화면 오른쪽 아래에 늘 떠 있는 [질문·후기] 버튼 */
+/**
+ * 연수 화면 오른쪽 아래에 늘 떠 있는 [질문·후기] 버튼(챗봇처럼).
+ * 휴대폰은 글자 있는 알약 모양, 넓은 화면은 오른쪽 모서리의 동그란 버튼(슬라이드 [다음] 버튼을 가리지 않게)
+ */
 export function TalkButton({ count, onClick }: { count: number; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="fixed right-4 bottom-4 z-40 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 py-3.5 text-[15px] font-bold text-primary-foreground shadow-lg transition-all duration-200 hover:shadow-xl active:scale-95 lg:right-7 lg:bottom-7"
+      aria-label={`질문·후기${count > 0 ? ` ${count}개` : ""}`}
+      title="질문·후기"
+      className="fixed right-4 bottom-4 z-40 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 py-3.5 text-[15px] font-bold text-primary-foreground shadow-lg transition-all duration-200 hover:shadow-xl active:scale-95 lg:right-2.5 lg:bottom-2.5 lg:size-14 lg:justify-center lg:p-0"
     >
-      <MessageCircleQuestion aria-hidden className="size-5" />
-      질문·후기
-      {count > 0 && <span className="rounded-full bg-primary-foreground px-2 py-px text-[13px] text-primary tabular-nums">{count}</span>}
+      <MessageCircleQuestion aria-hidden className="size-5 lg:size-7" />
+      <span className="lg:sr-only">질문·후기</span>
+      {count > 0 && (
+        <span className="rounded-full bg-primary-foreground px-2 py-px text-[13px] text-primary tabular-nums lg:absolute lg:-top-1 lg:-left-1 lg:px-1.5 lg:ring-2 lg:ring-primary">{count}</span>
+      )}
     </button>
   )
 }
 
 /** 연수의 질문·후기 창. 넓은 화면은 오른쪽 옆 창, 휴대폰은 아래에서 올라오는 창 */
 export function TalkDrawer({
-  open, onClose, track, trackTitle, step, talks, onChanged, focusId,
+  open, onClose, track, trackTitle, step, talks, onChanged, focusId, openKind,
 }: {
   open: boolean
   onClose: () => void
@@ -50,6 +57,8 @@ export function TalkDrawer({
   onChanged: () => void
   /** 알림으로 들어왔을 때 펼칠 글 */
   focusId?: string | null
+  /** 열 때 이 종류만(전체 단계) 보여 줘요. 마지막 단계 '후기 n 보기' */
+  openKind?: TalkKind | null
 }) {
   const { user, profile, isStaff } = useAuth()
   const canWrite = !!profile?.isTeacherVerified
@@ -65,6 +74,13 @@ export function TalkDrawer({
   useEffect(() => {
     if (focusId) { setOpenId(focusId); setOnlyStep(false) }
   }, [focusId])
+  useEffect(() => {
+    if (!open || focusId) return
+    // 열 때마다 처음 모양으로: openKind 가 있으면 그 종류만 전체 단계에서, 없으면 이 단계 전체
+    setKind(openKind ?? null)
+    setDraftKind(openKind ?? "question")
+    setOnlyStep(!openKind)
+  }, [open, openKind, focusId])
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose()
@@ -282,6 +298,77 @@ function Replies({ talk, list, canWrite, busy, meId, isStaff, onReply, onDelete 
         </form>
       )}
     </div>
+  )
+}
+
+/** 연수 마지막 단계 화면에 바로 쓰는 후기 칸. 올린 글은 질문·후기 창의 '후기'에 모여요 */
+export function ReviewBox({ track, step, count, onPosted, onOpen }: {
+  track: string
+  step: TalkStep
+  /** 이 연수에 올라온 후기 수 */
+  count: number
+  onPosted: () => void
+  onOpen: () => void
+}) {
+  const { user, profile } = useAuth()
+  const [draft, setDraft] = useState("")
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [posted, setPosted] = useState(false)
+
+  async function submit() {
+    setBusy(true)
+    setError(null)
+    try {
+      await addTalk({ track, step: step.id, stepLabel: step.label, kind: "review", body: draft })
+      setDraft("")
+      setPosted(true)
+      onPosted()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "잠시 후 다시 해 주세요.")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section aria-labelledby="review-box-title" className="shrink-0 rounded-2xl bg-brand-soft p-4 ring-1 ring-brand-line lg:px-5">
+      <div className="flex items-center gap-3">
+        <MessageCircleQuestion aria-hidden className="size-5 shrink-0 text-primary" />
+        <h2 id="review-box-title" className="whitespace-nowrap text-lg font-bold">연수 후기</h2>
+        <button type="button" onClick={onOpen} className="ml-auto inline-flex items-center gap-1 whitespace-nowrap text-sm text-muted-foreground hover:text-primary">
+          후기 {count} 보기
+          <ChevronRight aria-hidden className="size-4 shrink-0" />
+        </button>
+      </div>
+      {posted ? (
+        <p className="mt-2 font-semibold text-primary">후기를 올렸어요.</p>
+      ) : profile?.isTeacherVerified ? (
+        <form
+          className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-end"
+          onSubmit={(e) => {
+            e.preventDefault()
+            void submit()
+          }}
+        >
+          <textarea
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            maxLength={TALK_BODY_MAX}
+            rows={2}
+            aria-label="연수 후기"
+            placeholder={TALK_KINDS.find((k) => k.kind === "review")!.placeholder}
+            className="min-w-0 flex-1 resize-none rounded-lg border bg-card px-3 py-2.5 text-[15px] outline-none focus-visible:border-primary"
+          />
+          <button type="submit" disabled={busy || !draft.trim()} className="shrink-0 whitespace-nowrap rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-50">
+            후기 올리기
+          </button>
+        </form>
+      ) : (
+        <div className="mt-2"><WriteGate loggedIn={!!user} /></div>
+      )}
+      {error && <p role="alert" className="mt-1 text-sm text-destructive">{error}</p>}
+    </section>
   )
 }
 

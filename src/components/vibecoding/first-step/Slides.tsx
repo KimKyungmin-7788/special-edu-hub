@@ -462,7 +462,7 @@ export function GrowSlide({ step, ...nav }: { step: FsStep } & NavProps) {
 }
 
 /** 마지막: 다음 수업 예고 */
-export function NextSlide({ step, ...nav }: { step: FsStep } & NavProps) {
+export function NextSlide({ step, review, ...nav }: { step: FsStep; review?: ReactNode } & NavProps) {
   return (
     <Shell nav={nav} title={step.title} allDone>
       <div className="flex flex-1 flex-col justify-center gap-5">
@@ -479,12 +479,13 @@ export function NextSlide({ step, ...nav }: { step: FsStep } & NavProps) {
           ))}
         </ol>
       </div>
+      {review && <div className="mt-4">{review}</div>}
     </Shell>
   )
 }
 
 /** 마지막: 다음에 만들 것 적기 */
-export function FinishSlide({ step, value, onChange, ...nav }: { step: FsStep; value: string; onChange: (v: string) => void } & NavProps) {
+export function FinishSlide({ step, value, onChange, review, ...nav }: { step: FsStep; value: string; onChange: (v: string) => void; review?: ReactNode } & NavProps) {
   return (
     <Shell nav={nav} title={step.title} allDone={value.trim().length > 0}>
       <div className="flex max-w-3xl flex-1 flex-col justify-center gap-3">
@@ -502,6 +503,7 @@ export function FinishSlide({ step, value, onChange, ...nav }: { step: FsStep; v
         <p className="text-sm text-muted-foreground">적은 내용은 이 브라우저에만 저장돼요.</p>
         <p className="mt-6 rounded-xl bg-brand-soft px-5 py-4 text-[15px] font-semibold text-brand-muted-foreground ring-1 ring-brand-line">{NEXT_NOTICE}</p>
       </div>
+      {review && <div className="mt-4 max-w-3xl">{review}</div>}
     </Shell>
   )
 }

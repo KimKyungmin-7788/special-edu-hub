@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
-import { ArrowLeft, ArrowRight, MessageCircleQuestion } from "lucide-react"
+import { ArrowLeft, ArrowRight } from "lucide-react"
 import { Sidebar } from "../setup/components/Sidebar"
 import { SlideFrame } from "../setup/components/SlideFrame"
 import { StepView } from "../setup/components/StepView"
 import { COURSES, TRACKS, bodyFor, isStepDone, trackSteps } from "./steps"
 import { useFirstStepProgress } from "./useFirstStepProgress"
 import { TOOL_NAME } from "../setup/steps"
-import { TalkButton, TalkDrawer } from "@/components/training/TalkDrawer"
+import { ReviewBox, TalkButton, TalkDrawer } from "@/components/training/TalkDrawer"
 import { useTrainingTalks } from "@/lib/trainingTalks"
 import { incrementTrainingView } from "@/lib/trainingStats"
 import { CompareSlide, CourseSlide, Cover, FinishSlide, WhyLocalSlide, EnvsSlide, GoalSlide, GrowSlide, ImageExamples, NextSlide, PolishNote, PromptBox, ResultShot, StartSlide } from "./Slides"
@@ -82,10 +82,12 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
   // ?talk=all 은 창만 열고, 글 id 면 그 글을 펼쳐요
   const talkFocus = talkParam && talkParam !== "all" ? talkParam : null
   const [talkOpen, setTalkOpen] = useState(!!talkParam)
+  const [talkKind, setTalkKind] = useState<"review" | null>(null)
+  const openTalk = (k: "review" | null = null) => { setTalkKind(k); setTalkOpen(true) }
   const talkStep = current.kind === "step" ? { id: current.id, label: `${current.step + 1}단계` } : null
   const topCount = talks.filter((t) => !t.parentId).length
   const stepAsk = talkStep
-    ? { count: talks.filter((t) => !t.parentId && t.step === talkStep.id && t.kind !== "review").length, onClick: () => setTalkOpen(true) }
+    ? { count: talks.filter((t) => !t.parentId && t.step === talkStep.id && t.kind !== "review").length, onClick: () => openTalk() }
     : undefined
   const talkUi = (
     <TalkDrawer
@@ -97,6 +99,7 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
       talks={talks}
       onChanged={reloadTalks}
       focusId={talkFocus}
+      openKind={talkKind}
     />
   )
 
@@ -181,6 +184,16 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
         else go(page + 1)
       },
     }
+    // 마지막 단계 화면에는 바로 쓰는 후기 칸
+    const review = isLast && talkStep ? (
+      <ReviewBox
+        track={talkTrack}
+        step={talkStep}
+        count={talks.filter((t) => !t.parentId && t.kind === "review").length}
+        onPosted={reloadTalks}
+        onOpen={() => openTalk("review")}
+      />
+    ) : undefined
     if (kind === "step") {
       content = (
         <StepView
@@ -203,7 +216,7 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
             : step.prompt ? <PromptBox text={step.prompt} image={step.promptImage} />
             : step.result ? <>
                 <ResultShot {...step.result} />
-                {step.polish && <PolishNote onTalk={() => setTalkOpen(true)} />}
+                {step.polish && <PolishNote onTalk={() => openTalk()} />}
               </>
             : undefined
           }
@@ -216,9 +229,9 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
     } else if (kind === "grow") {
       content = <GrowSlide step={step} {...nav} />
     } else if (kind === "next") {
-      content = <NextSlide step={step} {...nav} />
+      content = <NextSlide step={step} review={review} {...nav} />
     } else {
-      content = <FinishSlide step={step} value={p.next} onChange={p.setNext} {...nav} />
+      content = <FinishSlide step={step} value={p.next} onChange={p.setNext} review={review} {...nav} />
     }
   }
 
@@ -232,7 +245,7 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
           </span>
         </header>
         <main className="flex-1">{content}</main>
-        <TalkButton count={topCount} onClick={() => setTalkOpen(true)} />
+        <TalkButton count={topCount} onClick={() => openTalk()} />
         {talkUi}
       </div>
     )
@@ -278,15 +291,6 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
               <div className="flex flex-1 items-center justify-end gap-1">
                 <button
                   type="button"
-                  onClick={() => setTalkOpen(true)}
-                  className="mr-3 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3.5 py-1 text-sm font-bold text-primary-foreground hover:opacity-90"
-                >
-                  <MessageCircleQuestion aria-hidden className="size-4" />
-                  질문·후기
-                  {topCount > 0 && <span className="rounded-full bg-primary-foreground px-1.5 text-xs text-primary tabular-nums">{topCount}</span>}
-                </button>
-                <button
-                  type="button"
                   onClick={() => go(page - 1)}
                   disabled={page === 0}
                   aria-label="이전 화면"
@@ -313,6 +317,7 @@ export function FirstStep({ trackId }: { trackId: keyof typeof TRACKS }) {
           {content}
         </SlideFrame>
       </div>
+      <TalkButton count={topCount} onClick={() => openTalk()} />
       {talkUi}
     </div>
   )
