@@ -5,283 +5,262 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>10 만들기</title>
 <style>
-:root{
-  --u: min(1vw, 1.42vh);
-  --cell: calc(var(--u) * 10.5);
-  --gap: calc(var(--u) * 1.2);
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{
-  font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
-  background:linear-gradient(160deg,#fdf0ec 0%,#fbdcd4 100%);
-  color:#333;overflow:hidden;
-  user-select:none;-webkit-user-select:none;
-  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
-}
-button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #fbdede;
+    font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  button { font: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
 
-/* 배경 잎 */
-.leaf{position:fixed;width:calc(var(--u)*5);opacity:.55;pointer-events:none}
+  /* 1280x800 화면을 기기 크기에 맞춰 통째로 확대·축소 */
+  #stage {
+    position: absolute; left: 50%; top: 50%;
+    width: 1280px; height: 800px;
+    transform-origin: 50% 50%;
+    background: linear-gradient(180deg, #fde4e4 0%, #f9d2d4 100%);
+    overflow: hidden;
+  }
 
-#app{
-  position:relative;height:100%;
-  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
-  padding:calc(var(--u)*1.6) calc(var(--u)*2) calc(var(--u)*2.4);
-}
+  /* 맨 위: 별 + 소리 버튼 */
+  #top { position: absolute; left: 0; top: 0; width: 1280px; height: 76px;
+    display: flex; align-items: center; justify-content: center; }
+  #stars { display: flex; gap: 14px; }
+  .star { width: 56px; height: 56px; }
+  .star path { fill: #fff; stroke: #e7b9bb; stroke-width: 3; stroke-linejoin: round; transition: fill .3s; }
+  .star.on path { fill: #ffd23f; stroke: #f0a800; }
+  .star.on { animation: starPop .6s ease; }
+  @keyframes starPop { 0%{transform:scale(1)} 40%{transform:scale(1.45) rotate(-12deg)} 100%{transform:scale(1)} }
 
-/* 머리 */
-header{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
-.title{
-  justify-self:start;background:#fff7f0;color:#c62828;font-weight:800;
-  font-size:calc(var(--u)*2.5);padding:.35em .95em;border-radius:999px;
-  box-shadow:0 3px 10px rgba(200,100,80,.18);
-}
-.stars{display:flex;gap:calc(var(--u)*.9)}
-.star{width:calc(var(--u)*4.4);height:calc(var(--u)*4.4)}
-.star path{fill:#eee;stroke:#d2d2d2;stroke-width:3;stroke-linejoin:round;transition:fill .3s,stroke .3s}
-.star.on path{fill:#ffcc2e;stroke:#eea500}
-.star.on{animation:starPop .6s ease}
-@keyframes starPop{40%{transform:scale(1.45) rotate(-12deg)}}
-.sound{
-  justify-self:end;width:calc(var(--u)*6.2);height:calc(var(--u)*6.2);border-radius:50%;
-  border:none;background:#fff;box-shadow:0 3px 10px rgba(200,100,80,.2);
-  display:grid;place-items:center;
-}
-.sound svg{width:55%;height:55%}
+  #soundBtn { position: absolute; right: 20px; top: 10px; width: 60px; height: 60px; border-radius: 50%;
+    background: #fff; box-shadow: 0 4px 0 #e7b9bb; display: flex; align-items: center; justify-content: center; }
+  #soundBtn svg { width: 34px; height: 34px; }
+  #soundBtn .off { display: none; }
+  #soundBtn.muted .on { display: none; }
+  #soundBtn.muted .off { display: inline; }
 
-/* 쟁반 */
-.tray-wrap{position:relative}
-.tray{
-  position:relative;display:grid;grid-template-columns:repeat(5,var(--cell));gap:var(--gap);
-  padding:calc(var(--u)*2.6) calc(var(--u)*3);
-  border-radius:calc(var(--u)*5);
-  background:
-    repeating-linear-gradient(92deg,rgba(150,90,30,.0) 0 18px,rgba(150,90,30,.07) 18px 21px,rgba(150,90,30,0) 21px 40px),
-    linear-gradient(180deg,#f2c98c 0%,#e5ae6a 100%);
-  box-shadow:
-    inset 0 4px 0 rgba(255,240,210,.8),
-    inset 0 -6px 0 rgba(160,95,35,.35),
-    0 calc(var(--u)*1) calc(var(--u)*2.4) rgba(150,80,40,.28);
-}
-.cell{
-  position:relative;width:var(--cell);height:var(--cell);border-radius:50%;
-  background:radial-gradient(circle at 50% 40%,#f7d9a8 0%,#efc488 70%,#dca465 100%);
-  box-shadow:inset 0 calc(var(--u)*.7) calc(var(--u)*1.2) rgba(130,70,15,.38),0 2px 0 rgba(255,240,215,.7);
-  display:grid;place-items:center;
-}
-.cell:empty::after{
-  content:"";position:absolute;inset:11%;border-radius:50%;
-  border:calc(var(--u)*.35) dashed rgba(255,255,255,.9);
-}
-.cell.blink:empty::after{border-color:#ff7a00;animation:blink .45s ease-in-out 6 alternate}
-@keyframes blink{to{border-color:rgba(255,255,255,.9);background:rgba(255,160,40,.35);transform:scale(1.07)}}
+  /* 단계 판 */
+  .panel { position: absolute; left: 20px; width: 1240px; border-radius: 34px;
+    background: rgba(255,255,255,.5); border: 5px solid transparent;
+    transition: opacity .35s, filter .35s, border-color .35s; }
+  #s1 { top: 80px; height: 296px; }
+  #s2 { top: 386px; height: 404px; }
+  #s1.active { border-color: #ff8a3d; }
+  #s2.active { border-color: #3aa35f; }
+  .panel.dim { opacity: .5; filter: saturate(.55); pointer-events: none; }
 
-.fruit{width:88%;height:88%;display:block;filter:drop-shadow(0 3px 2px rgba(110,50,10,.28))}
-.fruit.drop{animation:drop .38s cubic-bezier(.3,1.5,.5,1)}
-@keyframes drop{from{transform:translateY(-70%) scale(.5);opacity:0}}
-.fruit.out{animation:out .35s ease forwards}
-@keyframes out{to{transform:translateY(-40%) scale(.4);opacity:0}}
+  .tag { position: absolute; left: 18px; top: 14px; height: 58px; padding: 0 24px; border-radius: 29px;
+    display: flex; align-items: center; font-size: 30px; font-weight: 800; color: #fff; background: #b9a7a8;
+    letter-spacing: -0.5px; }
+  .tag b { font-size: 36px; margin-right: 10px; }
+  #s1.active .tag { background: #ff8a3d; }
+  #s2.active .tag { background: #3aa35f; }
 
-/* 맞았을 때 반짝임 */
-.tray.win{animation:glow .7s ease-in-out 4 alternate}
-@keyframes glow{
-  to{box-shadow:inset 0 4px 0 rgba(255,240,210,.8),inset 0 -6px 0 rgba(160,95,35,.35),
-     0 0 calc(var(--u)*4) calc(var(--u)*1.4) rgba(255,215,70,.95)}
-}
-.sparkle{position:absolute;width:calc(var(--u)*4);height:calc(var(--u)*4);opacity:0;pointer-events:none}
-.tray-wrap.win .sparkle{animation:twinkle .9s ease-in-out 3}
-@keyframes twinkle{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(45deg)}}
+  /* 식 */
+  #eq { position: absolute; left: 410px; top: 12px; width: 600px; height: 136px; border-radius: 40px;
+    background: #fff; box-shadow: 0 6px 0 rgba(200,140,140,.25);
+    display: flex; align-items: center; justify-content: center; gap: 22px;
+    font-size: 100px; font-weight: 900; line-height: 1; }
+  #eq .a { color: #e8323c; min-width: 70px; text-align: center; }
+  #eq .op { color: #333; }
+  #eq .ten { color: #23913a; }
+  #box { width: 132px; height: 112px; border: 7px solid #ff9a1f; border-radius: 26px;
+    display: flex; align-items: center; justify-content: center; color: #ff8a00; }
+  #box.filled { animation: pop .4s ease; background: #fff4e3; }
+  @keyframes pop { 0%{transform:scale(.6)} 60%{transform:scale(1.15)} 100%{transform:scale(1)} }
 
-/* 쟁반 덮개 */
-.lid{
-  position:absolute;inset:0;border-radius:calc(var(--u)*5);
-  background:
-    repeating-linear-gradient(0deg,rgba(255,255,255,.18) 0 calc(var(--u)*2.2),transparent calc(var(--u)*2.2) calc(var(--u)*4.4)),
-    repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 calc(var(--u)*2.2),transparent calc(var(--u)*2.2) calc(var(--u)*4.4)),
-    #f28b6b;
-  box-shadow:0 calc(var(--u)*1) calc(var(--u)*2.4) rgba(150,60,40,.3),inset 0 -6px 0 rgba(150,50,30,.25);
-  display:grid;place-items:center;
-  transition:transform .6s cubic-bezier(.5,-0.3,.4,1),opacity .6s ease;
-}
-.lid span{
-  width:calc(var(--u)*13);height:calc(var(--u)*13);border-radius:50%;background:#fff8f2;
-  display:grid;place-items:center;color:#d0573a;font-weight:900;font-size:calc(var(--u)*9);
-  box-shadow:0 4px 10px rgba(120,40,20,.25);
-}
-.lid.open{transform:translateY(-35%) scale(.9);opacity:0;pointer-events:none}
-.lid.hide{display:none}
+  /* 숫자 카드 */
+  #cards { position: absolute; left: 50%; top: 166px; transform: translateX(-50%);
+    display: flex; gap: 14px; }
+  .num { width: 116px; height: 112px; border-radius: 24px; background: #fff;
+    box-shadow: 0 7px 0 #e3c3c4; font-size: 68px; font-weight: 900; color: #333;
+    transition: transform .1s, box-shadow .1s, background .2s; }
+  .num:active { transform: translateY(5px); box-shadow: 0 2px 0 #e3c3c4; }
+  .num.sel { background: #ffe2b8; color: #e07000; box-shadow: 0 7px 0 #f0a050; }
 
-/* 안내 줄 */
-.strip{
-  height:calc(var(--u)*7.5);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.6);
-  font-size:calc(var(--u)*3.3);font-weight:800;color:#5a3b2a;
-}
-.msg:empty{display:none}
-.msg{background:#fff;padding:.25em .9em;border-radius:999px;box-shadow:0 3px 10px rgba(200,100,80,.15);animation:msgIn .3s ease}
-@keyframes msgIn{from{transform:scale(.7);opacity:0}}
-.msg .r{color:#d32f2f}.msg .o{color:#ef6c00}.msg .g{color:#2e7d32}
-.spill{display:flex;gap:calc(var(--u)*.4)}
-.spill .fruit{width:calc(var(--u)*6.4);height:calc(var(--u)*6.4)}
-.next{
-  display:none;border:none;background:#2e9e44;color:#fff;font-weight:800;
-  font-size:calc(var(--u)*3.2);padding:.35em 1.1em;border-radius:999px;
-  box-shadow:0 5px 0 #1f7431;animation:msgIn .3s ease;
-}
-.next.show{display:block}
-.next:active{transform:translateY(4px);box-shadow:0 1px 0 #1f7431}
+  /* 쟁반 */
+  #tray { position: absolute; left: 70px; top: 80px; width: 700px; height: 304px; border-radius: 56px;
+    padding: 30px 36px; display: grid; grid-template-columns: repeat(5, 112px); grid-template-rows: repeat(2, 112px);
+    gap: 20px 18px;
+    background:
+      repeating-linear-gradient(176deg, rgba(255,255,255,0) 0 18px, rgba(190,120,50,.08) 18px 20px, rgba(255,255,255,0) 20px 44px),
+      linear-gradient(180deg, #f6cf92 0%, #eab06a 100%);
+    box-shadow: inset 0 5px 0 rgba(255,240,210,.8), inset 0 -6px 0 rgba(180,110,40,.25), 0 10px 0 #c98a45, 0 20px 30px rgba(120,60,20,.25);
+    transition: box-shadow .3s; }
+  .cell { position: relative; width: 112px; height: 112px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 40%, #f3c27f 0%, #e3a45c 100%);
+    box-shadow: inset 0 7px 12px rgba(130,70,20,.35), 0 2px 0 rgba(255,240,210,.7);
+    display: flex; align-items: center; justify-content: center; }
+  .cell::after { content: ""; position: absolute; inset: 12px; border-radius: 50%;
+    border: 4px dashed rgba(255,255,255,.9); }
+  .cell.full::after { display: none; }
+  .cell svg { width: 96px; height: 96px; position: relative; z-index: 1; }
+  .cell svg.in { animation: pop .35s ease; }
+  .cell svg.out { transition: transform .4s, opacity .4s; transform: scale(.3) translateY(-60px); opacity: 0; }
+  .cell.blink { animation: blink .7s ease-in-out infinite; }
+  @keyframes blink { 0%,100%{ background: radial-gradient(circle at 50% 40%, #f3c27f 0%, #e3a45c 100%);} 50%{ background: #fff36b; box-shadow: 0 0 0 6px #ffd400, inset 0 4px 8px rgba(130,70,20,.2);} }
 
-/* 식 */
-.eq{
-  display:flex;align-items:center;gap:calc(var(--u)*2.4);
-  background:#fff;border-radius:calc(var(--u)*3.4);
-  padding:calc(var(--u)*.6) calc(var(--u)*7);
-  box-shadow:0 4px 14px rgba(200,100,80,.16);
-  font-size:calc(var(--u)*8.4);font-weight:900;line-height:1.15;
-}
-.eq .a{color:#e53935}
-.eq .op{color:#3a3a3a}
-.eq .ten{color:#2e7d32}
-.box{
-  width:1.45em;height:1.12em;border:calc(var(--u)*.45) solid #f39200;border-radius:.2em;
-  display:grid;place-items:center;color:#ef6c00;
-}
-.box.pop{animation:boxPop .3s ease}
-@keyframes boxPop{50%{transform:scale(1.15)}}
+  #tray.shine { animation: shine 1s ease-in-out 3; }
+  @keyframes shine { 0%,100%{ box-shadow: inset 0 5px 0 rgba(255,240,210,.8), 0 10px 0 #c98a45, 0 0 0 0 rgba(255,215,0,0);} 50%{ box-shadow: inset 0 5px 0 rgba(255,240,210,.8), 0 10px 0 #c98a45, 0 0 40px 18px rgba(255,215,0,.9);} }
+  .spark { position: absolute; width: 46px; height: 46px; background: #ffd400; z-index: 3; pointer-events: none;
+    clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+    animation: spark 1.1s ease-in-out infinite; }
+  @keyframes spark { 0%,100%{ transform: scale(.2) rotate(0); opacity: 0;} 50%{ transform: scale(1.1) rotate(45deg); opacity: 1;} }
 
-/* 숫자 카드 */
-.cards{display:flex;gap:calc(var(--u)*1.1)}
-.card{
-  width:calc(var(--u)*9.4);height:calc(var(--u)*9.4);border:none;border-radius:calc(var(--u)*1.8);
-  background:#fff;color:#333;font-weight:900;font-size:calc(var(--u)*6);
-  box-shadow:0 calc(var(--u)*.6) 0 #e4c9bf,0 calc(var(--u)*.9) calc(var(--u)*1.4) rgba(180,90,60,.2);
-  transition:transform .08s,box-shadow .08s,opacity .2s;
-}
-.card:active{transform:translateY(calc(var(--u)*.5));box-shadow:0 calc(var(--u)*.1) 0 #e4c9bf}
-.card:disabled{opacity:.45;cursor:default}
-.card.picked{background:#fff3e0;color:#ef6c00;opacity:1}
+  /* 4~5번 문제 덮개 */
+  #lid { position: absolute; left: 70px; top: 80px; width: 700px; height: 304px; border-radius: 56px; z-index: 4;
+    background: repeating-linear-gradient(45deg, #8ec5ff 0 26px, #a6d2ff 26px 52px);
+    box-shadow: inset 0 0 0 8px rgba(255,255,255,.6), 0 10px 0 #5f9ad6;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 170px; font-weight: 900; color: #fff; text-shadow: 0 6px 0 rgba(40,90,160,.35);
+    transition: transform .6s ease, opacity .6s ease; }
+  #lid.open { transform: translateY(-120%); opacity: 0; pointer-events: none; }
 
-/* 끝 화면 */
-.end{
-  position:fixed;inset:0;display:none;place-items:center;
-  background:rgba(253,236,230,.94);
-}
-.end.show{display:grid}
-.end-card{
-  background:#fff;border-radius:calc(var(--u)*4);padding:calc(var(--u)*4) calc(var(--u)*6);
-  box-shadow:0 8px 30px rgba(180,90,60,.25);text-align:center;
-  display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*3);
-  animation:msgIn .4s ease;
-}
-.end-stars{display:flex;gap:calc(var(--u)*1)}
-.end-stars .star{width:calc(var(--u)*6);height:calc(var(--u)*6)}
-.end h2{font-size:calc(var(--u)*4);color:#5a3b2a}
-.pairs{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*1.6);max-width:calc(var(--u)*80)}
-.pair{
-  background:#fff7ef;border:calc(var(--u)*.3) solid #ffd9b0;border-radius:calc(var(--u)*2);
-  padding:calc(var(--u)*1.2) calc(var(--u)*2.4);
-}
-.pair b{display:block;font-size:calc(var(--u)*4.4);font-weight:900}
-.pair b .r{color:#e53935}.pair b .o{color:#ef6c00}
-.pair small{display:block;margin-top:.2em;font-size:calc(var(--u)*2.4);font-weight:700;color:#8a6a58}
-.again{
-  border:none;background:#e5533c;color:#fff;font-weight:800;font-size:calc(var(--u)*3.6);
-  padding:.4em 1.4em;border-radius:999px;box-shadow:0 5px 0 #b33a26;
-}
-.again:active{transform:translateY(4px);box-shadow:0 1px 0 #b33a26}
+  /* 바구니 */
+  #basket { position: absolute; left: 830px; top: 30px; width: 380px; height: 360px; }
+  #basket > svg { position: absolute; left: 0; top: 0; width: 380px; height: 360px; }
+  #pile { position: absolute; left: 20px; width: 340px; bottom: 118px; z-index: 2;
+    display: flex; flex-wrap: wrap-reverse; justify-content: center; gap: 0 4px; }
+  .orange { width: 78px; height: 78px; padding: 0; background: none; animation: pop .35s ease both; }
+  .orange svg { width: 100%; height: 100%; pointer-events: none; }
+  .orange.shake { animation: shake .5s ease 2; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+  .flyer { position: absolute; z-index: 20; pointer-events: none;
+    transition: transform .45s cubic-bezier(.4,.1,.3,1); }
+  .flyer svg { width: 100%; height: 100%; }
+
+  /* 세기 숫자 */
+  .countPop { position: absolute; z-index: 25; width: 140px; height: 140px; border-radius: 50%;
+    background: #fff; border: 8px solid #ff9a1f; color: #ff7a00;
+    display: flex; align-items: center; justify-content: center; font-size: 92px; font-weight: 900;
+    pointer-events: none; animation: countPop 1.1s ease forwards; }
+  @keyframes countPop { 0%{transform:scale(.3); opacity:0} 25%{transform:scale(1.12) translateY(-30px); opacity:1}
+    75%{transform:scale(1) translateY(-40px); opacity:1} 100%{transform:scale(.9) translateY(-60px); opacity:0} }
+
+  /* 알림 카드(1단계 판 위에 겹쳐 보임) */
+  #msg { position: absolute; left: 20px; top: 80px; width: 1240px; height: 296px; z-index: 30; border-radius: 34px;
+    background: #fff; box-shadow: 0 10px 30px rgba(160,80,80,.25);
+    display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+  #msg.show { display: flex; animation: pop .4s ease; }
+  #msgTitle { font-size: 86px; font-weight: 900; letter-spacing: -2px; }
+  #msg.good #msgTitle { color: #23913a; }
+  #msg.bad #msgTitle { color: #f07000; }
+  #msgSub { font-size: 46px; font-weight: 800; color: #444; }
+  .bigBtn { margin-top: 6px; height: 84px; padding: 0 48px; border-radius: 42px; background: #3aa35f; color: #fff;
+    font-size: 40px; font-weight: 800; box-shadow: 0 7px 0 #24773f; }
+  .bigBtn:active { transform: translateY(5px); box-shadow: 0 2px 0 #24773f; }
+  #nextBtn { display: none; }
+  #nextBtn.show { display: inline-block; animation: pop .4s ease; }
+
+  /* 끝 화면 */
+  #end { position: absolute; left: 0; top: 76px; width: 1280px; height: 724px; z-index: 40;
+    background: linear-gradient(180deg, #fde4e4 0%, #f9d2d4 100%);
+    display: none; flex-direction: column; align-items: center; justify-content: center; gap: 34px; }
+  #end.show { display: flex; }
+  #end h1 { font-size: 64px; font-weight: 900; color: #333; }
+  #pairs { display: flex; gap: 20px; }
+  .pair { width: 214px; height: 230px; border-radius: 30px; background: #fff; box-shadow: 0 8px 0 #e3c3c4;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    animation: pop .45s ease both; }
+  .pair .big { font-size: 60px; font-weight: 900; color: #333; }
+  .pair .big .r { color: #e8323c; } .pair .big .o { color: #ff8a00; }
+  .pair .small { font-size: 32px; font-weight: 800; color: #777; }
+  .pair .small .g { color: #23913a; }
+
+  #defs { position: absolute; width: 0; height: 0; }
 </style>
 </head>
 <body>
 
-<!-- 그림 정의 (사과, 귤, 반짝이, 잎) -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<svg id="defs" aria-hidden="true">
   <defs>
-    <radialGradient id="appleGrad" cx="36%" cy="34%" r="72%">
-      <stop offset="0" stop-color="#ff7a74"/>
-      <stop offset=".5" stop-color="#e8282c"/>
-      <stop offset="1" stop-color="#a80f17"/>
+    <radialGradient id="gApple" cx="38%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#ff6b6b"/><stop offset=".55" stop-color="#e3242b"/><stop offset="1" stop-color="#b3121b"/>
     </radialGradient>
-    <radialGradient id="orangeGrad" cx="38%" cy="34%" r="72%">
-      <stop offset="0" stop-color="#ffd27a"/>
-      <stop offset=".55" stop-color="#ff9a1c"/>
-      <stop offset="1" stop-color="#e46a00"/>
+    <radialGradient id="gOrange" cx="38%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#ffc35a"/><stop offset=".55" stop-color="#ff9418"/><stop offset="1" stop-color="#e86d00"/>
     </radialGradient>
-    <linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#8bd34f"/>
-      <stop offset="1" stop-color="#3f9a2c"/>
+    <linearGradient id="gLeaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8fe06a"/><stop offset="1" stop-color="#3ba33a"/>
     </linearGradient>
+    <linearGradient id="gBasket" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6c86a"/><stop offset="1" stop-color="#d9953c"/>
+    </linearGradient>
+    <symbol id="apple" viewBox="0 0 100 100">
+      <path d="M50 30 C34 16 8 24 9 52 C10 78 30 96 50 88 C70 96 90 78 91 52 C92 24 66 16 50 30 Z" fill="url(#gApple)"/>
+      <path d="M50 31 C51 22 53 15 57 9" stroke="#7a4a22" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <path d="M56 20 C62 8 78 8 84 14 C76 24 64 26 56 20 Z" fill="url(#gLeaf)"/>
+      <ellipse cx="30" cy="44" rx="8" ry="13" fill="#fff" opacity=".55" transform="rotate(25 30 44)"/>
+      <circle cx="38" cy="32" r="3.5" fill="#fff" opacity=".7"/>
+    </symbol>
+    <symbol id="tangerine" viewBox="0 0 100 100">
+      <ellipse cx="50" cy="56" rx="42" ry="37" fill="url(#gOrange)"/>
+      <g fill="#e07300" opacity=".35">
+        <circle cx="66" cy="50" r="1.8"/><circle cx="74" cy="62" r="1.8"/><circle cx="60" cy="72" r="1.8"/>
+        <circle cx="44" cy="78" r="1.8"/><circle cx="30" cy="66" r="1.8"/><circle cx="52" cy="62" r="1.8"/>
+      </g>
+      <circle cx="50" cy="22" r="4" fill="#c46000" opacity=".5"/>
+      <path d="M50 22 C48 17 49 14 51 12" stroke="#5d8c2a" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <path d="M52 17 C58 6 74 7 78 13 C70 22 58 22 52 17 Z" fill="url(#gLeaf)"/>
+      <ellipse cx="32" cy="46" rx="8" ry="12" fill="#fff" opacity=".5" transform="rotate(35 32 46)"/>
+      <circle cx="40" cy="36" r="3" fill="#fff" opacity=".7"/>
+    </symbol>
   </defs>
-  <symbol id="apple" viewBox="0 0 100 100">
-    <path d="M50 31C39 21 13 22 12 51C11 75 29 95 42 93C46 92 48 90 50 90C52 90 54 92 58 93C71 95 89 75 88 51C87 22 61 21 50 31Z" fill="url(#appleGrad)"/>
-    <path d="M50 32Q51 20 57 11" stroke="#6b4426" stroke-width="5.5" fill="none" stroke-linecap="round"/>
-    <path d="M55 21C60 9 77 8 84 13C77 24 63 27 55 21Z" fill="url(#leafGrad)"/>
-    <path d="M57 20Q69 14 80 13" stroke="#2f7d22" stroke-width="1.6" fill="none" opacity=".6"/>
-    <ellipse cx="30" cy="48" rx="7" ry="12" fill="#fff" opacity=".5" transform="rotate(22 30 48)"/>
-    <circle cx="38" cy="34" r="3.2" fill="#fff" opacity=".75"/>
-  </symbol>
-  <symbol id="orange" viewBox="0 0 100 100">
-    <path d="M50 24C77 24 91 40 91 59C91 81 72 93 50 93C28 93 9 81 9 59C9 40 23 24 50 24Z" fill="url(#orangeGrad)"/>
-    <g fill="#e07800" opacity=".35">
-      <circle cx="64" cy="50" r="1.6"/><circle cx="72" cy="62" r="1.6"/><circle cx="58" cy="72" r="1.6"/>
-      <circle cx="40" cy="78" r="1.6"/><circle cx="76" cy="74" r="1.6"/><circle cx="26" cy="66" r="1.6"/>
-      <circle cx="48" cy="62" r="1.4"/><circle cx="66" cy="84" r="1.4"/>
-    </g>
-    <path d="M50 26C47 20 50 14 50 14" stroke="#6e8a2a" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <path d="M51 22C55 9 70 7 77 12C70 23 59 26 51 22Z" fill="url(#leafGrad)"/>
-    <ellipse cx="50" cy="27" rx="6" ry="2.6" fill="#c46200" opacity=".45"/>
-    <ellipse cx="31" cy="48" rx="7" ry="11" fill="#fff" opacity=".45" transform="rotate(30 31 48)"/>
-    <circle cx="40" cy="36" r="3" fill="#fff" opacity=".7"/>
-  </symbol>
-  <symbol id="spark" viewBox="0 0 40 40">
-    <path d="M20 0C22 13 27 18 40 20C27 22 22 27 20 40C18 27 13 22 0 20C13 18 18 13 20 0Z" fill="#ffe27a"/>
-  </symbol>
-  <symbol id="leafDeco" viewBox="0 0 60 40">
-    <path d="M4 34C10 8 40 2 56 6C50 30 24 40 4 34Z" fill="#c9dc9a"/>
-    <path d="M6 33Q30 20 54 7" stroke="#aac57a" stroke-width="2" fill="none"/>
-  </symbol>
 </svg>
 
-<svg class="leaf" style="left:3%;top:20%;transform:rotate(-20deg)" viewBox="0 0 60 40"><use href="#leafDeco"/></svg>
-<svg class="leaf" style="left:4%;top:55%;transform:rotate(10deg)" viewBox="0 0 60 40"><use href="#leafDeco"/></svg>
-<svg class="leaf" style="right:4%;top:32%;transform:rotate(160deg)" viewBox="0 0 60 40"><use href="#leafDeco"/></svg>
-<svg class="leaf" style="right:6%;top:66%;transform:rotate(200deg)" viewBox="0 0 60 40"><use href="#leafDeco"/></svg>
-<svg class="leaf" style="left:9%;top:76%;transform:rotate(-40deg)" viewBox="0 0 60 40"><use href="#leafDeco"/></svg>
-
-<div id="app">
-  <header>
-    <div class="title">10 만들기</div>
-    <div class="stars" id="stars"></div>
-    <button class="sound" id="soundBtn" aria-label="소리 끄기"></button>
-  </header>
-
-  <div class="tray-wrap" id="trayWrap">
-    <div class="tray" id="tray"></div>
-    <div class="lid hide" id="lid"><span>?</span></div>
+<div id="stage">
+  <div id="top">
+    <div id="stars"></div>
+    <button id="soundBtn" aria-label="소리 끄기">
+      <svg viewBox="0 0 40 40" fill="none" stroke="#444" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 15 H13 L22 7 V33 L13 25 H6 Z" fill="#444"/>
+        <g class="on"><path d="M27 14 C30 17 30 23 27 26"/><path d="M31 10 C36 15 36 25 31 30"/></g>
+        <g class="off"><path d="M27 15 L36 25"/><path d="M36 15 L27 25"/></g>
+      </svg>
+    </button>
   </div>
 
-  <div class="strip">
-    <div class="msg" id="msg"></div>
-    <div class="spill" id="spill"></div>
-    <button class="next" id="nextBtn">다음 문제</button>
+  <section id="s1" class="panel">
+    <div class="tag"><b>1단계</b>숫자 고르기</div>
+    <div id="eq">
+      <span class="a" id="eqA">4</span><span class="op">+</span><span id="box"></span><span class="op">=</span><span class="ten">10</span>
+    </div>
+    <div id="cards"></div>
+  </section>
+
+  <section id="s2" class="panel">
+    <div class="tag"><b>2단계</b>세어 보기</div>
+    <div id="tray"></div>
+    <div id="lid">?</div>
+    <div id="basket">
+      <svg viewBox="0 0 380 360" aria-hidden="true">
+        <path d="M66 200 C66 26 314 26 314 200" stroke="#c98431" stroke-width="24" fill="none" stroke-linecap="round"/>
+        <path d="M66 200 C66 26 314 26 314 200" stroke="#f2c46d" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <ellipse cx="190" cy="198" rx="166" ry="26" fill="#a9682a"/>
+        <path d="M24 198 L356 198 L328 336 Q190 356 52 336 Z" fill="url(#gBasket)" stroke="#c07a2a" stroke-width="4"/>
+        <g stroke="#c07a2a" stroke-width="4" fill="none" opacity=".75">
+          <path d="M30 232 Q190 246 350 232"/><path d="M36 266 Q190 280 344 266"/><path d="M42 300 Q190 314 338 300"/>
+          <path d="M82 206 L90 340"/><path d="M136 208 L140 346"/><path d="M190 210 L190 348"/><path d="M244 208 L240 346"/><path d="M298 206 L290 340"/>
+        </g>
+        <rect x="14" y="184" width="352" height="28" rx="14" fill="#e9ac4d" stroke="#c07a2a" stroke-width="4"/>
+      </svg>
+      <div id="pile"></div>
+    </div>
+  </section>
+
+  <div id="msg">
+    <div id="msgTitle"></div>
+    <div id="msgSub"></div>
+    <button id="nextBtn" class="bigBtn">다음 문제</button>
   </div>
 
-  <div class="eq">
-    <span class="a" id="eqA">4</span>
-    <span class="op">+</span>
-    <span class="box" id="box"></span>
-    <span class="op">=</span>
-    <span class="ten">10</span>
-  </div>
-
-  <div class="cards" id="cards"></div>
-</div>
-
-<div class="end" id="end">
-  <div class="end-card">
-    <div class="end-stars" id="endStars"></div>
-    <h2>찾은 두 수</h2>
-    <div class="pairs" id="pairs"></div>
-    <button class="again" id="againBtn">다시 하기</button>
+  <div id="end">
+    <h1>찾은 두 수</h1>
+    <div id="pairs"></div>
+    <button id="againBtn" class="bigBtn">다시 하기</button>
   </div>
 </div>
 
