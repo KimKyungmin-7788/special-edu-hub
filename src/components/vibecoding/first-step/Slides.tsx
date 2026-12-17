@@ -532,10 +532,10 @@ export function ImageExamples() {
 export function PromptBox({ text, image }: { text: string; image?: { src: string; alt: string } }) {
   const [copied, setCopied] = useState(false)
   return (
-    <div className="flex flex-col gap-3 rounded-xl bg-brand-soft p-4 ring-1 ring-brand-line">
+    <div className="flex min-h-0 flex-1 flex-col gap-3 rounded-xl bg-brand-soft p-4 ring-1 ring-brand-line">
       {image && <ImageCopy {...image} />}
-      <div>
-        <div className="mb-2 flex items-center justify-between gap-3">
+      <div className="flex min-h-0 flex-1 flex-col">
+        <div className="mb-2 flex shrink-0 items-center justify-between gap-3">
           <span className="whitespace-nowrap text-sm font-bold text-brand-muted-foreground">{image ? "② 보낼 프롬프트" : "보낼 프롬프트"}</span>
           <button
             type="button"
@@ -554,7 +554,7 @@ export function PromptBox({ text, image }: { text: string; image?: { src: string
             <span aria-live="polite">{copied ? "복사했어요" : "프롬프트 복사"}</span>
           </button>
         </div>
-        <div className="rounded-lg bg-card px-4 py-3 text-[15px] leading-relaxed break-keep ring-1 ring-border">
+        <div className="min-h-32 overflow-y-auto rounded-lg bg-card px-4 py-3 text-[15px] leading-relaxed break-keep ring-1 ring-border">
           <PromptText text={text} />
         </div>
       </div>
