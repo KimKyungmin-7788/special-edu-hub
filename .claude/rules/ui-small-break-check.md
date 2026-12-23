@@ -1,3 +1,8 @@
+---
+paths:
+  - "src/**"
+---
+
 # 화면 수정 뒤 자잘한 깨짐 점검
 
 화면(컴포넌트·문구·배치)을 고친 뒤 커밋하기 전에 아래를 한다. (2026-11-22 첫 화면 배너 쪽수 "1 / 5"가 세 줄로 쪼개진 채 배포되어 있었음)
@@ -19,6 +24,18 @@
   const overflow = e.scrollWidth > e.clientWidth + 1 && cs.overflow === "visible" && cs.display !== "inline"
   return (t.length <= 12 && lines > 1) || overflow
 }).slice(0, 20).map(e => ({ text: e.textContent.trim().slice(0, 30), cls: String(e.className).slice(0, 60) }))
+```
+
+## 높이가 고정된 화면(연수 슬라이드 등)
+
+넓은 화면(1440×900)에서 글이 칸 밖으로 잘리지 않는지도 본다. (2026-12-17 연수 9단계 프롬프트가 카드 아래로 잘린 채 배포됨 — 위 스크립트는 짧은 글자만 봐서 못 잡음)
+
+```js
+// 안 보이게 잘린 칸: 내용이 칸보다 크고 넘친 부분을 숨기는 요소
+[...document.querySelectorAll("main *")].filter(e => {
+  const cs = getComputedStyle(e)
+  return e.offsetParent && (cs.overflowY === "hidden" || cs.overflow === "hidden") && e.scrollHeight > e.clientHeight + 4 && e.clientHeight > 40
+}).slice(0, 10).map(e => ({ cls: String(e.className).slice(0, 60), over: e.scrollHeight - e.clientHeight }))
 ```
 
 걸린 항목이 일부러 두 줄로 둔 것(예: 휴대폰 카테고리 아이콘 아래 긴 교과명)이면 그대로 두고 보고에 "의도된 줄바꿈"으로 적는다.
