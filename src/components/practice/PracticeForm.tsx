@@ -64,6 +64,7 @@ import {
 import { SelectedStandards } from "@/components/app/SelectedStandards"
 import { RichTextViewer } from "@/components/app/RichTextViewer"
 import { PlanView } from "@/components/practice/PlanView"
+import { PracticePrintQr } from "@/components/practice/PracticePrintQr"
 import { useAuth } from "@/lib/auth"
 import {
   deleteWritingDraft,
@@ -1076,6 +1077,7 @@ export function PracticeForm({
 
       {/* 인쇄본(화면에는 숨김) — 'PDF로 저장'을 누르면 이것만 인쇄된다 */}
       <div className="print-sheet" aria-hidden>
+        {isEdit && <PracticePrintQr practiceId={practice.id} />}
         {format === "plan" ? (
           <PlanView
             plan={plan}
