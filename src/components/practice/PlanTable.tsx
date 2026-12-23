@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils"
 /** 지도안과 실천 기록 사이 구분선 */
 export function PlanDivider({ children }: { children: ReactNode }) {
   return (
-    <div className="flex items-center gap-3 text-sm font-semibold text-muted-foreground" role="separator">
+    <div className="flex break-after-avoid items-center gap-3 text-sm font-semibold text-muted-foreground" role="separator">
       <span className="h-px flex-1 bg-border" />
       {children}
       <span className="h-px flex-1 bg-border" />
@@ -39,7 +39,7 @@ export function PlanBar({ icon: Icon, children, tone }: { icon: LucideIcon; chil
   return (
     <div
       className={cn(
-        "flex items-center justify-center gap-1.5 border-t border-border px-3 py-2 font-semibold first:border-t-0",
+        "flex break-after-avoid items-center justify-center gap-1.5 border-t border-border px-3 py-2 font-semibold first:border-t-0",
         tone === "record" ? "bg-secondary text-foreground" : "bg-brand-muted text-brand-muted-foreground",
       )}
     >
@@ -177,7 +177,7 @@ type GroupField = (typeof GROUP_FIELDS)[number]
 
 function GroupHead() {
   return (
-    <div className="hidden border-t border-border sm:grid sm:grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1.25fr)_minmax(0,1.25fr)]">
+    <div className="hidden break-after-avoid border-t border-border sm:grid sm:grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1.25fr)_minmax(0,1.25fr)]">
       <div className="break-keep bg-surface px-2 py-2 text-center text-xs font-semibold text-balance">{planText.group.level}</div>
       {GROUP_FIELDS.map((f) => (
         <div
@@ -340,7 +340,7 @@ function StepToolField({
 
 function LessonHead() {
   return (
-    <div className="hidden break-keep border-t border-border bg-surface text-xs font-semibold text-balance sm:grid sm:grid-cols-[6rem_3.5rem_minmax(0,1fr)_11rem]">
+    <div className="hidden break-after-avoid break-keep border-t border-border bg-surface text-xs font-semibold text-balance sm:grid sm:grid-cols-[6rem_3.5rem_minmax(0,1fr)_11rem]">
       <div className="px-2 py-2 text-center">{planText.lesson.head}</div>
       <div className="border-l border-border px-2 py-2 text-center">{planText.lesson.step}</div>
       <div className="border-l border-border px-2 py-2 text-center">{planText.lesson.text}</div>
@@ -491,7 +491,7 @@ export function PlanGroupsView({ groups, all }: { groups: PlanGroup[]; all?: boo
     <>
       <GroupHead />
       {rows.map((g) => (
-        <div key={g.level} className="grid border-t border-border sm:grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1.25fr)_minmax(0,1.25fr)]">
+        <div key={g.level} className="grid break-inside-avoid border-t border-border sm:grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1.25fr)_minmax(0,1.25fr)]">
           <LevelCell>{g.level}</LevelCell>
           {GROUP_FIELDS.map((f) => (
             <div key={f} className={cn("sm:border-l sm:border-border", f === "highTouch" && "bg-brand-muted/40")}>
@@ -518,7 +518,7 @@ export function PlanLessonsView({
     <>
       <LessonHead />
       {lessons.map((l, i) => (
-        <div key={i} className="grid border-t border-border sm:grid-cols-[6rem_minmax(0,1fr)]">
+        <div key={i} className="grid break-inside-avoid border-t border-border sm:grid-cols-[6rem_minmax(0,1fr)]">
           <div className="flex items-center gap-2 bg-brand-muted/50 px-3 py-2 font-semibold text-brand-muted-foreground sm:flex-col sm:justify-center sm:gap-0 sm:border-r sm:border-border">
             {i + 1}차시
             <span className="text-xs font-normal text-muted-foreground">

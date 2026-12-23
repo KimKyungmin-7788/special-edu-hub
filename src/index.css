@@ -240,30 +240,44 @@
   }
 }
 
-/* 사례 쓰기 'PDF로 저장' — 인쇄할 때는 지도안 인쇄본(.print-sheet)만 보인다. */
+/* 사례 'PDF로 저장' — 인쇄할 때는 인쇄본(body 바로 아래 .print-sheet)만 남긴다.
+   나머지는 visibility 가 아니라 display 로 빼야 끝에 빈 쪽이 생기지 않는다. */
 .print-sheet {
   display: none;
 }
 @media print {
-  body.printing-sheet * {
-    visibility: hidden;
-  }
-  body.printing-sheet .print-sheet,
-  body.printing-sheet .print-sheet * {
-    visibility: visible;
-  }
-  body.printing-sheet .print-sheet {
-    display: block;
-    position: absolute;
-    inset: 0 0 auto 0;
+  body.printing-sheet {
+    min-height: 0;
     background: var(--background);
+  }
+  body.printing-sheet > *:not(.print-sheet) {
+    display: none !important;
+  }
+  body.printing-sheet > .print-sheet {
+    display: block;
+    page: practice-sheet;
     /* 칸 이름·머리줄 바탕색이 빠지지 않게 */
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
-  @page {
-    size: A4;
-    margin: 14mm;
+  .print-sheet :is(h2, h3) {
+    break-after: avoid;
+  }
+}
+@page {
+  size: A4;
+  margin: 14mm;
+}
+/* 바닥글은 쪽수만 — 여백 칸을 직접 채우면 브라우저가 넣는 날짜·제목(위)과 주소(아래)가 빠진다 */
+@page practice-sheet {
+  margin: 14mm 14mm 16mm;
+  @top-center {
+    content: "";
+  }
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font-size: 9pt;
+    color: var(--muted-foreground);
   }
 }
 

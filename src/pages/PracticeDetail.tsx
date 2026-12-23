@@ -7,6 +7,7 @@ import {
   Download,
   ExternalLink,
   EyeOff,
+  FileDown,
   FileText,
   Heart,
   Link2,
@@ -38,7 +39,9 @@ import { ProfileTrigger } from "@/components/profile/ProfileTrigger"
 import { CommentSection } from "@/components/comment/CommentSection"
 import { formatBytes } from "@/components/practice/FileListField"
 import { PlanView } from "@/components/practice/PlanView"
-import { CoteachBadge, OwnerAvatar, PracticeCover, formatDate } from "@/components/practice/PracticeCard"
+import { CoteachBadge, OwnerAvatar, PracticeCover, formatDate, printByline } from "@/components/practice/PracticeCard"
+import { PracticePrintSheet } from "@/components/practice/PracticePrintSheet"
+import { printSheet } from "@/lib/printSheet"
 import { usePageTitle } from "@/lib/usePageTitle"
 
 /**
@@ -338,6 +341,16 @@ export function PracticeDetail() {
           {copied ? <Check className="size-4" aria-hidden /> : <Share2 className="size-4" aria-hidden />}
           {copied ? "링크 복사됨" : "공유"}
         </button>
+        {!practice.locked && (
+          <button
+            type="button"
+            onClick={() => void printSheet(practice.title)}
+            className="inline-flex items-center gap-2 rounded-md border bg-card px-4 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          >
+            <FileDown className="size-4" aria-hidden />
+            PDF로 저장
+          </button>
+        )}
         {canEdit && (
           <>
             <Link
@@ -451,6 +464,18 @@ export function PracticeDetail() {
           )}
 
           <CommentSection target={{ kind: "practice", id: practice.id }} />
+          <PracticePrintSheet
+            practiceId={practice.id}
+            title={practice.title}
+            byline={printByline(practice)}
+            subject={subjects.filter((c) => !c.parentId).map((c) => c.name).join("·")}
+            target={practice.target}
+            summary={practice.summary}
+            lessonCount={practice.lessonCount != null ? String(practice.lessonCount) : ""}
+            plan={practice.plan}
+            body={body}
+            apps={apps}
+          />
         </>
       )}
     </div>

@@ -14,6 +14,12 @@ export function formatDate(iso: string): string {
   return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())}`
 }
 
+/** PDF 머리글의 "작성자(협력 교사 포함) · 날짜" */
+export function printByline(p: Practice): string {
+  const names = [p.ownerNickname ?? "선생님", ...p.coauthors.map((c) => c.nickname)]
+  return `${names.join(", ")} · ${formatDate(p.createdAt)}`
+}
+
 /** 대표 교과(첫 상위 분류) 짧은 이름. */
 export function mainSubjectLabel(p: Practice): string | null {
   const c = p.categoryIds.map((id) => getCategory(id)).find((c) => c && !c.parentId)

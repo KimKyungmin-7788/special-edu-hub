@@ -13,7 +13,6 @@ import {
   practiceSections,
   practiceTargets,
   planText,
-  practiceCopy,
   practiceDraftEnabled,
 } from "@/config/practice"
 import { uploadThumbnail, charCount, getApps, type App } from "@/lib/apps"
@@ -62,9 +61,9 @@ import {
   type ToolOption,
 } from "@/components/practice/PlanTable"
 import { SelectedStandards } from "@/components/app/SelectedStandards"
-import { RichTextViewer } from "@/components/app/RichTextViewer"
-import { PlanView } from "@/components/practice/PlanView"
-import { PracticePrintQr } from "@/components/practice/PracticePrintQr"
+import { PracticePrintSheet } from "@/components/practice/PracticePrintSheet"
+import { printByline } from "@/components/practice/PracticeCard"
+import { printSheet } from "@/lib/printSheet"
 import { useAuth } from "@/lib/auth"
 import {
   deleteWritingDraft,
@@ -337,20 +336,6 @@ export function PracticeForm({
     if (!window.confirm(`'${d.title || "제목 없음"}' 작성 중인 사례를 지울까요? 되돌릴 수 없어요.`)) return
     await deleteWritingDraft(d.id)
     setDrafts((cur) => cur.filter((x) => x.id !== d.id))
-  }
-
-  /** 지금까지 쓴 내용을 인쇄 창으로 — 'PDF로 저장'을 고르면 PDF 파일이 된다. */
-  function printSheet() {
-    const prevTitle = document.title
-    document.title = title.trim() || "수업 사례"
-    document.body.classList.add("printing-sheet")
-    const done = () => {
-      document.body.classList.remove("printing-sheet")
-      document.title = prevTitle
-      window.removeEventListener("afterprint", done)
-    }
-    window.addEventListener("afterprint", done)
-    window.print()
   }
 
   const cancelTo = isEdit ? `/practices/${practice.id}` : "/practices"
@@ -700,7 +685,7 @@ export function PracticeForm({
           )}
           <button
             type="button"
-            onClick={printSheet}
+            onClick={() => void printSheet(title)}
             className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm hover:bg-accent"
           >
             <FileDown className="size-4" aria-hidden />
@@ -1076,45 +1061,19 @@ export function PracticeForm({
       </div>
 
       {/* 인쇄본(화면에는 숨김) — 'PDF로 저장'을 누르면 이것만 인쇄된다 */}
-      <div className="print-sheet" aria-hidden>
-        {isEdit && <PracticePrintQr practiceId={practice.id} />}
-        {format === "plan" ? (
-          <PlanView
-            plan={plan}
-            apps={linkedApps}
-            full
-            head={{
-              subject: subjects.map((sid) => getCategory(sid)?.name).join("·"),
-              title,
-              target,
-            }}
-          />
-        ) : (
-          <PlanTable>
-            <PlanBar icon={ClipboardList}>{practiceCopy.writeTitle}</PlanBar>
-            <PlanRow label="제목">
-              <p className="min-h-[2.75rem] px-3 py-2.5">{title}</p>
-            </PlanRow>
-            <PlanRow label="한 줄 요약">
-              <p className="min-h-[2.75rem] px-3 py-2.5">{summary}</p>
-            </PlanRow>
-            <PlanRow label={planText.subject}>
-              <p className="min-h-[2.75rem] px-3 py-2.5">{subjects.map((sid) => getCategory(sid)?.name).join("·")}</p>
-            </PlanRow>
-            <PlanRow label={planText.target}>
-              <p className="min-h-[2.75rem] px-3 py-2.5">{target}</p>
-            </PlanRow>
-            <PlanRow label="차시">
-              <p className="min-h-[2.75rem] px-3 py-2.5">{lessonCount && `${lessonCount}차시`}</p>
-            </PlanRow>
-            <PlanRow label="수업 이야기">
-              <div className="min-h-[12rem] px-3 py-2.5">
-                <RichTextViewer html={body} />
-              </div>
-            </PlanRow>
-          </PlanTable>
-        )}
-      </div>
+      <PracticePrintSheet
+        practiceId={practice?.id}
+        title={title}
+        byline={practice ? printByline(practice) : undefined}
+        subject={subjects.map((sid) => getCategory(sid)?.name).join("·")}
+        target={target}
+        summary={summary}
+        lessonCount={lessonCount}
+        plan={format === "plan" ? plan : null}
+        body={body}
+        apps={linkedApps}
+        full
+      />
 
       <StandardsFinderModal
         open={finderOpen}
